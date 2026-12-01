@@ -192,6 +192,27 @@ scrubbed from URLs, payloads, messages and upstream error text.
 
 ## Known state
 
+- COMPLIANCE WORDING APPROVED; GATE RUNS FUND BY FUND (0.41.0).
+  WORDING. Compliance (B. Cook) marked up the 5 Oct note with two edits to
+  Figures and Levels, applied word for word: "should not be relied upon" in
+  place of "are not a guarantee of execution", and "and should not be relied
+  upon for accuracy" after "where a security will trade". Added 1 Dec at the
+  author's instruction: the institutional-investor citation is now FINRA Rule
+  2210(a)(4) (was 4512(c)), and the appendix opens with "For institutional
+  investors only. Not for redistribution to retail investors." APPROVED is
+  true, so the screen-only banner is gone; its text no longer mentions a
+  Registered Options Principal. The note is an institutional communication:
+  no principal pre-approval (Rules 2210(b)(3), 2220(b)(3)), reviewed under the
+  firm's procedures. Any further edit to disclosures.js goes back to
+  Compliance.
+  GATE. The EV/risk cutoff judged a whole theme on its first fund: on 5 Oct
+  SMH (0.19) excluded Semiconductors and SOXX (0.27) with it. Each ticked fund
+  is now judged on its own; passing funds carry, failing ones are listed in
+  weakLegs and "carry anyway" restores them individually. A theme is out only
+  when every fund fails. The lead fund is the first that passed. Structures
+  are priced on the primary's chain, so if the primary is cut its structures
+  go with it (logged as options.dropped.with.fund). 133 cases.
+
 - LEVERED FUNDS PRINT ONLY WHEN SELECTED (0.40.2). The page listed levered
   funds the tool had found but the analyst had not ticked, "for reference"
   (SOXS on 5 Oct). It now prints leveredCarried only, under "Levered ETF

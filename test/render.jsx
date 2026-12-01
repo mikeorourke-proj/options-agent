@@ -87,6 +87,10 @@ for (const [label, o, l] of [["options + levered", true, true], ["shares only, l
   const keyed = [...keyBlock.matchAll(/<div><b>([^<]+)<\/b>/g)].map(m => m[1]);
   need(`key covers every column (table: ${heads.join(", ")} | key: ${keyed.join(", ")})`,
        heads.length === 11 && heads.join("|") === keyed.join("|"));
+  /* Compliance wording (0.41.0): B. Cook's two edits, the 2210(a)(4)
+     citation and the redistribution line — and the old phrases gone. */
+  need("compliance wording", text.includes("should not be relied upon for accuracy") && text.includes("FINRA Rule 2210(a)(4)")
+       && text.includes("Not for redistribution to retail investors") && !text.includes("guarantee of execution") && !text.includes("4512(c)"));
   need("appendix", /Market Commentary:/.test(text) && /Conflicts:/.test(text) && /theocc\.com/.test(text));
 
   /* THE ABSENCES. What keeps the note commentary is as much what it leaves

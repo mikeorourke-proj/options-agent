@@ -806,6 +806,20 @@ function MULTI_MENU({ chain, callOI = 9000, jnkCall = 95, hygCall = 79, withOpti
   return m;
 }
 
+function SEMIS_MENU({ soxx = 0.27 } = {}) {
+  const m = composeLeg("semis", "SMH", { execution: "scaled", score: 0.625, ev: 2.28, evOnRisk: 0.19 });
+  m.vol = { iv30: 31.2, rv30: 31.5, callWall: 700, putWall: 630, callWallOI: 25345, putWallOI: 21372 };
+  m.primary.price = 631.73;
+  m.structures = [{ id: "ps", name: "Put spread", expiry: "2026-11-20", legText: "+1 630P / -1 600P", why: "x",
+    econ: { ev: 30, score: 0.6 }, pricing: { net: 1100, risk: 1100, maxGain: 1900, maxLoss: -1100, maxLossFull: -1100, lossUnbounded: false,
+      gainUnbounded: false, uncapped: false, breakevens: [619], priceSource: "last trade" } }];
+  m.secondary = [{ t: "SOXX", n: "SOXX", price: 587.49, liq: "A", closes: Array.from({ length: 70 }, (_, i) => 560 + (i % 9) * 3),
+    shareScore: { score: 0.603, expectancy: 2.13, evOnRisk: soxx, riskPct: 8 }, plan: {}, tgt: {},
+    vol: { iv30: null, rv30: 35.7, rvWindow: 30, putWall: null, callWall: null }, chainLiq: "A",
+    chainVol: { iv30: 35.8, rv30: 35.7, putWall: 500, callWall: 600, putWallOI: 14712, callWallOI: 9911 } }];
+  return m;
+}
+
 function FIVE_OCT_MENU() {
   const m = composeLeg("credit", "HYG", { execution: "scaled", score: 0.66, ev: 1.0, evOnRisk: 0.3 });
   m.vol = { iv30: 7.2, rv30: 4.3, callWall: 79, putWall: 75, callWallOI: 129888, putWallOI: 241740 };
@@ -865,6 +879,19 @@ export const COMPOSE_CASES = [
   { id: "multi.5oct-grouped-by-market",
     why: "credit funds together, semiconductor funds together, nearest wall first inside each",
     menus: [FIVE_OCT_MENU()], settings: {}, alsoPick: [["credit", "SMH"], ["credit", "SOXX"], ["credit", "JNK"]] },
+  /* THE GATE RUNS FUND BY FUND (0.41.0). 5 Oct: SMH (primary) scored 0.19,
+     SOXX 0.27, both ticked. The whole theme was excluded on SMH's score.
+     SOXX should carry alone, SMH be listed as weak — and the SMH put spread,
+     priced on SMH's chain, goes with SMH. */
+  { id: "gate.per-fund.soxx-carries-smh-cut",
+    why: "primary below the cutoff, ticked secondary above it — the secondary carries the theme alone",
+    menus: [SEMIS_MENU()], settings: {}, alsoPick: [["semis", "SOXX"]], pickOption: [["semis", "ps"]] },
+  { id: "gate.per-fund.carry-anyway-restores-smh",
+    why: "carry anyway on SMH brings it back beside SOXX, with its option",
+    menus: [SEMIS_MENU()], settings: { forceCarry: ["SMH"] }, alsoPick: [["semis", "SOXX"]], pickOption: [["semis", "ps"]] },
+  { id: "gate.per-fund.all-weak-theme-out",
+    why: "both funds below the cutoff — the theme is excluded and both are listed",
+    menus: [SEMIS_MENU({ soxx: 0.20 })], settings: {}, alsoPick: [["semis", "SOXX"]] },
   { id: "multi.secondary-alone",
     why: "only the secondary is ticked: it is the fund carried, and the primary is not printed",
     menus: [MULTI_MENU({ chain: true })], settings: {}, only: [["credit", "JNK", "secondary"]] },

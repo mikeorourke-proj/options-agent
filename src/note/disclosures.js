@@ -7,19 +7,27 @@
    "target", no ranking, no rating). The wording lives in one file so that
    Compliance edits one place and the rest of the tool never has to change.
 
-   STATUS: DRAFT. None of this text has been approved. It was written against
-   FINRA Rule 2241(a)(11) (the research-report definition and its
-   commentary exclusions), Regulatory Notice 17-16 (the proposed desk-
-   commentary exception and its "health warning"), Rule 2210 and Rule 2220
-   (options communications). It must be reviewed by Compliance and a
-   Registered Options Principal before a note goes to a client.
-   When it has been, set APPROVED to true and fill APPROVED_BY — the
-   on-screen "pending approval" banner disappears, and it is never printed
-   either way.
+   STATUS: APPROVED. Written against FINRA Rule 2241(a)(11) (the research-
+   report definition and its commentary exclusions), Rule 2210 and Rule
+   2220. Compliance (B. Cook) marked up the 5 Oct 2026 note: two edits to
+   Figures and Levels, applied here word for word. The note is an
+   INSTITUTIONAL COMMUNICATION under Rules 2210(b)(3) and 2220(b)(3): no
+   principal pre-approval before use — equity or options — and review under
+   the firm's written procedures. On 1 Dec 2026, at the author's
+   instruction, two additions: the institutional-investor citation moved
+   from Rule 4512(c) to Rule 2210(a)(4), the definition that governs
+   institutional communications, and the redistribution line at the head
+   of the appendix. Any further change to this file is a wording change
+   and goes back to Compliance.
    ═══════════════════════════════════════════════════════════════════ */
 
-export const APPROVED = false;
-export const APPROVED_BY = "";          // e.g. "Compliance / ROP, 2026-10-05"
+export const APPROVED = true;
+export const APPROVED_BY = "Compliance (B. Cook) markup, Nov 2026; 2210(a)(4) citation and redistribution line added 1 Dec 2026";
+
+/* Head of the disclosures appendix. A communication is institutional only
+   if the firm has no reason to believe it will reach a retail investor
+   (Rule 2210(a)(4)); this says so to anyone it is forwarded to. */
+export const REDISTRIBUTION = "For institutional investors only. Not for redistribution to retail investors.";
 
 /* Masthead, top right of page 1, and the running head on pages 2–3. */
 export const MAST = {
@@ -49,7 +57,7 @@ export const LEGEND =
 export const APPENDIX = ({ author, title }) => [
   { h: "Market Commentary:",
     p: `This material is market commentary prepared by ${author || "the author"}${title ? `, ${title},` : ""} of ` +
-       "JonesTrading Institutional Services LLC (JTIS) for institutional investors as defined in FINRA Rule 4512(c). " +
+       "JonesTrading Institutional Services LLC (JTIS) for institutional investors as defined in FINRA Rule 2210(a)(4). " +
        "It is not a research report, was not prepared by a research department and has not been prepared in " +
        "accordance with the requirements designed to promote the independence of investment research. The views " +
        "expressed, including any illustrative ETF or option expression of them, are the author’s own as of the " +
@@ -63,9 +71,9 @@ export const APPENDIX = ({ author, title }) => [
        "securities and derivatives mentioned, including in a manner that is contrary to the views expressed here and " +
        "before or after this material is distributed." },
   { h: "Figures and Levels:",
-    p: "Prices are indicative as of the date shown and are not a guarantee of execution. Open-interest walls, " +
+    p: "Prices are indicative as of the date shown and should not be relied upon. Open-interest walls, " +
        "distances to them, trading ranges, moving averages and volatility measures describe the market as it " +
-       "stood; they are not price objectives and are not statements of where a security will trade. The " +
+       "stood; they are not price objectives and are not statements of where a security will trade and should not be relied upon for accuracy. The " +
        "one-month range is one standard deviation derived from current option prices, or from realised " +
        "volatility where no option chain exists; it is not a forecast. This material does not provide entry or " +
        "exit levels, position sizes, stop levels or holding periods: whether and how to act on any idea, " +

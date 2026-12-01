@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import RunLog from "../lib/runlog.js";
 import "../styles/note.css";
-import { APPROVED, MAST, FOOTER, LEGEND, APPENDIX } from "./disclosures.js";
+import { APPROVED, MAST, FOOTER, LEGEND, APPENDIX, REDISTRIBUTION } from "./disclosures.js";
 import { NEAR_WALL_PCT, MIN_WALL_OI } from "../lib/environment.js";
 import { longExpiry } from "../lib/dates.js";
 
@@ -275,8 +275,8 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
     <div className="noteprint">
       {!APPROVED && (
         <div className="fitnote screen-only pending">
-          Legend and disclosure wording are drafts pending Compliance and Registered Options
-          Principal approval (src/note/disclosures.js). This banner does not print.
+          Legend and disclosure wording have been changed since Compliance approved them and are
+          pending Compliance review (src/note/disclosures.js). This banner does not print.
         </div>
       )}
       {/* Screen only — a note about the page must never be on the page. */}
@@ -355,6 +355,7 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
           <div><b>Thin</b>a wall holding fewer than {MIN_WALL_OI.toLocaleString("en-US")} contracts is treated as no wall</div>
         </div>
         <h1>IMPORTANT DISCLOSURES APPENDIX</h1>
+        <div className="redist">{REDISTRIBUTION}</div>
         {APPENDIX({ author: meta.analyst?.name, title: meta.analyst?.title }).map(x => (
           <div key={x.h}><h2>{x.h}</h2><p>{x.p}</p></div>
         ))}

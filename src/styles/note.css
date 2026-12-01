@@ -262,3 +262,5 @@ table.x th.c { text-align: center; }
 /* 0.40.1 — only a LONG theme name wraps; a short one ("High-Yield Credit")
    was breaking in two because the Note column took the room. */
 .np table.x td.nw:first-child { white-space: nowrap; max-width: none; }
+/* 0.41.0 — redistribution line at the head of the disclosures appendix. */
+.redist { margin: 1.5mm 0 2.5mm; font-size: 7.6pt; font-weight: 700; color: var(--n-navy, #001F5F); }

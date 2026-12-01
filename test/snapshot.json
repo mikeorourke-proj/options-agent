@@ -2248,6 +2248,10 @@
    "SLV",
    "GLD"
   ],
+  "weakFunds": [
+   "UUP:0.044"
+  ],
+  "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
@@ -2331,6 +2335,8 @@
    "GLD",
    "UUP"
   ],
+  "weakFunds": [],
+  "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
@@ -2388,6 +2394,8 @@
   "leadFund": [
    "HYG"
   ],
+  "weakFunds": [],
+  "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
@@ -2445,6 +2453,8 @@
   "leadFund": [
    "HYG"
   ],
+  "weakFunds": [],
+  "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
@@ -2504,6 +2514,8 @@
   "leadFund": [
    "HYG"
   ],
+  "weakFunds": [],
+  "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
@@ -2564,6 +2576,8 @@
   "leadFund": [
    "HYG"
   ],
+  "weakFunds": [],
+  "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
@@ -2620,6 +2634,10 @@
   ],
   "leadFund": [
    "HYG"
+  ],
+  "weakFunds": [],
+  "options": [
+   "ps"
   ],
   "drafterOptions": [
    "November 20th HYG 77/75 Put spread 0.50 / 0.50 / 1.50"
@@ -2682,6 +2700,8 @@
   "leadFund": [
    "HYG"
   ],
+  "weakFunds": [],
+  "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
@@ -2709,6 +2729,156 @@
    "thinOpenInterest",
    "type"
   ],
+  "drafterLeaks": [],
+  "nothingSilentlyDropped": true
+ },
+ "compose:gate.per-fund.soxx-carries-smh-cut": {
+  "order": [
+   "SOXX:scaled"
+  ],
+  "printed": [
+   "SOXX"
+  ],
+  "header": [
+   "SMH"
+  ],
+  "drafted": [
+   "SMH"
+  ],
+  "excluded": [
+   "SMH"
+  ],
+  "wallSentences": [
+   "SOXX: Investors looking to trade the idea have call-wall resistance nearby at 600."
+  ],
+  "funds": [
+   "SOXX*:A"
+  ],
+  "expression": [
+   "One way to express the view is SOXX."
+  ],
+  "drafterFunds": [
+   "SOXX"
+  ],
+  "leadFund": [
+   "SOXX"
+  ],
+  "weakFunds": [
+   "SMH:0.19"
+  ],
+  "options": [],
+  "drafterOptions": [],
+  "drafterEtfKeys": [
+   "averageDailyMovePct",
+   "callWall",
+   "impliedVersusRealised",
+   "impliedVol",
+   "oneMonthRange",
+   "positionInThreeMonthRange",
+   "putWall",
+   "rangeBasis",
+   "realisedVol",
+   "threeMonthCloseRange",
+   "ticker",
+   "wall",
+   "wallSentence"
+  ],
+  "drafterWallKeys": [
+   "direction",
+   "distancePct",
+   "level",
+   "proximity",
+   "role",
+   "type"
+  ],
+  "drafterLeaks": [],
+  "nothingSilentlyDropped": true
+ },
+ "compose:gate.per-fund.carry-anyway-restores-smh": {
+  "order": [
+   "SMH:scaled"
+  ],
+  "printed": [
+   "SMH"
+  ],
+  "header": [
+   "SMH"
+  ],
+  "drafted": [
+   "SMH"
+  ],
+  "excluded": [],
+  "wallSentences": [
+   "SOXX: In SOXX, investors looking to trade the idea have call-wall resistance nearby at 600.",
+   "SMH: With call-wall resistance 10.8% higher in SMH, investors looking to trade the idea may prefer to scale in opportunistically."
+  ],
+  "funds": [
+   "SOXX*:A,SMH:A"
+  ],
+  "expression": [
+   "Ways to express the view include SOXX and SMH."
+  ],
+  "drafterFunds": [
+   "SOXX,SMH"
+  ],
+  "leadFund": [
+   "SMH"
+  ],
+  "weakFunds": [],
+  "options": [
+   "ps"
+  ],
+  "drafterOptions": [
+   "November 20th SMH 630/600 Put spread 11.00 / 11.00 / 19.00"
+  ],
+  "drafterEtfKeys": [
+   "averageDailyMovePct",
+   "callWall",
+   "impliedVersusRealised",
+   "impliedVol",
+   "oneMonthRange",
+   "positionInThreeMonthRange",
+   "putWall",
+   "rangeBasis",
+   "realisedVol",
+   "threeMonthCloseRange",
+   "ticker",
+   "wall",
+   "wallSentence"
+  ],
+  "drafterWallKeys": [
+   "direction",
+   "distancePct",
+   "level",
+   "proximity",
+   "role",
+   "type"
+  ],
+  "drafterLeaks": [],
+  "nothingSilentlyDropped": true
+ },
+ "compose:gate.per-fund.all-weak-theme-out": {
+  "order": [],
+  "printed": [],
+  "header": [],
+  "drafted": [],
+  "excluded": [
+   "SMH",
+   "SOXX"
+  ],
+  "wallSentences": [],
+  "funds": [],
+  "expression": [],
+  "drafterFunds": [],
+  "leadFund": [],
+  "weakFunds": [
+   "SMH:0.19",
+   "SOXX:0.2"
+  ],
+  "options": [],
+  "drafterOptions": [],
+  "drafterEtfKeys": [],
+  "drafterWallKeys": [],
   "drafterLeaks": [],
   "nothingSilentlyDropped": true
  },
@@ -2741,6 +2911,8 @@
   "leadFund": [
    "JNK"
   ],
+  "weakFunds": [],
+  "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",

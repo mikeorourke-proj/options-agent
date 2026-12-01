@@ -138,6 +138,8 @@ function compose(c) {
       /* The theme's lead fund (ordering, gate, ledger) must NOT follow the
          print order, and an option names the fund it is written on. */
       leadFund: (n.themes || []).map(t => t.etf?.tk),
+      weakFunds: (n.weakLegs || []).map(w => `${w.tk}:${w.evOnRisk}`),
+      options: (n.optOrder || []).map(o => o.structId),
       drafterOptions: draftContext(n).themes.flatMap(t => t.options.map(o =>
         `${o.expiry} ${o.underlying} ${o.strikes ?? o.legs} ${o.structure} ${o.net} / ${o.maxLoss} / ${o.maxGain}`)),
       drafterEtfKeys: Object.keys(draftContext(n).themes[0]?.etf || {}).sort(),

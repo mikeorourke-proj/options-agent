@@ -53,6 +53,12 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
   // Themes carried: any theme with at least one selected expression.
   const themeIds = [...new Set(chosen.map(c => c.themeId))].filter(id => byId[id]);
 
+  /* The analyst can carry a fund the gate would exclude (forceCarry, by
+     ticker). Needed inside the theme build since 0.41.0, where the gate now
+     runs fund by fund. */
+  const forced = new Set(settings.forceCarry || []);
+  const fundWhy = x => `EV/risk ${(x.shareScore?.evOnRisk ?? 0).toFixed(2)} is below ${MIN_EV_ON_RISK} — the view is worth less than the risk taken for it`;
+
   const themes = themeIds.map(id => {
     const m = byId[id];
     /* EVERY TICKED ETF IS CARRIED (0.39.0). Until then this took the first
@@ -71,13 +77,35 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
     let carriedEtfs = pool.filter(x => tickedTk.has(x.t) && (x.shareScore || x.t === m.primary?.t));
     // House rule: the ETF line is always present — the asset class is the idea.
     if (!carriedEtfs.length && m.primary) carriedEtfs = [m.primary];
+    /* THE GATE RUNS FUND BY FUND (0.41.0). It used to judge the whole
+       theme on its first fund alone. On 5 Oct SMH scored 0.19 and took
+       Semiconductors out of the note, SOXX with it — though SOXX, ticked
+       beside it, cleared the cutoff on its own. Now each ticked fund is
+       judged on its own score: those that clear it are carried, those that
+       do not are dropped and listed in weakLegs (where "carry anyway"
+       restores them one by one). A theme is out only when NONE of its
+       funds clears. The theme's lead fund — ordering, ledger — is the
+       first that passed. */
+    const passes = x => (x.shareScore?.evOnRisk ?? 0) >= MIN_EV_ON_RISK || forced.has(x.t);
+    const scored = carriedEtfs.filter(x => x.shareScore);
+    const failed = scored.filter(x => !passes(x))
+      .map(x => ({ tk: x.t, themeId: id, evOnRisk: x.shareScore.evOnRisk, why: fundWhy(x) }));
+    const passing = carriedEtfs.filter(x => x.shareScore && passes(x));
+    const allWeak = scored.length > 0 && !passing.length;
+    if (passing.length) carriedEtfs = passing;
     const etf = carriedEtfs[0] || null;
+    const primaryCut = !allWeak && m.primary && !carriedEtfs.some(x => x.t === m.primary.t);
     const optSel = chosen.filter(c => c.themeId === id && c.kind === "option");
     /* Each structure carries the fund it is written on. Structures are
        priced on the primary's chain only, so that is always the primary —
        stated here rather than inferred from whichever fund prints first. */
-    const options = optSel.map(o => (m.structures || []).find(st => st.id === o.ticker)).filter(Boolean)
+    /* Structures are priced on the primary's chain. If the primary was cut
+       by the gate, its structures go with it — an option on a fund the note
+       has just judged not worth carrying would contradict the page. */
+    const options = (primaryCut ? [] : optSel.map(o => (m.structures || []).find(st => st.id === o.ticker)).filter(Boolean))
       .map(o => ({ ...o, underlying: m.primary?.t }));
+    if (primaryCut && optSel.length)
+      RunLog.info("calc", "options.dropped.with.fund", { theme: id, fund: m.primary.t, structures: optSel.map(o => o.ticker) });
     const alternatives = (m.structures || []).filter(st => !options.some(o => o.id === st.id));
     const levSel = chosen.filter(c => c.themeId === id && c.kind === "levered").map(c => c.ticker);
 
@@ -121,6 +149,7 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
 
     return {
       id, subject: m.subject, direction: m.direction, basis: m.basis,
+      failedFunds: failed, allWeak,
       legs, expressionSentence: expressionSentence(legs.map(l => l.tk)),
       wall, env, wallSentence: leadLeg?.wallSentence ?? null,
       evidence: m.evidence, rationale: m.rationale, catalyst: m.catalyst,
@@ -182,16 +211,13 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
      with a reason rather than dropped silently, so the omission is visible
      and can be overruled. */
   const carried = themes.filter(t => t.etf?.share);
-  /* The analyst can carry a leg the gate would exclude. The gate is a
-     backstop against a broken leg, not a veto over a view — and a thin
-     expected move on a deliberate hedge is a legitimate reason to carry
-     something the ratio dislikes. */
-  const forced = new Set(settings.forceCarry || []);
-  const weak = carried.filter(t => (t.etf.share.evOnRisk ?? 0) < MIN_EV_ON_RISK && !forced.has(t.etf.tk))
-    .map(t => ({ tk: t.etf.tk, themeId: t.id, evOnRisk: t.etf.share.evOnRisk,
-                 why: `EV/risk ${(t.etf.share.evOnRisk ?? 0).toFixed(2)} is below ${MIN_EV_ON_RISK} — the view is worth less than the risk taken for it` }));
-  if (weak.length) RunLog.warn("calc", "etf.excluded.weak", { legs: weak });
-  const eligible = carried.filter(t => (t.etf.share.evOnRisk ?? 0) >= MIN_EV_ON_RISK || forced.has(t.etf.tk));
+  /* Fund-level gate results, collected from the theme build. A theme whose
+     funds ALL failed is excluded; one with any passing fund is carried with
+     only its passing funds. weakLegs lists every failed fund either way. */
+  const weak = carried.flatMap(t => t.failedFunds || []);
+  if (weak.length) RunLog.warn("calc", "etf.excluded.weak", { legs: weak,
+    themesKept: carried.filter(t => !t.allWeak && (t.failedFunds || []).length).map(t => `${t.id}: ${t.legs.map(l => l.tk).join(",")}`) });
+  const eligible = carried.filter(t => !t.allWeak);
   if (forced.size) RunLog.info("calc", "etf.forced.carry", { legs: [...forced] });
 
   const etfOrder = orderByExpectancy(
