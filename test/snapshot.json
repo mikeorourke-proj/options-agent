@@ -1972,7 +1972,7 @@
   "clocksAgree": true,
   "net": 228,
   "risk": 228,
-  "maxGain": "uncapped",
+  "maxGain": 4271,
   "breakevens": [
    42.71
   ],
@@ -2001,7 +2001,7 @@
   "clocksAgree": true,
   "net": 1308,
   "risk": 1308,
-  "maxGain": "uncapped",
+  "maxGain": 39139,
   "breakevens": [
    391.39
   ],
@@ -2059,7 +2059,7 @@
   "clocksAgree": true,
   "net": 1587,
   "risk": 1587,
-  "maxGain": "uncapped",
+  "maxGain": 38860,
   "breakevens": [
    388.6
   ],

@@ -163,12 +163,12 @@ export function priceStructure(legs, spot, expiry) {
   // Scan the payoff to get max gain, max loss and breakevens without
   // special-casing every structure.
   const lo = spot * 0.55, hi = spot * 1.55, steps = 900;
-  let maxG = -Infinity, maxL = Infinity, maxAtEdge = false;
+  let maxG = -Infinity, maxL = Infinity;
   const be = []; let prev = null;
   for (let i = 0; i <= steps; i++) {
     const S = lo + (hi - lo) * i / steps;
     const pl = payoff(legs, S) - net;
-    if (pl > maxG) { maxG = pl; maxAtEdge = (i === 0 || i === steps); }
+    if (pl > maxG) maxG = pl;
     if (pl < maxL) maxL = pl;
     if (prev !== null && Math.sign(pl) !== Math.sign(prev) && prev !== 0) {
       const Sp = lo + (hi - lo) * (i - 1) / steps;
@@ -188,23 +188,25 @@ export function priceStructure(legs, spot, expiry) {
   const plLo = payoff(legs, lo) - net, plLo2 = payoff(legs, lo * 0.98) - net;
   const plHi = payoff(legs, hi) - net, plHi2 = payoff(legs, hi * 1.02) - net;
   const lossUnbounded = plHi2 < plHi - 1e-9;                 // still falling past the top of the scan
+  /* MAX GAIN (0.44.4). Only a payoff still RISING past the top of the scan
+     is unbounded — a net-long call. Below spot the most any put can pay is
+     the stock at zero, so a payoff still rising at the bottom edge (long
+     put, backspread) has a finite maximum at S = 0. Until 0.44.4 a maximum
+     first reached at either scan edge was "uncapped": a put spread, flat at
+     its maximum below the lower strike, printed "uncapped" on screen. */
+  const gainUnbounded = plHi2 > plHi + 1e-9;
+  const maxGain = gainUnbounded ? maxG
+    : Math.max(maxG, plLo2 > plLo + 1e-9 ? payoff(legs, 0) - net : maxG);
   const maxLossFull = lossUnbounded ? -Infinity
     : Math.min(maxL, plLo2 < plLo - 1e-9 ? payoff(legs, 0) - net : maxL);
   return {
     net, debit: net > 0 ? net : 0, credit: net < 0 ? -net : 0,
-    maxGain: maxG, maxLoss: maxL, risk, breakevens: be,
+    maxGain, maxLoss: maxL, risk, breakevens: be,
     lossUnbounded, maxLossFull,
-    /* Display-only twin of `uncapped`, which marks max gain as unlimited
-       whenever the maximum is FIRST reached at a scan edge — true of a flat
-       credit payoff too, so a naked short call printed "uncapped" gain.
-       This asks the real question: is the payoff still rising past the
-       edge? `uncapped` itself feeds scoring and is left alone. */
-    gainUnbounded: plHi2 > plHi + 1e-9 || plLo2 > plLo + 1e-9,
-    // Max gain sitting at the scan boundary means the payoff is uncapped;
-    // quoting a finite ratio there would be an artefact of the scan range.
-    uncapped: maxAtEdge,
-    rr: maxAtEdge ? null : +(maxG / risk).toFixed(2),
-    maxGainDisplay: maxAtEdge ? Infinity : maxG,
+    gainUnbounded,
+    uncapped: gainUnbounded,
+    rr: gainUnbounded ? null : +(maxGain / risk).toFixed(2),
+    maxGainDisplay: gainUnbounded ? Infinity : maxGain,
     theta, minOI, spreadCost, T, legDetail,
     priceSource: srcs.has("quote") ? "quote" : srcs.has("last") ? "last trade" : "model",
     payoffAt: S => payoff(legs, S) - net,

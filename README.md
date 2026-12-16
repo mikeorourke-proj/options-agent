@@ -192,6 +192,17 @@ scrubbed from URLs, payloads, messages and upstream error text.
 
 ## Known state
 
+- MAX GAIN NO LONGER "UNCAPPED" FOR PUTS (0.44.4).
+  pricing.js called max gain uncapped whenever the payoff's maximum was
+  first reached at either edge of the 0.55x–1.55x scan. A put spread is
+  flat at its maximum below the lower strike, so the Structure screen and
+  the explainer showed "uncapped" and R:R n/a (the printed note used the
+  stricter gainUnbounded check and was right). Now only a payoff still
+  rising above the scan is unbounded; a payoff still rising at the bottom
+  edge takes its maximum at S = 0. Put spreads, long puts and backspreads
+  get a dollar max gain and a finite R:R, which also brings them under the
+  existing reward:risk < 0.25 gate. No score moved. test/payoff.mjs.
+
 - PAGE 1 FILLS, THEN ANCHORS (0.44.3).
   Two-page notes used to have two arrangements only: the map alone on page 1,
   or prose alone. On 16 Dec that sent Exhibit 2 to page 2 with ~50mm free
