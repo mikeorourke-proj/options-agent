@@ -192,6 +192,25 @@ scrubbed from URLs, payloads, messages and upstream error text.
 
 ## Known state
 
+- BEARISH, BULLISH, BUY AND SELL NEVER PRINT (0.43.0). The view is stated
+  as CONSTRUCTIVE or CAUTIOUS: header label, "We are cautious on…", and the
+  drafter is given a stance rather than a direction. Every form of the four
+  words (and "sell-off") is banned in the drafter's rules and flagged by a
+  new "lexicon" voice check; the draft and the risks are translated where
+  that is safe (bearish → cautious, bullish → constructive, sell-off →
+  decline); buy and sell cannot be translated safely and are left to the
+  analyst. Before printing, the page lists any of the four words, and any
+  risk line using a carried ticker as a word ("Spy scandal" beside SPY), in
+  a screen-only warning. Structure notes say "lower/upper strike", not
+  "short strike"; "Bear call spread" is "Call credit spread". NOT changed:
+  the approved disclosures ("offer to sell … offer to buy", "buying or
+  selling an option") — Compliance wording; and the internal ranking
+  explainer and run log, which still say bullish/bearish. "Sold" and
+  "bought" as market facts are allowed.
+  ALSO: note-history key uses the full date (20261216), so same-titled
+  notes in different months no longer collide; Exhibit 1 title shortened to
+  "Positioning Map — Price, Walls and 200-Day Average".
+
 - FILE NAMES DATE LAST (0.42.1). The PDF prints as "SMH-Market Commentary —
   JonesTrading-12162026" and the explainer as "SMH-Ranking
   explainer-12162026.html", so a folder sorts by fund. The drafter writes

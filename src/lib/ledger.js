@@ -33,7 +33,16 @@ const API = "/api/ledger";
    matters because a note is usually printed two or three times while the
    prose is being edited. */
 export function ledgerKey(note) {
-  const d = (note?.meta?.date || new Date().toISOString().slice(0, 10)).replace(/[^0-9]/g, "").slice(0, 8);
+  /* The date is PARSED, not stripped to digits (0.43.0). "December 16, 2026"
+     stripped to "162026" lost the month, so a same-titled note on 16 January
+     would have replaced this one. Now "20261216". Entries already written
+     under the old key keep it; only new prints use the new one. */
+  const raw = note?.meta?.date;
+  const t = raw ? Date.parse(raw) : NaN;
+  const iso = !isNaN(t) ? new Date(t).toISOString().slice(0, 10)
+            : /^\d{4}-\d{2}-\d{2}/.test(String(raw || "")) ? String(raw).slice(0, 10)
+            : new Date().toISOString().slice(0, 10);
+  const d = iso.replace(/-/g, "");
   const slug = (note?.meta?.title || "note").toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
   return `${d}-${slug}`;

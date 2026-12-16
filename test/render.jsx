@@ -80,6 +80,11 @@ for (const [label, o, l] of [["options + levered", true, true], ["shares only, l
      risks are on page 2; on one page both are on page 1. */
   const pageHtml = html.split(/class="page[ "]/).slice(1);
   const onPage = (re, n) => re.test(pageHtml[n - 1] || "");
+  /* 0.43.0: the four words never print outside the approved disclosures. */
+  const body = text.split("IMPORTANT DISCLOSURES APPENDIX")[0];
+  need("no bearish/bullish/buy/sell before the disclosures",
+       !/\b(?:bear(?:ish)?|bull(?:ish)?|buy(?:s|ing|ers?)?|sell(?:s|ing|ers?)?|sell-?offs?)\b/i.test(body));
+  need("stance label in the header", /CAUTIOUS/.test(text) && !/BEARISH/.test(text));
   need("map on page 1", onPage(/Positioning Map/, 1));
   need(layout === "two" ? "risks on page 2" : "risks on page 1",
        layout === "two" ? onPage(/Risks to the View/, 2) && !onPage(/Risks to the View/, 1) : onPage(/Risks to the View/, 1));

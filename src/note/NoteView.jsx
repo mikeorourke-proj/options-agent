@@ -4,6 +4,7 @@ import "../styles/note.css";
 import { APPROVED, MAST, FOOTER, LEGEND, APPENDIX, REDISTRIBUTION } from "./disclosures.js";
 import { NEAR_WALL_PCT, MIN_WALL_OI } from "../lib/environment.js";
 import { longExpiry } from "../lib/dates.js";
+import { stanceOf, bannedIn } from "../lib/lexicon.js";
 
 const f = (n, d = 2) => n == null || isNaN(n) ? "—" : Number(n).toFixed(d);
 
@@ -63,6 +64,31 @@ function Para({ lead, text, onChange, k, accepted, onAccept }) {
 
 export default function NoteView({ note, layout = "auto", onProse, accepted = {}, onAccept }) {
   const { meta, themes, etfOrder, optOrder, risks, prose } = note;
+
+  /* THE FOUR WORDS, CHECKED ON THE PAGE (0.43.0). The draft is translated
+     and the drafter is told, but the analyst edits after both, and risks
+     and structure notes arrive by other routes. Everything that prints —
+     except the approved disclosures — is checked here, and anything found
+     is shown above the page, never on it. Also a risk line using a word
+     that is a carried ticker ("Spy scandal" beside SPY, 16 Dec). */
+  const wordHits = (() => {
+    const out = [];
+    const sections = [["Summary", prose?.summary],
+      ...themes.map(t => [t.subject, prose?.themes?.[t.id]]),
+      ...(risks || []).map((r, i) => [`Risk ${i + 1}`, r]),
+      ["Correlation", note.correlation?.sentence],
+      ...themes.flatMap(t => (t.options || []).map(o => [`${o.name} note`, o.why]))];
+    for (const [where, text] of sections) {
+      const w = bannedIn(text);
+      if (w.length) out.push(`${where} uses ${w.map(x => `"${x}"`).join(", ")}`);
+    }
+    const tks = [...new Set(themes.flatMap(t => (t.legs || []).map(l => l.tk)).filter(Boolean))];
+    (risks || []).forEach((r, i) => {
+      const clash = tks.find(tk => new RegExp(`\\b${tk}\\b`, "i").test(r) && !new RegExp(`\\b${tk}\\b`).test(r));
+      if (clash) out.push(`Risk ${i + 1} uses "${r.match(new RegExp(`\\b${clash}\\b`, "i"))[0]}", which reads as the ticker ${clash}`);
+    });
+    return out;
+  })();
   const T = Object.fromEntries(themes.map(t => [t.id, t]));
   const themeRows = etfOrder.map(r => T[r.themeId]).filter(Boolean);
   /* One row per FUND, not per theme (0.39.0): a theme may carry several
@@ -187,7 +213,7 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
   const anyMa = mapRows.some(l => l.env?.ma200 != null);
   const Map = mapRows.length > 0 && (
     <div className="exhblk">
-      <div className="exh first">Exhibit {exNo("map")}: Positioning Map — Last Price, {anyMa ? "Walls and 200-Day Average" : "Open-Interest Walls"}</div>
+      <div className="exh first">Exhibit {exNo("map")}: Positioning Map — {anyMa ? "Price, Walls and 200-Day Average" : "Last Price and Open-Interest Walls"}</div>
       <div className="pm">
         {mapRows.map(l => {
           const lo = l.vol.putWall, hi = l.vol.callWall, span = hi - lo, pad = span * 0.42;
@@ -315,7 +341,7 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
       </div>
       <div className="band">
         <div className="t">{meta.title}</div>
-        <div className="row"><b>{meta.direction.toUpperCase()}</b><span>{subjLine}</span>
+        <div className="row"><b>{stanceOf(meta.direction).toUpperCase()}</b><span>{subjLine}</span>
           <span className="sec">{meta.sector}</span></div>
       </div>
       <div className="headline">{meta.subtitle}</div>
@@ -336,6 +362,13 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
         <div className="fitnote screen-only">
           Too much for one page, so the tables{mapOnPage1 ? "" : ", the positioning map"} and the risks are on page 2.
           Fewer funds, fewer structures or shorter paragraphs bring it back to one.
+        </div>
+      )}
+      {wordHits.length > 0 && (
+        <div className="overflowwarn">
+          <b>Before printing:</b>{" "}
+          {wordHits.map((h, i) => <span key={i}>{i ? "; " : ""}{h}</span>)}.
+          Edit the text above — this warning does not print.
         </div>
       )}
       {overflow != null && (

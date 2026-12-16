@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { sanitize } from "../lib/lexicon.js";
 import RunLog from "../lib/runlog.js";
 import { record as ledgerRecord } from "../lib/ledger.js";
 import { VERSION } from "../App.jsx";
@@ -116,11 +117,11 @@ export default function StepNote({ parsed, picks, menus, noteState, setNoteState
           || Object.entries(bySubj).find(([k]) => k.includes(norm(th.subject)) || norm(th.subject).includes(k))?.[1];
         /* Belt and braces for the prompt rule (0.42.1): 16 Dec printed "a
            maximum gain of uncapped". */
-        themes[th.id] = (hit || "").replace(/a maximum gain of uncapped/gi, "an uncapped maximum gain");
+        themes[th.id] = sanitize(hit || "");
         if (!hit) unmatched.push(th.subject);
       }
       if (unmatched.length) RunLog.warn("ui", "draft.unmatched.themes", { unmatched, returned: Object.keys(p.themes || {}) });
-      setNoteState(prev => ({ ...prev, prose: { summary: p.summary || "", themes, execution: "" },
+      setNoteState(prev => ({ ...prev, prose: { summary: sanitize(p.summary || ""), themes, execution: "" },
                      accepted: {},                       // nothing accepted until read
                      partial: p.partial || null,
                      draftedBy: res.model, draftedAt: new Date().toISOString() }));

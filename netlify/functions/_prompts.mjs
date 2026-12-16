@@ -47,7 +47,7 @@ Return ONLY a JSON object, no preamble, no markdown fences:
     }
   ],
   "primaryThemeId": "<id of the theme carrying the piece's main argument>",
-  "risks": ["<2-4 short phrases naming what would invalidate the primary theme>"]
+  "risks": ["<2-4 short phrases naming what would invalidate the primary theme. Printed on the note as written, so: never the words bearish, bullish, buy or sell in any form (no sell-off, no buyers); and never a word that is also a fund ticker — 16 Dec printed 'Spy scandal resolved quickly' beside SPY; write 'the chip-smuggling inquiry' or similar>"]
 }
 
 CRITICAL RULES
@@ -155,14 +155,19 @@ no markdown emphasis, no closing remarks.
 VOICE — every rule is checked mechanically after you write:
 1. THE VIEW IS STATED. EVERYTHING ELSE IS DESCRIBED.
    The VIEW is indicative and flat, and it is a view on the MARKET, not on a ticker: "We are
-   bearish on precious metals." Nothing else — no numbers, no mechanics, its own sentence.
+   cautious on precious metals." Nothing else — no numbers, no mechanics, its own sentence.
    Everything after it describes: an instrument that could express the view, and facts about
    the environment. Never "we recommend", "we like", "we prefer". Never an instruction: no
-   "buy", "sell", "look to buy", "look to sell", "investors should", "we would". Where a
-   reader's possible action is mentioned at all it is "may" or "could", never "should".
-1a. DIRECTION, NOT POSITION. The view is BEARISH or BULLISH, never short or long. "We are
-   bearish on gold", not "we would be short GLD". This governs the statement of the view only —
-   "the short strike on the 16 put wall" is leg mechanics and stays as it is.
+   "investors should", "we would". Where a reader's possible action is mentioned at all it
+   is "may" or "could", never "should".
+1a. STANCE, NOT POSITION. Each theme carries a stance, "constructive" or "cautious", and the
+   view uses that word: "We are cautious on gold", "We are constructive on Chinese technology
+   equities". Never short or long: not "we would be short GLD".
+1b. FOUR WORDS NEVER APPEAR, in any form, anywhere in the note: bearish, bullish, buy, sell —
+   so also buying, selling, buyers, sellers, sell-off. They read as a rating or an
+   instruction. Write "cautious" or "constructive" for a view; "demand", "outflows",
+   "a decline", "pressure", "holders reduced exposure" for market action. For an option leg
+   write "the lower strike" or "the upper strike", never "the short strike" or "the sold leg".
 2. ETF FIRST, DERIVATIVE ALONGSIDE. Each theme paragraph names the ETF, then — where the model
    carries an option structure — presents it as an alternative a reader could consider, with
    its cost and constraint stated plainly. Both appear. Neither is argued out of the note.
@@ -183,7 +188,8 @@ VOICE — every rule is checked mechanically after you write:
 7. THE SHAPE OF A THEME PARAGRAPH — five moves, in this order.
      (a) CONDITIONS. One or two sentences on what is happening in the market and why it
          matters for the theme, drawn from the evidence. No ticker, no price, no level.
-     (b) VIEW. "We are bearish on <the market, in plain words>." Its own sentence, no ticker.
+     (b) VIEW. "We are <stance> on <the market, in plain words>." — stance exactly as given,
+         "constructive" or "cautious". Its own sentence, no ticker.
      (c) INSTRUMENT. Copy the theme's expressionSentence EXACTLY. With one ETF it reads "One
          way to express the view is HYG."; with several, "Ways to express the view include
          HYG and JNK." Every ETF in etfs is named there and nowhere before it. Nothing about
@@ -470,7 +476,12 @@ export const VOICE_CHECKS = [
      touch "the short strike on the 16 put wall" or "a naked short leg", which
      are leg mechanics rather than a statement of the view. */
   { id: "position", re: /\bwe would\s+(?:be\s+|go\s+)?(short|long)\b/i,
-    msg: "state the view as bearish or bullish, not short or long" },
+    msg: "state the view as constructive or cautious, not short or long" },
+  /* THE FOUR WORDS (0.43.0): "Bearish, Bullish, Buy, Sell should never
+     appear." Every form, and "sell-off". Kept in step with BANNED in
+     src/lib/lexicon.js, which the page itself checks before printing. */
+  { id: "lexicon", re: /\b(?:bear(?:ish(?:ly|ness)?)|bull(?:ish(?:ly|ness)?)|buy(?:s|ing|ers?)?|sell(?:s|ing|ers?)?|sell-?offs?)\b/i,
+    msg: "bearish, bullish, buy and sell never appear — say constructive or cautious, or describe the market action" },
   { id: "filler", re: /\b(it is worth noting|needless to say|importantly|interestingly)\b/i,
     msg: "filler" },
 ];
@@ -498,7 +509,11 @@ export function checkVoice(text) {
    - "One way to express the view is <TK>" must name THIS leg's ticker.
    The execution-verb check that lived here is gone with the verbs: 0.38.0
    bans "look to sell" and "scale purchases" outright (VOICE_CHECKS). */
-const VIEW = /\bWe are (bearish|bullish) on ([^.;:]+)[.;:]/i;
+const VIEW = /\bWe are (constructive|cautious|bearish|bullish) on ([^.;:]+)[.;:]/i;
+/* The theme's stance, from the context. Older contexts carried direction. */
+const STANCE_OF = { bullish: "constructive", bearish: "cautious" };
+const stanceOfTheme = th => (th?.stance || STANCE_OF[String(th?.direction || "").toLowerCase()] || "").toLowerCase();
+const isBull = th => stanceOfTheme(th) === "constructive";
 /* One fund: "One way to express the view is HYG." Several (0.39.0): "Ways to
    express the view include HYG and JNK." Either way the sentence must name
    every fund the theme carries. */
@@ -517,11 +532,14 @@ export function checkThemeOpening(paras, ctx) {
 
     const v = body.match(VIEW);
     if (!v) {
-      add(`paragraph needs the view as its own sentence — "We are ${th.direction} on <the market>." — after the market conditions`,
+      add(`paragraph needs the view as its own sentence — "We are ${stanceOfTheme(th)} on <the market>." — after the market conditions`,
           body.slice(0, 48).trim());
     } else {
-      if (v[1].toLowerCase() !== String(th.direction).toLowerCase())
-        add(`states a ${v[1].toLowerCase()} view on a ${th.direction} theme — the view is inverted`, v[0].trim());
+      const said = STANCE_OF[v[1].toLowerCase()] || v[1].toLowerCase();
+      if (/^(bearish|bullish)$/i.test(v[1]))
+        add(`"${v[1]}" never appears — the view is "We are ${stanceOfTheme(th)} on…"`, v[0].trim());
+      else if (said !== stanceOfTheme(th))
+        add(`states a ${said} view on a ${stanceOfTheme(th)} theme — the view is inverted`, v[0].trim());
       /* Case-sensitive: a ticker is upper case, and "grid infrastructure" is
          a market, not GRID. */
       const onTicker = tickers.find(t => new RegExp(`^\\s*${t.replace(".", "\\.")}\\b`).test(v[2]));
@@ -575,7 +593,7 @@ export function checkWallSentence(paras, ctx) {
     const funds = fundsOf(th).filter(e => e.wall);
     if (!body || !funds.length) continue;
     const add = (msg, phrase) => { (hits[th.subject] ||= []).push({ id: "wall", msg, phrase }); };
-    const bull = String(th.direction).toLowerCase() === "bullish";
+    const bull = isBull(th);
 
     const stray = body.replace(SCALE_OK, "").match(/\bscal(?:e|ed|es|ing)\b/i);
     if (stray) add('"scale" outside "scale in opportunistically" — the note describes no scaling mechanics', stray[0]);
@@ -584,7 +602,7 @@ export function checkWallSentence(paras, ctx) {
        theme's direction, so this is a paragraph-level test. */
     const wrong = bull ? /\bcall[- ]wall (?:support|resistance) (?:nearby|\d)/i : /\bput[- ]wall (?:support|resistance) (?:nearby|\d)/i;
     const wr = body.match(wrong);
-    if (wr) add(`${wr[0]} frames the entry on the wrong wall for a ${th.direction} view`, wr[0]);
+    if (wr) add(`${wr[0]} frames the entry on the wrong wall for a ${stanceOfTheme(th)} view`, wr[0]);
 
     /* EVERY fund carried has its sentence (0.39.0), verbatim. */
     for (const f of funds) {

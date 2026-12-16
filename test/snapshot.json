@@ -914,6 +914,7 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
+   "lexicon:sellers",
    "wall:There is call-wall resistance just overhead at 405, which helps sellers."
   ],
   "correct": true
@@ -1030,7 +1031,7 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "opening:We are bullish on gold."
+   "opening:We are constructive on gold."
   ],
   "correct": true
  },
@@ -1047,7 +1048,7 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "opening:We are bearish on GLD."
+   "opening:We are cautious on GLD."
   ],
   "correct": true
  },
@@ -1055,7 +1056,7 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "opening:We are bearish on gold."
+   "opening:We are cautious on gold."
   ],
   "correct": true
  },
@@ -1080,6 +1081,7 @@
   "flagged": true,
   "hits": [
    "instruction:look to sell",
+   "lexicon:sell",
    "wall:Haven demand is unwinding as real yields rise. W",
    "wall:scale"
   ],
@@ -1141,6 +1143,43 @@
   ],
   "correct": true
  },
+ "voice:lexicon.bearish-view": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "lexicon:bearish",
+   "opening:We are bearish on gold."
+  ],
+  "correct": true
+ },
+ "voice:lexicon.sell-off": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "lexicon:sell"
+  ],
+  "correct": true
+ },
+ "voice:lexicon.buyers": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "lexicon:buyers"
+  ],
+  "correct": true
+ },
+ "voice:lexicon.sold-is-fact": {
+  "expect": "clean",
+  "flagged": false,
+  "hits": [],
+  "correct": true
+ },
+ "voice:lexicon.constructive-view": {
+  "expect": "clean",
+  "flagged": false,
+  "hits": [],
+  "correct": true
+ },
  "voice:voice.policy-target-allowed": {
   "expect": "clean",
   "flagged": false,
@@ -1194,6 +1233,7 @@
   "flagged": true,
   "hits": [
    "instruction:investors should",
+   "lexicon:sell",
    "management:stop-loss"
   ],
   "correct": true

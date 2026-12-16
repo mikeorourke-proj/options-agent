@@ -6,6 +6,7 @@
    The draft prompt reads this model; the print view renders it.
    ═══════════════════════════════════════════════════════════════════ */
 import RunLog from "./runlog.js";
+import { sanitize, stanceOf } from "./lexicon.js";
 import { orderByExpectancy, TIE_ETF, TIE_OPT, MIN_EV_ON_RISK } from "./ordering.js";
 import { analyzeCorrelation, correlationNote } from "./correlation.js";
 import { wallContext, wallSentence, expressionSentence, environment, consequentialWalls, orderByWallProximity } from "./environment.js";
@@ -296,7 +297,9 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
     })(),
     meta, themes: orderedThemes, etfOrder: byGroup, optOrder, weakLegs: weak,
     contra: Boolean(parsed.contra),
-    risks: parsed.risks || [],
+    /* Risks come straight from the extractor and are printed as written, so
+       they are translated here (0.43.0): "Bearish" never reaches the page. */
+    risks: (parsed.risks || []).map(sanitize),
     prose: settings.prose || { summary: "", themes: {}, execution: "" },
   };
   RunLog.fact("note.composed", { themes: themeIds, etf: etfOrder.map(r => r.label), opts: optOrder.map(r => r.label) },
@@ -318,7 +321,10 @@ export function draftContext(note) {
     /* No execute window and no hold window: the note names neither. */
     risks: note.risks,
     themes: note.themes.map(t => ({
-      subject: t.subject, direction: t.direction, evidence: t.evidence, rationale: t.rationale,
+      /* STANCE, not direction (0.43.0). The drafter writes the words it is
+         given; handed "bearish" it wrote "We are bearish on…". It now sees
+         only "constructive" or "cautious". */
+      subject: t.subject, stance: stanceOf(t.direction), evidence: t.evidence, rationale: t.rationale,
       catalyst: t.catalyst?.description || null, catalystDate: t.catalyst?.date || null,
       ...(() => { const etfs = (t.legs || []).map(L => {
         /* WHAT THE DRAFTER IS GIVEN IS WHAT IT WILL WRITE (rule 6), so the
