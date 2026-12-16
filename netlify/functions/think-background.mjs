@@ -10,7 +10,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 import { getStore } from "@netlify/blobs";
 import { srvLog } from "./_runlog.mjs";
-import { systemFor, MODELS, MAX_TOKENS, enforce, checkVoice, checkWallSentence, checkThemeOpening, checkSourcedClaims } from "./_prompts.mjs";
+import { systemFor, MODELS, MAX_TOKENS, enforce, checkVoice, checkWallSentence, checkThemeOpening, checkSourcedClaims, checkRepetition } from "./_prompts.mjs";
 
 const API = "https://api.anthropic.com/v1/messages";
 
@@ -190,6 +190,7 @@ export default async (request) => {
         const ctx = JSON.parse(text);
         for (const [k, h] of Object.entries(checkWallSentence(paras, ctx))) voice[k] = [...(voice[k] || []), ...h];
         for (const [k, h] of Object.entries(checkThemeOpening(paras, ctx))) voice[k] = [...(voice[k] || []), ...h];
+        for (const [k, h] of Object.entries(checkRepetition(paras))) voice[k] = [...(voice[k] || []), ...h];
         /* The only check that asks whether a CLAIM came from the source
            rather than how it was phrased. Needs the source text, which the
            draft context does not carry, so it comes from the job. */

@@ -192,6 +192,22 @@ scrubbed from URLs, payloads, messages and upstream error text.
 
 ## Known state
 
+- OPUS 5.5; NO REPETITION ACROSS THE NOTE (0.44.0).
+  MODELS. themes, thesis, edit, draft and spell on claude-opus-5-5;
+  transcription on claude-sonnet-5-5 (kept on Sonnet for speed — Opus timed
+  out on long PDFs). One table, MODELS in netlify/functions/_prompts.mjs.
+  REPETITION. 16 Dec repeated "the dominant AI chipmaker", "options are
+  pricing less movement than the tape has delivered" (three times), "the
+  low-bar policy backstop has been retired", "demand elasticity and
+  substitution risk" and "shifting sales into rentals". Drafter rule 11:
+  vary the description of an unnamed company on every recurrence; the
+  summary never copies a phrase from a paragraph or vice versa; a fact
+  shared by several themes is stated in full once and referred to briefly
+  after. checkRepetition flags any run of five or more words that appears in
+  two sections, and any "the dominant/leading/largest …" descriptor used
+  twice. The required verbatim sentences (view, expression, wall, option)
+  are stripped before checking. Flags appear with the other voice checks.
+
 - BEARISH, BULLISH, BUY AND SELL NEVER PRINT (0.43.0). The view is stated
   as CONSTRUCTIVE or CAUTIOUS: header label, "We are cautious on…", and the
   drafter is given a stance rather than a direction. Every form of the four

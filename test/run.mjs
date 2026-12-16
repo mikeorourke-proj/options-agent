@@ -35,7 +35,7 @@ const NOW = new Date(FROZEN);
    read the real clock for its expiry offsets while pricing.js read the
    frozen one — and the gap between them grows by a day every day. That is
    exactly what happened: prTdays moved 9.2 -> 10.2 overnight. */
-const { CASES, CHAIN_CASES, EXPIRY_CASES, VOICE_CASES, VOICE_CTX, WALL_CASES, PROX_CASES, SKEW_CASES, ECON_CASES, CORR_CASES, CLAIM_CASES, COMPOSE_CASES } =
+const { REPEAT_CASES, CASES, CHAIN_CASES, EXPIRY_CASES, VOICE_CASES, VOICE_CTX, WALL_CASES, PROX_CASES, SKEW_CASES, ECON_CASES, CORR_CASES, CLAIM_CASES, COMPOSE_CASES } =
   await import("./fixtures.mjs");
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -56,7 +56,7 @@ const { buildLegs, priceStructure, scoreEconomics } = await import("../src/lib/p
 const { analyzeCorrelation, correlationNote } = await import("../src/lib/correlation.js");
 const { composeNote, draftContext } = await import("../src/lib/compose.js");
 const { wallContext, wallSentence, environment, consequentialWalls, orderByWallProximity } = await import("../src/lib/environment.js");
-const { checkVoice, checkWallSentence, checkThemeOpening, checkSourcedClaims } =
+const { checkVoice, checkWallSentence, checkThemeOpening, checkSourcedClaims, checkRepetition } =
   await import("../netlify/functions/_prompts.mjs");
 speak();
 
@@ -296,6 +296,11 @@ const now = {
   ...Object.fromEntries(CHAIN_CASES.map(c => ["chain:" + c.id, chain(c)])),
   ...Object.fromEntries(EXPIRY_CASES.map(c => ["expiry:" + c.id, expiry(c)])),
   ...Object.fromEntries(VOICE_CASES.map(c => ["voice:" + c.id, voice(c)])),
+  ...Object.fromEntries(REPEAT_CASES.map(c => {
+    const hits = Object.entries(checkRepetition(c.paras)).flatMap(([k, v]) => v.map(h => `${k}: ${h.phrase}`)).sort();
+    const ok = c.expect.every(e => hits.some(h => h.includes(e))) && (c.clean ? hits.length === 0 : true);
+    return ["repeat:" + c.id, { hits, correct: ok }];
+  })),
   ...Object.fromEntries(WALL_CASES.map(c => ["wall:" + c.id, wall(c)])),
   ...Object.fromEntries(PROX_CASES.map(c => ["prox:" + c.id, prox(c)])),
   ...Object.fromEntries(SKEW_CASES.map(c => ["skew:" + c.id, skew(c)])),
@@ -308,7 +313,7 @@ const now = {
 if (RECORD || !existsSync(SNAP)) {
   writeFileSync(SNAP, JSON.stringify(now, null, 1) + "\n");
   console.log(`recorded ${CASES.length + CHAIN_CASES.length + EXPIRY_CASES.length + VOICE_CASES.length + WALL_CASES.length + PROX_CASES.length + SKEW_CASES.length + ECON_CASES.length + CORR_CASES.length + CLAIM_CASES.length + COMPOSE_CASES.length} cases -> test/snapshot.json`);
-  const broken = Object.entries(now).filter(([k, v]) => v.ERROR || (!k.startsWith("chain:") && !k.startsWith("expiry:") && !k.startsWith("voice:") && !k.startsWith("skew:") && !k.startsWith("econ:") && !k.startsWith("corr:") && !k.startsWith("claim:") && !k.startsWith("compose:") && v.score == null) || (k.startsWith("voice:") && v.correct === false) || (k.startsWith("skew:") && v.withinQuotedRange === false) || (k.startsWith("corr:") && (v.warnsUpward === false || v.sentenceOk === false)) || (k.startsWith("claim:") && v.correct === false) || (k.startsWith("compose:") && v.nothingSilentlyDropped === false) || (k.startsWith("chain:") && !v.ok));
+  const broken = Object.entries(now).filter(([k, v]) => v.ERROR || (!k.startsWith("chain:") && !k.startsWith("expiry:") && !k.startsWith("voice:") && !k.startsWith("skew:") && !k.startsWith("econ:") && !k.startsWith("corr:") && !k.startsWith("claim:") && !k.startsWith("compose:") && v.score == null) || (k.startsWith("voice:") && v.correct === false) || (k.startsWith("skew:") && v.withinQuotedRange === false) || (k.startsWith("corr:") && (v.warnsUpward === false || v.sentenceOk === false)) || (k.startsWith("repeat:") && v.correct === false) || (k.startsWith("claim:") && v.correct === false) || (k.startsWith("compose:") && v.nothingSilentlyDropped === false) || (k.startsWith("chain:") && !v.ok));
   if (broken.length) {
     console.log("\ncases producing no score (expected for some — check they are the ones you expect):");
     for (const [id, v] of broken) console.log("  " + id.padEnd(32) + (v.ERROR ? "THREW: " + v.ERROR : "no expectancy"));

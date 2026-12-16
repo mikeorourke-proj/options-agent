@@ -7,15 +7,15 @@
    news-article PDF and never came back inside the client's window, because
    every PDF page reaches the model as an image as well as text and a printed
    web page is many image-heavy pages. Sonnet does verbatim copying just as
-   well and materially faster. Revert this one line to claude-opus-5 if the
-   transcripts come back worse. */
+   well and materially faster. Revert this one line to claude-opus-5-5 if the
+   transcripts come back worse. (Opus 5.5 / Sonnet 5.5 from 0.44.0.) */
 export const MODELS = {
-  themes:     "claude-opus-5",
-  thesis:     "claude-opus-5",
-  edit:       "claude-opus-5",
-  draft:      "claude-opus-5",
-  transcribe: "claude-sonnet-5",
-  spell:      "claude-opus-5",
+  themes:     "claude-opus-5-5",
+  thesis:     "claude-opus-5-5",
+  edit:       "claude-opus-5-5",
+  draft:      "claude-opus-5-5",
+  transcribe: "claude-sonnet-5-5",
+  spell:      "claude-opus-5-5",
 };
 
 /* Budgets cover thinking blocks as well as visible output. A draft is only
@@ -240,7 +240,22 @@ VOICE — every rule is checked mechanically after you write:
 9. THE SUMMARY argues the market view across the themes. It names no ticker, no level and no
    instrument, and says nothing about how or when to trade.
 10. Plain, declarative sentences. No hedging filler, no "it is worth noting", no rhetorical
-   questions. British spelling of "realised"; otherwise American.`;
+   questions. British spelling of "realised"; otherwise American.
+11. NO REPETITION ACROSS THE NOTE. The note is read top to bottom as one piece, not as
+   separate paragraphs.
+   (a) An unnamed company or group is described differently each time it recurs. First
+       "the dominant AI chipmaker", then "the leading AI chipmaker", then "the largest
+       accelerator vendor" — never the same descriptor twice in the note.
+   (b) The SUMMARY makes the argument in its own words. It never repeats a sentence or a
+       phrase of five words or more that a theme paragraph also uses, and a theme paragraph
+       never repeats one from the summary. If a point belongs in a paragraph, the summary
+       alludes to it; it does not copy it.
+   (c) A fact common to several themes — options pricing less movement than the tape has
+       delivered, a policy backstop retired — is stated in full ONCE. Elsewhere refer to it
+       briefly ("implied again sits below realised", "with that backstop gone") or leave it
+       out.
+   The copied sentences (expressionSentence, the wall sentences, the option sentence) are
+   exempt: they are required verbatim and their repetition is the point.`;
 
 /* Transcription exists so that a PDF still produces a SOURCE TEXT the rest of
    the pipeline can police. Handing the PDF straight to the extractor as a
@@ -787,6 +802,64 @@ const CLAIM_GROUPS = [
   { id: "emergency",  draft: /\b(emergency|inter[- ]?meeting|unscheduled|crisis (?:cut|hike|move))\b/i,
     source: /\b(emergency|inter[- ]?meeting|unscheduled|crisis)\b/i },
 ];
+
+/* REPETITION ACROSS SECTIONS (0.44.0). 16 Dec repeated "the dominant AI
+   chipmaker", "options are pricing less movement than the tape has
+   delivered" three times and "the low-bar policy backstop has been
+   retired" twice — the drafter writes each paragraph as if alone. Any run
+   of REPEAT_WORDS or more words that occurs in two places is flagged where
+   it occurs the second time. The required verbatim sentences are removed
+   first, since repeating those is mandatory. Two-word descriptors ("the
+   dominant AI chipmaker") are caught by a separate pass on "the <adjective>
+   <noun phrase>" openers that recur. */
+export const REPEAT_WORDS = 5;
+const REQUIRED = [
+  /\b(?:One way to express (?:the|this) view is|Ways to express (?:the|this) view include)[\s\S]*?\.(?=\s|$)/gi,
+  /\b(?:In [A-Z]{2,6}, )?Investors looking to trade the idea[\s\S]*?\.(?=\s|$)/g,
+  /\bWith (?:put|call)-wall (?:support|resistance)[\s\S]*?\.(?=\s|$)/g,
+  /\b[A-Z]{2,6}(?:'s largest (?:put|call) strike| shows no concentration| has no listed-options market)[\s\S]*?\.(?=\s|$)/g,
+  /\bInvestors who prefer a defined-risk expression[\s\S]*?\.(?=\s|$)/g,
+  /\bWe are (?:constructive|cautious) on[\s\S]*?\.(?=\s|$)/g,
+];
+const words = t => String(t || "").toLowerCase().replace(/[^a-z0-9%.\- ]+/g, " ").replace(/\.(?=\s|$)/g, " ").split(/\s+/).filter(Boolean);
+export function checkRepetition(paras) {
+  const hits = {};
+  const order = Object.keys(paras || {});
+  const seen = new Map();                         // n-gram -> section first used
+  const strip = t => REQUIRED.reduce((s, re) => s.replace(re, " "), String(t || ""));
+  for (const k of order) {
+    const w = words(strip(paras[k]));
+    const mine = new Set();
+    for (let i = 0; i + REPEAT_WORDS <= w.length; i++) {
+      const g = w.slice(i, i + REPEAT_WORDS).join(" ");
+      if (mine.has(g)) continue;
+      mine.add(g);
+      const first = seen.get(g);
+      if (first && first !== k) {
+        const list = (hits[k] ||= []);
+        /* Overlapping windows of one repeated phrase are reported once. */
+        const prev = list[list.length - 1];
+        if (prev && prev._end === i - 1 && prev._first === first) { prev.phrase += " " + w[i + REPEAT_WORDS - 1]; prev._end = i; }
+        else list.push({ id: "repetition", msg: `repeats wording from ${first === "summary" ? "the summary" : first} — say it once, or say it differently`, phrase: g, _end: i, _first: first });
+      }
+    }
+    for (const g of mine) if (!seen.has(g)) seen.set(g, k);
+  }
+  /* Recurring descriptors: "the dominant AI chipmaker" twice. */
+  const desc = new Map();
+  for (const k of order) {
+    const re = /\bthe ((?:dominant|leading|largest|biggest|top|main|principal|major|primary)(?:\s+[A-Za-z-]+){1,2})/gi;
+    let m;
+    while ((m = re.exec(strip(paras[k])))) {
+      const d = m[1].toLowerCase();
+      if (desc.has(d) && !(hits[k] || []).some(h => h.phrase.includes(d)))
+        (hits[k] ||= []).push({ id: "repetition", msg: `"the ${d}" is used again — vary the description ("the leading…", "the largest…")`, phrase: "the " + d });
+      else if (!desc.has(d)) desc.set(d, k);
+    }
+  }
+  for (const list of Object.values(hits)) for (const h of list) { delete h._end; delete h._first; }
+  return hits;
+}
 
 export function checkSourcedClaims(paras, sourceText = "") {
   const src = String(sourceText || "");

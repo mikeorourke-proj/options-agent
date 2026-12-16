@@ -1238,6 +1238,22 @@
   ],
   "correct": true
  },
+ "repeat:dec16-repeats": {
+  "hits": [
+   "AI Semiconductors: options are pricing less movement than the tape has delivered",
+   "AI Semiconductors: the dominant ai chipmaker",
+   "US Large-Cap Equities: the low-bar policy backstop has been retired"
+  ],
+  "correct": true
+ },
+ "repeat:required-sentences-exempt": {
+  "hits": [],
+  "correct": true
+ },
+ "repeat:varied-descriptors": {
+  "hits": [],
+  "correct": true
+ },
  "wall:bullish.near-put-wall": {
   "wall": {
    "side": "put",

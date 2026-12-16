@@ -919,3 +919,24 @@ export const COMPOSE_CASES = [
   picks: c.only ? { sel: Object.fromEntries(c.only.map(([id, tk, kind]) => [`${id}|${kind}|${tk}`, { themeId: id, ticker: tk, kind }])) }
        : { sel: { ...pickAll(c.menus).sel, ...Object.fromEntries((c.alsoPick || []).map(([id, tk]) => [`${id}|secondary|${tk}`, { themeId: id, ticker: tk, kind: "secondary" }])),
                   ...Object.fromEntries((c.pickOption || []).map(([id, st]) => [`${id}|option|${st}`, { themeId: id, ticker: st, kind: "option" }])) } } }));
+
+
+/* 0.44.0 — repetition across sections. 16 Dec, live draft (trimmed). */
+const D16 = {
+  summary: "The dominant AI chipmaker is losing customer segments on several fronts. The rented-compute layer is showing funding stress, and shifting sales into rentals moves that risk onto supplier balance sheets. The low-bar policy backstop has been retired. Across these markets options are pricing less movement than the tape has delivered.",
+  "AI Semiconductors": "The dominant AI chipmaker's customer base is being chipped away. We are cautious on AI semiconductor equities. One way to express the view is SMH. With call-wall resistance 13.2% higher, investors looking to trade the idea may prefer to scale in opportunistically. Implied volatility at 51.3 against realised at 83.1 means options are pricing less movement than the tape has delivered. Investors who prefer a defined-risk expression could consider the December 24th SMH 425/400 put spread, at a debit of 8.95, a maximum loss of 8.95 and a maximum gain of 16.05.",
+  "US Large-Cap Equities": "A retest of the November 20th low appears to be developing, and the low-bar policy backstop has been retired. We are cautious on US large-cap equities. One way to express the view is SPY. Investors looking to trade the idea have call-wall resistance nearby at 725. Investors who prefer a defined-risk expression could consider the January 22nd SPY 696/650 put spread, at a debit of 12.07, a maximum loss of 12.07 and a maximum gain of 33.93.",
+};
+export const REPEAT_CASES = [
+  { id: "dec16-repeats", paras: D16,
+    expect: ["the dominant ai chipmaker", "pricing less movement than the tape has delivered", "the low-bar policy backstop has been retired"] },
+  /* The required verbatim sentences repeat by design and must not flag. */
+  { id: "required-sentences-exempt", clean: true, expect: [], paras: {
+    summary: "Policy is tightening while growth slows.",
+    A: "Rates are rising. We are cautious on gold. One way to express the view is GLD. Investors looking to trade the idea have call-wall resistance nearby at 405. Investors who prefer a defined-risk expression could consider the January 15th GLD 400/380 put spread, at a debit of 5.10, a maximum loss of 5.10 and a maximum gain of 14.90.",
+    B: "Haven demand is fading. We are cautious on silver. One way to express the view is SLV. Investors looking to trade the idea have call-wall resistance nearby at 65. Investors who prefer a defined-risk expression could consider the January 15th SLV 60/55 put spread, at a debit of 1.20, a maximum loss of 1.20 and a maximum gain of 3.80." } },
+  /* Varied descriptors are the fix, not a fault. */
+  { id: "varied-descriptors", clean: true, expect: [], paras: {
+    summary: "The dominant AI chipmaker is losing customers.",
+    A: "The leading accelerator vendor faces testimony this week." } },
+];
