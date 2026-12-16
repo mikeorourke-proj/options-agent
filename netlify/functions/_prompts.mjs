@@ -17,6 +17,16 @@ export const MODELS = {
   transcribe: "claude-sonnet-5-5",
   spell:      "claude-opus-5-5",
 };
+/* Used once if the first model times out or the API is overloaded (0.44.1).
+   Transcription has none: it already runs on Sonnet. */
+export const FALLBACK = {
+  themes: "claude-sonnet-5-5", thesis: "claude-sonnet-5-5", edit: "claude-sonnet-5-5",
+  draft:  "claude-sonnet-5-5", spell:  "claude-sonnet-5-5",
+};
+/* The client polls for 300s. The first model gets PRIMARY_MS; the fallback
+   whatever is left of TOTAL_MS (never less than 60s). */
+export const PRIMARY_MS = 150000;
+export const TOTAL_MS = 285000;
 
 /* Budgets cover thinking blocks as well as visible output. A draft is only
    ~700 words, but two runs burned all 5,000 tokens on reasoning and were

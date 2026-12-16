@@ -111,21 +111,27 @@ export function buildRecord(note, { version } = {}) {
 
 export async function record(note, { version } = {}) {
   const key = ledgerKey(note);
-  try {
-    const res = await fetch(API, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key, note: buildRecord(note, { version }) }),
-    });
-    if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
-    const out = await res.json();
-    RunLog.info("ui", "ledger.recorded", { key, entries: out.count });
-    return out;
-  } catch (e) {
-    /* A ledger failure must never block a print. The note is the product;
-       this is diagnostics. */
-    RunLog.warn("ui", "ledger.failed", { key, error: String(e?.message || e) });
-    return null;
+  const body = JSON.stringify({ key, note: buildRecord(note, { version }) });
+  /* ONE RETRY (0.44.1). 16 Dec a save failed with Netlify's generic 500
+     thirteen minutes after the same key saved cleanly — a platform blip,
+     not a fault in the record. A second attempt 2s later covers that; a
+     record that fails twice is reported to the caller so the screen can
+     say so, rather than only the run log. Still never blocks a print. */
+  let last = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body });
+      if (!res.ok) throw new Error(`${res.status} ${(await res.text()).slice(0, 200)}`);
+      const out = await res.json();
+      RunLog.info("ui", "ledger.recorded", { key, entries: out.count, ...(attempt > 1 ? { attempt } : {}) });
+      return out;
+    } catch (e) {
+      last = String(e?.message || e);
+      if (attempt === 1) { RunLog.info("ui", "ledger.retry", { key, error: last }); await new Promise(r => setTimeout(r, 2000)); }
+    }
   }
+  RunLog.warn("ui", "ledger.failed", { key, error: last, attempts: 2 });
+  return { failed: true, error: last };
 }
 
 export async function listEntries() {

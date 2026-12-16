@@ -3033,5 +3033,67 @@
   ],
   "drafterLeaks": [],
   "nothingSilentlyDropped": false
+ },
+ "compose:option.kept-when-primary-unticked": {
+  "order": [
+   "SOXX:scaled"
+  ],
+  "printed": [
+   "SOXX"
+  ],
+  "header": [
+   "SMH"
+  ],
+  "drafted": [
+   "SMH"
+  ],
+  "excluded": [],
+  "wallSentences": [
+   "SOXX: Investors looking to trade the idea have call-wall resistance nearby at 600."
+  ],
+  "funds": [
+   "SOXX*:A"
+  ],
+  "expression": [
+   "One way to express the view is SOXX."
+  ],
+  "drafterFunds": [
+   "SOXX"
+  ],
+  "leadFund": [
+   "SOXX"
+  ],
+  "weakFunds": [],
+  "options": [
+   "ps"
+  ],
+  "drafterOptions": [
+   "November 20th SMH 630/600 Put spread 11.00 / 11.00 / 19.00"
+  ],
+  "drafterEtfKeys": [
+   "averageDailyMovePct",
+   "callWall",
+   "impliedVersusRealised",
+   "impliedVol",
+   "oneMonthRange",
+   "positionInThreeMonthRange",
+   "putWall",
+   "rangeBasis",
+   "realisedVol",
+   "threeMonthCloseRange",
+   "ticker",
+   "wall",
+   "wallSentence"
+  ],
+  "drafterWallKeys": [
+   "direction",
+   "distancePct",
+   "level",
+   "proximity",
+   "role",
+   "type"
+  ],
+  "drafterLeaks": [],
+  "nothingSilentlyDropped": false
  }
 }

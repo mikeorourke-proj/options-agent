@@ -124,7 +124,7 @@ export default function StepNote({ parsed, picks, menus, noteState, setNoteState
       setNoteState(prev => ({ ...prev, prose: { summary: sanitize(p.summary || ""), themes, execution: "" },
                      accepted: {},                       // nothing accepted until read
                      partial: p.partial || null,
-                     draftedBy: res.model, draftedAt: new Date().toISOString() }));
+                     draftedBy: res.model, fallback: res.fallback || null, draftedAt: new Date().toISOString() }));
       setVoice(res.voice && Object.keys(res.voice).length ? res.voice : null);
       t.end({ model: res.model, voiceHits: res.voice ? Object.keys(res.voice).length : 0 });
     } catch (e) { t.fail(e); setErr(e.message); }
@@ -152,7 +152,9 @@ export default function StepNote({ parsed, picks, menus, noteState, setNoteState
        the prose is edited, and recording each one would fill the history
        with drafts of the same idea. Fire and forget — a ledger failure must
        never block the print. */
-    ledgerRecord(note, { version: VERSION });
+    ledgerRecord(note, { version: VERSION }).then(out => {
+      if (out?.failed) setErr(`The PDF printed, but the note history did not save after two tries (${out.error}). Print again to retry the save.`);
+    });
     window.print();
     setTimeout(() => { document.title = prev; }, 800);
   }
@@ -361,7 +363,8 @@ export default function StepNote({ parsed, picks, menus, noteState, setNoteState
             Accept all
           </button>
           {s.draftedBy && <span style={{ fontSize: 11.5, color: "var(--muted)", fontFamily: "var(--mono)" }}>
-            drafted by {s.draftedBy} · {new Date(s.draftedAt).toLocaleTimeString()}</span>}
+            drafted by {s.draftedBy} · {new Date(s.draftedAt).toLocaleTimeString()}
+            {s.fallback && <b style={{ color: "#B45309" }}> · fallback: {s.fallback.from} did not answer ({s.fallback.why}) — read this draft closely</b>}</span>}
           <span className="spacer" />
           <span style={{ fontSize: 12, color: allAccepted ? "var(--green)" : "var(--muted)" }}>
             {hasProse ? `${acceptedCount} of ${sectionKeys.length} sections accepted · ` : ""}

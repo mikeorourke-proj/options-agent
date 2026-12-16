@@ -95,7 +95,12 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
     const allWeak = scored.length > 0 && !passing.length;
     if (passing.length) carriedEtfs = passing;
     const etf = carriedEtfs[0] || null;
-    const primaryCut = !allWeak && m.primary && !carriedEtfs.some(x => x.t === m.primary.t);
+    /* CUT, not merely unticked (0.44.1). Until now an unticked primary
+       counted as cut, so ticking VOO and the SPY put spread printed VOO and
+       silently dropped the spread (16 Dec). Structures go only when their
+       fund was ticked and FAILED the gate; a structure the analyst chose
+       on a fund they did not tick prints, written on that fund. */
+    const primaryCut = !allWeak && m.primary && failed.some(f => f.tk === m.primary.t);
     const optSel = chosen.filter(c => c.themeId === id && c.kind === "option");
     /* Each structure carries the fund it is written on. Structures are
        priced on the primary's chain only, so that is always the primary —

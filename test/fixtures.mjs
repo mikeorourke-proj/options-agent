@@ -915,6 +915,13 @@ export const COMPOSE_CASES = [
   { id: "multi.secondary-alone",
     why: "only the secondary is ticked: it is the fund carried, and the primary is not printed",
     menus: [MULTI_MENU({ chain: true })], settings: {}, only: [["credit", "JNK", "secondary"]] },
+  /* 0.44.1 — 16 Dec: VOO and the SPY put spread ticked, SPY itself not.
+     The spread was silently dropped. It must print, written on SMH here
+     (the menu's primary), beside SOXX. */
+  { id: "option.kept-when-primary-unticked",
+    why: "a structure the analyst ticked survives an unticked (not failed) primary",
+    menus: [SEMIS_MENU()], settings: {},
+    only: [["semis", "SOXX", "secondary"], ["semis", "ps", "option"]] },
 ].map(c => ({ ...c, parsed: { themes: c.menus.map(m => ({ id: m.id })) },
   picks: c.only ? { sel: Object.fromEntries(c.only.map(([id, tk, kind]) => [`${id}|${kind}|${tk}`, { themeId: id, ticker: tk, kind }])) }
        : { sel: { ...pickAll(c.menus).sel, ...Object.fromEntries((c.alsoPick || []).map(([id, tk]) => [`${id}|secondary|${tk}`, { themeId: id, ticker: tk, kind: "secondary" }])),

@@ -10,7 +10,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 import { getStore } from "@netlify/blobs";
 import { srvLog } from "./_runlog.mjs";
-import { systemFor, MODELS, MAX_TOKENS, enforce, checkVoice, checkWallSentence, checkThemeOpening, checkSourcedClaims, checkRepetition } from "./_prompts.mjs";
+import { systemFor, MODELS, FALLBACK, PRIMARY_MS, TOTAL_MS, MAX_TOKENS, enforce, checkVoice, checkWallSentence, checkThemeOpening, checkSourcedClaims, checkRepetition } from "./_prompts.mjs";
 
 const API = "https://api.anthropic.com/v1/messages";
 
@@ -77,26 +77,47 @@ export default async (request) => {
       : { task, model: MODEL, chars: text.length, vocabTerms: vocab.length, hasNote: Boolean(note), contra });
     const t0 = Date.now();
 
-    const r = await fetch(API, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: MAX_TOKENS[task] || 8000,
-        system,
-        messages: [{ role: "user", content }],
-      }),
-    });
-
-    const body = await r.json();
+    /* FALLBACK TO SONNET 5.5 (0.44.1). Opus 5.5 is tried first with a time
+       limit; if it does not answer inside PRIMARY_MS, or the API answers
+       overloaded, rate-limited or a 5xx, the same request goes once to
+       FALLBACK[task]. The client stops polling at 300s, so the primary gets
+       150s and the fallback what is left. A 4xx other than 429 is a fault in
+       the request, not the model, and is not retried — a second model would
+       fail the same way. The model that actually answered is what the
+       result, the log and "drafted by" report. */
+    const call = async (model, ms) => {
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), ms);
+      try {
+        const r = await fetch(API, {
+          method: "POST", signal: ac.signal,
+          headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+          body: JSON.stringify({ model, max_tokens: MAX_TOKENS[task] || 8000, system, messages: [{ role: "user", content }] }),
+        });
+        const body = await r.json().catch(() => ({}));
+        return { r, body };
+      } catch (e) {
+        return { err: e.name === "AbortError" ? `no answer within ${Math.round(ms / 1000)}s` : e.message };
+      } finally { clearTimeout(timer); }
+    };
+    const retryable = x => x.err || (x.r && (x.r.status === 429 || x.r.status === 529 || x.r.status >= 500));
+    let MODEL_USED = MODEL, fallback = null;
+    let res = await call(MODEL, FALLBACK[task] ? PRIMARY_MS : TOTAL_MS);
+    if (retryable(res) && FALLBACK[task]) {
+      const why = res.err || res.body?.error?.message || `HTTP ${res.r.status}`;
+      fallback = { from: MODEL, to: FALLBACK[task], why };
+      L.warn("model.fallback", fallback);
+      MODEL_USED = FALLBACK[task];
+      res = await call(MODEL_USED, Math.max(60000, TOTAL_MS - (Date.now() - t0)));
+    }
     const ms = Date.now() - t0;
-
-    if (!r.ok) {
-      const msg = body?.error?.message || `HTTP ${r.status}`;
-      L.error("anthropic", new Error(msg));
+    if (res.err || !res.r.ok) {
+      const msg = res.err || res.body?.error?.message || `HTTP ${res.r.status}`;
+      L.error("anthropic", new Error(fallback ? `${msg} (after falling back from ${fallback.from}: ${fallback.why})` : msg));
       await put({ status: "failed", error: msg, log: L.log });
       return;
     }
+    const body = res.body;
 
     const blocks = (body.content || []).map(b => b.type);
     const raw = (body.content || []).filter(b => b.type === "text").map(b => b.text).join("").trim();
@@ -222,7 +243,7 @@ export default async (request) => {
    assumed the array killed a complete note. */
     try {
       L.info("model", {
-        model: MODEL, ms, stopReason: body.stop_reason, blocks, rawChars: raw.length,
+        model: MODEL_USED, ms, stopReason: body.stop_reason, ...(fallback ? { fallbackFrom: fallback.from } : {}), blocks, rawChars: raw.length,
         inTok: body.usage?.input_tokens, outTok: body.usage?.output_tokens,
         parsedOk: Boolean(parsed),
         themes: Array.isArray(parsed?.themes)
@@ -237,7 +258,7 @@ export default async (request) => {
       status: parsed ? "done" : "failed",
       error: parsed ? undefined : parseError,
       result: parsed ? {
-        task, model: MODEL, parsed, truncated,
+        task, model: MODEL_USED, fallback, parsed, truncated,
         droppedTags: checks.dropped, quotedEvidenceRejected: checks.quoteHits,
         attributionFlags: checks.attrib, voice,
         usage: { in: body.usage?.input_tokens, out: body.usage?.output_tokens, ms },

@@ -192,6 +192,21 @@ scrubbed from URLs, payloads, messages and upstream error text.
 
 ## Known state
 
+- SONNET FALLBACK; OPTIONS KEPT; HISTORY RETRY (0.44.1).
+  FALLBACK. Every model task except transcription tries Opus 5.5 first with
+  a 150s limit; on no answer, 429, 529 or a 5xx it retries once on Sonnet
+  5.5 with the time left (TOTAL_MS 285s; the client now polls for 300s).
+  A 4xx other than 429 is not retried. The model that answered is what the
+  result and the log report; a fallback is logged as model.fallback and the
+  Note step shows "fallback: … did not answer — read this draft closely".
+  Tested against a simulated overload, hang, normal answer and bad request.
+  OPTIONS. A structure was dropped whenever its theme's primary fund was not
+  in the note, including when the analyst simply had not ticked it (16 Dec:
+  VOO and the SPY put spread ticked, spread silently dropped). It is now
+  dropped only when the primary was ticked and failed the gate.
+  HISTORY. The note-history save retries once after 2s; if both attempts
+  fail the Note step says so (the PDF is unaffected).
+
 - OPUS 5.5; NO REPETITION ACROSS THE NOTE (0.44.0).
   MODELS. themes, thesis, edit, draft and spell on claude-opus-5-5;
   transcription on claude-sonnet-5-5 (kept on Sonnet for speed — Opus timed

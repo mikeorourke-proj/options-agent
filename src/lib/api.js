@@ -81,7 +81,7 @@ export const api = {
      does not stop the work: the background function runs to 15 minutes and
      the blob is never deleted, so the answer is usually sitting there a
      minute after the UI gave up. Callers keep the jobId and come back. */
-  async pollJob(task, jobId, onTick, limitMs = 240000) {
+  async pollJob(task, jobId, onTick, limitMs = 300000) {
     const t = RunLog.timer("llm", `${task}.poll`, { jobId });
     const started = Date.now();
     let wait = 1200, polls = 0, seen = null;
