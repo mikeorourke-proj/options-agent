@@ -220,6 +220,8 @@ VOICE — every rule is checked mechanically after you write:
          77/75 put spread, at a debit of 0.50, a maximum loss of 0.50 and a maximum gain of
          1.50". Use expiry as given (no year), name the underlying, and never write raw leg
          notation such as "+1 77P / -1 75P". Keep both decimals on every premium.
+         Where maxGain is "uncapped", end instead "… a maximum loss of <maxLoss> and an
+         uncapped maximum gain" — never "a maximum gain of uncapped".
      ORDER. Where a theme carries several ETFs they are given in a deliberate order. Keep
      it — in the expression sentence and in the wall sentences — and do not explain it or
      compare the funds.

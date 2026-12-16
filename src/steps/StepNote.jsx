@@ -114,7 +114,9 @@ export default function StepNote({ parsed, picks, menus, noteState, setNoteState
       for (const th of note.themes) {
         const hit = bySubj[norm(th.subject)] || bySubj[norm(th.id)]
           || Object.entries(bySubj).find(([k]) => k.includes(norm(th.subject)) || norm(th.subject).includes(k))?.[1];
-        themes[th.id] = hit || "";
+        /* Belt and braces for the prompt rule (0.42.1): 16 Dec printed "a
+           maximum gain of uncapped". */
+        themes[th.id] = (hit || "").replace(/a maximum gain of uncapped/gi, "an uncapped maximum gain");
         if (!hit) unmatched.push(th.subject);
       }
       if (unmatched.length) RunLog.warn("ui", "draft.unmatched.themes", { unmatched, returned: Object.keys(p.themes || {}) });
@@ -134,11 +136,14 @@ export default function StepNote({ parsed, picks, menus, noteState, setNoteState
     const d = new Date();
     const stamp = `${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}${d.getFullYear()}`;
     const primary = note.etfOrder[0]?.label || note.themes[0]?.etf?.tk || "NOTE";
-    return `${stamp}-${primary}`;
+    return { stamp, primary };
   }
 
   function print() {
-    const name = `${fileStem()}-Market Commentary \u2014 JonesTrading`;
+    /* Date LAST (0.42.1): "SMH-Market Commentary — JonesTrading-12162026".
+       Files sort by fund in a folder, and the date reads as a suffix. */
+    const { stamp, primary } = fileStem();
+    const name = `${primary}-Market Commentary \u2014 JonesTrading-${stamp}`;
     const prev = document.title;
     document.title = name;
     RunLog.info("ui", "note.print", { filename: name, themes: note.themes.length });
@@ -158,7 +163,8 @@ export default function StepNote({ parsed, picks, menus, noteState, setNoteState
     const blob = new Blob([html], { type: "text/html" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `${fileStem()}-Ranking explainer.html`;
+    const { stamp, primary } = fileStem();
+    a.download = `${primary}-Ranking explainer-${stamp}.html`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     RunLog.info("ui", "explainer.download", { kb: +(html.length / 1024).toFixed(1), themes: note.themes.length });

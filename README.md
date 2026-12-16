@@ -192,6 +192,12 @@ scrubbed from URLs, payloads, messages and upstream error text.
 
 ## Known state
 
+- FILE NAMES DATE LAST (0.42.1). The PDF prints as "SMH-Market Commentary —
+  JonesTrading-12162026" and the explainer as "SMH-Ranking
+  explainer-12162026.html", so a folder sorts by fund. The drafter writes
+  "and an uncapped maximum gain" for a long option, and the draft is
+  corrected if it still writes "a maximum gain of uncapped" (16 Dec).
+
 - MAP ON PAGE 1, RISKS TO PAGE 2, 200-DAY AVERAGE, TIGHT STEP (0.42.0).
   LAYOUT. Page 1 is tried in four steps in Auto: one page; one page with
   spacing closed up ("tight", type sizes unchanged); two pages with the
