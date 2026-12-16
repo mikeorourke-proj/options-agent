@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import RunLog from "../lib/runlog.js";
 import "../styles/note.css";
 import { APPROVED, SHOW_PAYOFF_FIGURES, MAST, FOOTER, LEGEND, APPENDIX, REDISTRIBUTION } from "./disclosures.js";
@@ -127,11 +127,21 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
        one        everything on page 1
        tight      the same, with spacing closed up — 1 Dec missed one page
                   by 0.4mm and fell to three pages with half of page 1 blank
-       map1       prose and the positioning map on page 1; the tables, then
-                  the risks and correlation, on page 2
-       map2       prose alone on page 1; map, tables and risks on page 2
+       p1:N       two pages, page 1 carrying the prose and the first N
+                  exhibits in order (map, levels, structures, levered); the
+                  rest, then the risks and correlation, on page 2. N starts
+                  at all but the last (page 2 is never risks alone) and
+                  comes down one at a time (0.45.0) —
+                  on 16 Dec the levels table fitted in the 50mm left under
+                  the map but was sent to page 2 because the only steps
+                  were "map alone" and "everything".
+       p1:0       prose alone on page 1 (the old map2)
 
-     "One page" tries one then tight; "Two pages" tries map1 then map2.
+     Whatever exhibits stay on page 1 are anchored to the foot of the page,
+     just above the legend: the space left over goes between the prose and
+     Exhibit 1 rather than under the signature.
+
+     "One page" tries one then tight; "Two pages" tries p1:N down to p1:0.
      Falling back is sticky for a given note: re-trying a fuller page the
      moment a sparser one fits would oscillate on every keystroke. It is
      tried again only when the CONTENT changes — a new draft, a fund added
@@ -139,11 +149,22 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
   const flowRef = useRef(null);
   const [overflow, setOverflow] = useState(null);
   const contentKey = `${layout}:${prose?.summary?.length || 0}:${Object.values(prose?.themes || {}).join("").length}:${legRows.length}:${optRows.length}:${levRows.length}`;
-  const STEPS = layout === "one" ? ["one", "tight"] : layout === "two" ? ["map1", "map2"] : ["one", "tight", "map1", "map2"];
+  const nEx = EX_ORDER.filter(([, shown]) => shown).length;
+  /* At most nEx-1: page 2 always keeps at least the last exhibit, so it is
+     never a page of four risk bullets and nothing else. */
+  const TWO = Array.from({ length: nEx }, (_, i) => `p1:${nEx - 1 - i}`);
+  const STEPS = layout === "one" ? ["one", "tight"] : layout === "two" ? TWO : ["one", "tight", ...TWO];
   const [spill, setSpill] = useState({ key: null, step: 0 });
   const step = STEPS[spill.key === contentKey ? Math.min(spill.step, STEPS.length - 1) : 0];
   const mode = step === "one" || step === "tight" ? "one" : "two";
-  const mapOnPage1 = step !== "map2";
+  const onP1 = mode === "two" ? +step.slice(3) : nEx;      // exhibits on page 1
+  const mapOnPage1 = mapRows.length > 0 && onP1 >= 1;
+  /* The anchor: extra space above Exhibit 1, in mm, so page 1's exhibits
+     sit at its foot. Keyed to content and step so a new layout starts at 0. */
+  const [pad, setPad] = useState({ key: null, mm: 0 });
+  const padKey = `${contentKey}:${step}`;
+  const padMm = pad.key === padKey ? pad.mm : 0;
+  const ANCHOR_GAP_MM = 1.5;
 
   const lastFit = useRef(undefined);
   useEffect(() => {
@@ -152,10 +173,12 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
     const check = () => {
       const page = el.closest(".page");
       if (!page) return;
+      /* A resize from a layout already replaced must not log or anchor. */
+      if (page.dataset.step !== step) return;
       const box = page.getBoundingClientRect();
       if (!box.width) return;
       const mmPerPx = 210 / box.width;
-      const used = (el.getBoundingClientRect().bottom - box.top) * mmPerPx;
+      const used = (el.getBoundingClientRect().bottom - box.top) * mmPerPx - padMm;
       const over = used > PAGE1_LIMIT_MM ? +(used - PAGE1_LIMIT_MM).toFixed(1) : null;
       const hasProse = Boolean(prose?.summary);
 
@@ -168,15 +191,19 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
           overMm: over, funds: legRows.length, structures: optRows.length,
           why: step === "one" ? "the exhibits do not fit beneath the prose on one sheet"
              : step === "tight" ? "closing up the spacing was not enough"
-             : "the positioning map does not fit beneath the prose" });
+             : `${onP1} exhibit${onP1 === 1 ? "" : "s"} do not fit beneath the prose` });
         setSpill({ key: contentKey, step: next });
         return;                       // re-measures on the next paint
       }
       setOverflow(over);
-      const state = `${mode}:${over == null}`;
+      /* Fits: anchor page 1's exhibits to the foot of the page. */
+      const want = mode === "two" && onP1 > 0 && over == null
+        ? Math.max(0, +(PAGE1_LIMIT_MM - ANCHOR_GAP_MM - used).toFixed(1)) : 0;
+      if (Math.abs(want - padMm) > 0.5) setPad({ key: padKey, mm: want });
+      const state = `${step}:${over == null}`;
       if (hasProse && lastFit.current !== state) {
         lastFit.current = state;
-        const m = { mode, step, layout, usedMm: +used.toFixed(1), limitMm: PAGE1_LIMIT_MM, overMm: over,
+        const m = { mode, step, layout, exhibitsOnPage1: mode === "two" ? onP1 : nEx, anchorMm: padMm, usedMm: +used.toFixed(1), limitMm: PAGE1_LIMIT_MM, overMm: over,
                     overLines: over == null ? null : Math.max(1, Math.ceil(over / LINE_MM)),
                     themes: themeRows.length, funds: legRows.length };
         if (over == null) RunLog.info("ui", "page1.fits", m);
@@ -189,7 +216,7 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
     const ro = new ResizeObserver(check);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [prose, contentKey, layout, step]);
+  }, [prose, contentKey, layout, step, padMm]);
 
   /* ── pieces, placed differently by the two layouts ─────────────── */
   const Prose = (
@@ -347,6 +374,8 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
       <div className="headline">{meta.subtitle}</div>
     </>
   );
+  /* The exhibits in page order, for splitting across pages 1 and 2. */
+  const exhibits = [Map, Levels, Derivs, Lev].filter(Boolean).map((el, i) => <Fragment key={i}>{el}</Fragment>);
   const lastPage = mode === "one" ? 2 : 3;
 
   return (
@@ -360,7 +389,7 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
       {/* Screen only — a note about the page must never be on the page. */}
       {layout === "auto" && mode === "two" && overflow == null && (
         <div className="fitnote screen-only">
-          Too much for one page, so the tables{mapOnPage1 ? "" : ", the positioning map"} and the risks are on page 2.
+          Too much for one page, so {onP1 === 0 ? "every exhibit" : `exhibit${nEx - onP1 === 1 ? "" : "s"} ${Array.from({ length: nEx - onP1 }, (_, i) => onP1 + i + 1).join(", ")}`} and the risks are on page 2.
           Fewer funds, fewer structures or shorter paragraphs bring it back to one.
         </div>
       )}
@@ -381,7 +410,7 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
       )}
 
       {/* ═══ PAGE 1 ═══ */}
-      <div className={`page np ${mode === "one" ? "compact" : ""}${step === "tight" ? " tight" : ""}`}>
+      <div data-step={step} className={`page np ${mode === "one" ? "compact" : ""}${step === "tight" ? " tight" : ""}`}>
         <div ref={flowRef}>
           {Head}
           {Prose}
@@ -390,10 +419,12 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
               <div className="split">{Map ? <div className="half">{Map}</div> : null}<div className="half">{Side}</div></div>
               {Levels}{Derivs}{Lev}
             </>
-          ) : mapOnPage1 && Map ? (
-            <div className="split full"><div className="half">{Map}<div className="rail">{Sig}</div></div></div>
           ) : (
-            <div className="split solo"><div className="half"><div className="rail">{Sig}</div></div></div>
+            /* Two pages: page 1's exhibits sit together at the foot of the
+               page, the signature beneath them. */
+            <div className="split full p1ex" style={padMm ? { marginTop: `calc(3mm + ${padMm}mm)` } : undefined}>
+              <div className="half">{exhibits.slice(0, onP1)}<div className="rail">{Sig}</div></div>
+            </div>
           )}
         </div>
         {/* The market-commentary legend: what the communication is and is
@@ -406,7 +437,7 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
       {mode === "two" && (
         <div className="page np">
           <div className="rhead">{MAST.kind} — {meta.title}<span>{MAST.audience} · {meta.date}</span></div>
-          {!mapOnPage1 && Map}{Levels}{Derivs}{Lev}
+          {exhibits.slice(onP1)}
           {hasRisks && <div className="split risks2"><div className="half rail">{RisksBlock}</div></div>}
           <Foot n={2} />
         </div>

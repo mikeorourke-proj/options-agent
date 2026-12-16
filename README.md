@@ -192,6 +192,17 @@ scrubbed from URLs, payloads, messages and upstream error text.
 
 ## Known state
 
+- PAGE 1 FILLS, THEN ANCHORS (0.44.3).
+  Two-page notes used to have two arrangements only: the map alone on page 1,
+  or prose alone. On 16 Dec that sent Exhibit 2 to page 2 with ~50mm free
+  under the map. Page 1 now takes the exhibits in order (map, levels,
+  structures, levered) for as many as fit — steps p1:N down to p1:0 — and
+  page 2 always keeps at least the last exhibit with the risks, so it is never
+  a page of bullets alone. Whatever stays on page 1 is pushed to its foot,
+  1.5mm above the legend; the leftover space sits between the prose and
+  Exhibit 1. Stale resize callbacks from a replaced layout are ignored
+  (data-step on page 1). Logged in page1.fits as exhibitsOnPage1, anchorMm.
+
 - FUNDS ONLY; OPTIONS DISCLOSURE ADDITIONS PENDING (0.44.2).
   FUNDS ONLY. The vehicle table is 115 funds and structures are priced only
   on a theme's primary, which always comes from it — but the "Add ticker…"

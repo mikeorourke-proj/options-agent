@@ -91,6 +91,12 @@ for (const [label, o, l] of [["options + levered", true, true], ["shares only, l
   need(layout === "two" ? "risks on page 2" : "risks on page 1",
        layout === "two" ? onPage(/Risks to the View/, 2) && !onPage(/Risks to the View/, 1) : onPage(/Risks to the View/, 1));
   need("signature on page 1", onPage(/class="sig"/, 1));
+  /* 0.44.3: on two pages, page 1 takes the exhibits that fit, in order,
+     and page 2 always keeps at least the last one — never risks alone. */
+  if (layout === "two") {
+    if (o || l) need("Exhibit 2 tried on page 1", onPage(/ETF Expression/, 1));
+    need("page 2 keeps an exhibit", /class="exh"/.test(pageHtml[1] || ""));
+  }
   need("unselected levered fund not printed", !text.includes("SOXS") && !/for reference/i.test(text));
   need("selected levered fund printed", !l || text.includes("GLL"));
   need("max loss beside max gain", !o || (/>Max loss</.test(html) && />Max gain</.test(html)));
