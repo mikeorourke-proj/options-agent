@@ -264,3 +264,30 @@ table.x th.c { text-align: center; }
 .np table.x td.nw:first-child { white-space: nowrap; max-width: none; }
 /* 0.41.0 — redistribution line at the head of the disclosures appendix. */
 .redist { margin: 1.5mm 0 2.5mm; font-size: 7.6pt; font-weight: 700; color: var(--n-navy, #001F5F); }
+/* ── 0.42.0 — 200-day average on the map; risks to page 2; a tight step ── */
+.pm .ma { position: absolute; top: 2.5mm; height: 2.3mm; width: .35mm; transform: translateX(-50%);
+          background: #8A94A3; }
+.pm .lab.m { top: 5.1mm; color: #6B7480; font-size: 5.5pt; white-space: nowrap; }
+/* A label beneath the axis leans away from whatever it would sit on. */
+.np .pm .lab.lean-l { transform: translateX(calc(-100% + .9mm)); }
+.np .pm .lab.lean-r { transform: translateX(-.9mm); }
+.np .pm .lab { white-space: nowrap; }
+/* Two pages: the map runs the full width of page 1 under the prose, with
+   the signature beneath it; risks and correlation close page 2. */
+.np .split.full .half { max-width: none; }
+.np .split.risks2 { margin-top: 4mm; }
+.np .split.risks2 .half { max-width: 120mm; }
+/* The tight step: the one-page note with its spacing closed up, tried
+   before giving up a page. Type sizes are unchanged. */
+.np.tight .headline { margin-top: 3.2mm; margin-bottom: 1.6mm; }
+.np.tight .prose2 .para { margin-bottom: 1.3mm; }
+.np.tight .exh { margin: 1.8mm 0 .9mm; }
+.np.tight .exh.first { margin-top: 0; }
+.np.tight .split { margin-top: 1.5mm; padding-top: 1.7mm; }
+.np.tight .pm .row { height: 5.8mm; }
+.np.tight .pm .row.crowded { height: 7.6mm; }
+.np.tight table.x td { padding-top: .45mm; padding-bottom: .45mm; }
+.np.tight table.x th { padding-top: .6mm; padding-bottom: .6mm; }
+.np.tight .src { margin-top: .5mm; }
+.np.tight .rail .risk { margin-bottom: .7mm; }
+.np.tight .sig { margin-top: 1mm; padding-top: 1mm; }

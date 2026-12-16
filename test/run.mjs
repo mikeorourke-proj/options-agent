@@ -178,6 +178,12 @@ function corr(c) {
          report MORE risk than the independent case, never less. */
       warnsUpward: a.correlatedRiskPct >= a.independentRiskPct,
       sentence: correlationNote(a),
+      /* 0.42.0: the sentence prints no stops and no risk figures, and an
+         outlier on its own argument is called separate, not suspect. */
+      sentenceOk: (() => { const t = correlationNote(a) || "";
+        return !/stop|aggregate risk/i.test(t)
+          && (!(c.legs.some(l => l.cluster)) || (/separate argument/.test(t) && !/does not express it/.test(t))); })(),
+      separate: a.separate,
     };
   } catch (e) { return { ERROR: e.message }; } finally { speak(); }
 }
@@ -302,7 +308,7 @@ const now = {
 if (RECORD || !existsSync(SNAP)) {
   writeFileSync(SNAP, JSON.stringify(now, null, 1) + "\n");
   console.log(`recorded ${CASES.length + CHAIN_CASES.length + EXPIRY_CASES.length + VOICE_CASES.length + WALL_CASES.length + PROX_CASES.length + SKEW_CASES.length + ECON_CASES.length + CORR_CASES.length + CLAIM_CASES.length + COMPOSE_CASES.length} cases -> test/snapshot.json`);
-  const broken = Object.entries(now).filter(([k, v]) => v.ERROR || (!k.startsWith("chain:") && !k.startsWith("expiry:") && !k.startsWith("voice:") && !k.startsWith("skew:") && !k.startsWith("econ:") && !k.startsWith("corr:") && !k.startsWith("claim:") && !k.startsWith("compose:") && v.score == null) || (k.startsWith("voice:") && v.correct === false) || (k.startsWith("skew:") && v.withinQuotedRange === false) || (k.startsWith("corr:") && v.warnsUpward === false) || (k.startsWith("claim:") && v.correct === false) || (k.startsWith("compose:") && v.nothingSilentlyDropped === false) || (k.startsWith("chain:") && !v.ok));
+  const broken = Object.entries(now).filter(([k, v]) => v.ERROR || (!k.startsWith("chain:") && !k.startsWith("expiry:") && !k.startsWith("voice:") && !k.startsWith("skew:") && !k.startsWith("econ:") && !k.startsWith("corr:") && !k.startsWith("claim:") && !k.startsWith("compose:") && v.score == null) || (k.startsWith("voice:") && v.correct === false) || (k.startsWith("skew:") && v.withinQuotedRange === false) || (k.startsWith("corr:") && (v.warnsUpward === false || v.sentenceOk === false)) || (k.startsWith("claim:") && v.correct === false) || (k.startsWith("compose:") && v.nothingSilentlyDropped === false) || (k.startsWith("chain:") && !v.ok));
   if (broken.length) {
     console.log("\ncases producing no score (expected for some — check they are the ones you expect):");
     for (const [id, v] of broken) console.log("  " + id.padEnd(32) + (v.ERROR ? "THREW: " + v.ERROR : "no expectancy"));

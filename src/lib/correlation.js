@@ -137,6 +137,12 @@ export function analyzeCorrelation(legs, { window = 60 } = {}) {
     amplification: independent > 0 ? +(correlated / independent).toFixed(2) : null,
     cluster, outliers, hedges,
     directions: Object.fromEntries(usable.map(l => [l.ticker, l.direction ?? "bullish"])),
+    /* An outlier whose theme rests on a DIFFERENT argument from every other
+       leg is not a leg failing to respond to the catalyst — it never shared
+       it. 1 Dec: bullish KWEB on China's domestic chip policy, beside three
+       bearish legs on Nvidia's legal overhang, was told it "either
+       diversifies the view or does not express it". */
+    separate: usable.filter(l => l.cluster && !usable.some(o => o !== l && o.cluster === l.cluster)).map(l => l.ticker),
     concentrated: basket >= HIGH_RHO || cluster.length >= 2,
   };
   RunLog.info("calc", "correlation", {
@@ -151,24 +157,38 @@ export function analyzeCorrelation(legs, { window = 60 } = {}) {
 export function correlationNote(c) {
   if (!c) return null;
   const parts = [];
+  /* 0.42.0: no risk percentages and no stops. The note no longer prints
+     either, and the disclosures say it gives no sizes or stop levels, so a
+     sentence sizing the basket against its stops contradicted the page it
+     sat on. What is left is the fact: how the positions have moved. */
   if (c.concentrated) {
     const names = c.cluster.length >= 2 ? c.cluster.join(", ") : c.legs.join(", ");
     parts.push(`${names} have moved together (mean correlation ${c.basket.toFixed(2)} over ` +
-      `${c.window} sessions). Sized as separate ideas they would carry ` +
-      `${c.independentRiskPct.toFixed(1)}% of aggregate risk; at that correlation they carry ` +
-      `${c.correlatedRiskPct.toFixed(1)}%, ${c.amplification}x more, because they stop together.`);
+      `${c.window} sessions, direction accounted for), so as positions they have behaved more like ` +
+      `one idea than several.`);
   }
-  if (c.hedges.length) {
+  if (c.hedges.length && c.legs.length === 2) {
+    parts.push(`${c.legs[0]} and ${c.legs[1]} have moved against each other (correlation ` +
+      `${c.basket.toFixed(2)} over ${c.window} sessions, direction accounted for), so the two positions ` +
+      `have tended to offset one another.`);
+  } else if (c.hedges.length) {
     const each = c.hedges.map(t => `${t} at ${(c.meanTo[t] ?? 0).toFixed(2)}`).join(", ");
-    parts.push(`${c.hedges.length > 1 ? "Several legs offset" : c.hedges[0] + " offsets"} the ` +
-      `rest (${each} against the other positions, direction accounted for), so the aggregate ` +
-      `carries less risk than the separate stop-losses imply.`);
+    parts.push(`${c.hedges.length > 1 ? "Several legs have" : c.hedges[0] + " has"} moved against the ` +
+      `rest (${each}, direction accounted for), so ${c.hedges.length > 1 ? "they have" : "it has"} ` +
+      `tended to offset the other positions.`);
   }
-  if (c.outliers.length) {
-    const each = c.outliers.map(t => `${t} at ${(c.meanTo[t] ?? 0).toFixed(2)}`).join(", ");
-    parts.push(`${c.outliers.length > 1 ? "Several legs have" : c.outliers[0] + " has"} not moved ` +
-      `with the rest (${each}), so ${c.outliers.length > 1 ? "they" : "it"} either ` +
-      `diversif${c.outliers.length > 1 ? "y" : "ies"} the view or do${c.outliers.length > 1 ? "" : "es"} not express it.`);
+  const sep = c.outliers.filter(t => (c.separate || []).includes(t));
+  const loose = c.outliers.filter(t => !sep.includes(t));
+  const each = ts => ts.map(t => `${t} at ${(c.meanTo[t] ?? 0).toFixed(2)}`).join(", ");
+  if (sep.length) {
+    parts.push(`${sep.length > 1 ? sep.join(" and ") + " rest" : sep[0] + " rests"} on a separate argument ` +
+      `and ${sep.length > 1 ? "have" : "has"} not moved with the other positions (${each(sep)}, ` +
+      `direction accounted for), so ${sep.length > 1 ? "they add" : "it adds"} exposure the rest of the note does not.`);
+  }
+  if (loose.length) {
+    parts.push(`${loose.length > 1 ? "Several legs have" : loose[0] + " has"} not moved ` +
+      `with the rest (${each(loose)}, direction accounted for), so ${loose.length > 1 ? "they" : "it"} either ` +
+      `diversif${loose.length > 1 ? "y" : "ies"} the view or do${loose.length > 1 ? "" : "es"} not express it.`);
   }
   return parts.length ? parts.join(" ") : null;
 }

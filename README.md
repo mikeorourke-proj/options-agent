@@ -192,6 +192,33 @@ scrubbed from URLs, payloads, messages and upstream error text.
 
 ## Known state
 
+- MAP ON PAGE 1, RISKS TO PAGE 2, 200-DAY AVERAGE, TIGHT STEP (0.42.0).
+  LAYOUT. Page 1 is tried in four steps in Auto: one page; one page with
+  spacing closed up ("tight", type sizes unchanged); two pages with the
+  prose and positioning map on page 1 and the tables, risks and correlation
+  on page 2; and, if the map will not fit under the prose, the map moves to
+  page 2 as well. The signature stays on page 1. "One page" tries the first
+  two, "Two pages" the last two. 1 Dec missed one page by 0.4mm and printed
+  three pages with half of page 1 blank; the tight step is for that case,
+  and is skipped when the overage is more than 10mm.
+  200-DAY AVERAGE. A grey tick on each fund's map row, labelled "200d"
+  beneath the axis. Bars are now requested 310 calendar days back
+  (HISTORY_DAYS in environment.js) so 200 sessions are available; a fund
+  with less history shows no average. The axis widens to include the
+  average up to 1.2 wall-spans beyond a wall; past that it is pinned at the
+  edge with an arrow and its value. Labels beneath the axis lean away from
+  whatever they would sit on (SOXX 143.80 under its 145 call wall, 1 Dec).
+  CORRELATION LINE. A low-correlation fund whose theme rests on a different
+  argument from every other leg is described as separate ("KWEB rests on a
+  separate argument…") rather than as possibly not expressing the view. The
+  sentences no longer mention stops or aggregate risk percentages, which the
+  note does not print and the disclosures say it does not provide; every
+  figure is marked "direction accounted for".
+  EXPLAINER. Covers every carried fund in the note's order, not just the
+  first; candidates are deduplicated and include the primary; levels are
+  rounded; a flat band no longer prints "→ —"; each fund shows its EV/risk
+  against the cutoff.
+
 - COMPLIANCE WORDING APPROVED; GATE RUNS FUND BY FUND (0.41.0).
   WORDING. Compliance (B. Cook) marked up the 5 Oct note with two edits to
   Figures and Levels, applied word for word: "should not be relied upon" in

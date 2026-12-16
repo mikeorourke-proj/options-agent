@@ -10,7 +10,7 @@
    contribution for each component — not just the total.
    ═══════════════════════════════════════════════════════════════════ */
 import { NORM, WEIGHTS_SCORE } from "./pricing.js";
-import { TIE_ETF, TIE_OPT } from "./ordering.js";
+import { TIE_ETF, TIE_OPT, MIN_EV_ON_RISK } from "./ordering.js";
 
 const f = (n, d = 2) => n == null || isNaN(n) ? "—" : Number(n).toFixed(d);
 const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
@@ -66,21 +66,34 @@ export function buildExplainer({ note, menus }) {
 
   const themeBlocks = themes.map(t => {
     const m = byId[t.id] || {};
-    const sh = t.etf?.share, plan = t.etf?.plan, tgt = t.etf?.tgt;
-    const cands = [t.etf?.tk, ...(m.secondary || []).map(s => s.t)].filter(Boolean);
+    /* EVERY CARRIED FUND, not just the first (0.42.0). On 1 Dec the note
+       printed SOXX ahead of SMH and the explainer never mentioned SOXX. Each
+       fund's scoring lives on its menu entry — the primary or a secondary. */
+    const entryOf = tk => (m.primary?.t === tk ? m.primary : (m.secondary || []).find(x => x.t === tk)) || null;
+    const carriedTks = (t.legs?.length ? t.legs.map(l => l.tk) : [t.etf?.tk]).filter(Boolean);
+    const uniq = a => [...new Set(a.filter(Boolean))];
+    const cands = uniq([m.primary?.t, ...(m.secondary || []).map(s => s.t), ...carriedTks]);
 
-    const etfBlock = sh ? `
-      <h4>${esc(t.etf.tk)} — shares</h4>
+    const shareBlock = tk => {
+      const x = entryOf(tk);
+      const isLead = tk === t.etf?.tk;
+      const sh = isLead ? t.etf.share : x?.shareScore, plan = isLead ? t.etf.plan : x?.plan,
+            tgt = isLead ? t.etf.tgt : x?.tgt, price = isLead ? t.etf.price : x?.price;
+      if (!sh || !plan) return `<h4>${esc(tk)} — shares</h4><p class="warn">No share expression scored — the vehicle had no usable volatility read.</p>`;
+      return `
+      <h4>${esc(tk)} — shares</h4>
       <table class="k s"><tbody>
-        <tr><td>Execution</td><td>${plan.single ? `immediate — ${esc(plan.reason || "")}` : `scaled, five rungs ${f(t.etf.price)} → ${f(plan.wall)}`}</td></tr>
+        <tr><td>Execution</td><td>${plan.single ? `immediate — ${esc(plan.reason || "")}`
+          : plan.wall != null ? `scaled, five rungs ${f(price)} → ${f(plan.wall)}`
+          : `scaled, five rungs from ${f(price)} across a flat band — no wall on that side to scale toward`}</td></tr>
         <tr><td>Weighted entry</td><td>${f(plan.entry)} (${f(plan.entryImprovementPct, 1)}% better than the last sale)</td></tr>
-        <tr><td>Structural level</td><td>${tgt?.struct ?? "—"} — the opposite open-interest wall. Shown for context;
+        <tr><td>Structural level</td><td>${tgt?.struct != null ? f(tgt.struct) : "—"} — the opposite open-interest wall. Shown for context;
           <b>the score no longer reads it</b>. The old model credited the trade only for reaching this level, which
           capped every reward at an arbitrary strike and scored silver at 0.04 with 5% of room in front of it.</td></tr>
         <tr><td>Stop</td><td>${f(plan.stop)} — ${plan.mode === "wall" ? "1% beyond the wall scaled into" : "flat 5% from the entry"},
           priced as a <b>touch</b>: it fires the moment price trades there, not only if price finishes beyond it.
           The finish-based model understated this risk 2.5–3×.</td></tr>
-        <tr><td>Ranked from</td><td>current levels (${f(plan.spot)}), risk to the stop <b>${f(sh.riskPct, 1)}%</b> = <b>${sh.riskSigma}σ</b>,
+        <tr><td>Ranked from</td><td>current levels (${f(plan.spot)}), risk to the stop <b>${f(sh.riskPct, 1)}%</b>${sh.riskSigma != null ? ` = <b>${sh.riskSigma}σ</b>` : ""},
           one sigma being ${f(sh.sdPct, 1)}% over the hold. Execution is still the ladder — the note's risk figure is
           measured from the weighted entry — but the <b>ranking</b> ignores the ladder, because a better fill is
           conditional on the market coming to you and was inflating R:R 2–10×.</td></tr>
@@ -88,8 +101,13 @@ export function buildExplainer({ note, menus }) {
           under a distribution shifted <b>${sh.impliedMove}σ</b> by the stated conviction</td></tr>
         <tr><td>Expectancy</td><td class="${sh.expectancy >= 0 ? "ok" : "warn"}"><b>${f(sh.expectancy)}%</b> of notional over the hold —
           every landing point counted at its mark, the same integral the option structures are scored by</td></tr>
+        <tr><td>EV / risk</td><td>${f(sh.evOnRisk)} against the ${f(MIN_EV_ON_RISK)} cutoff — judged for this fund alone</td></tr>
       </tbody></table>
-      ${partsTable(sh.parts, sh.score)}` : `<p class="warn">No share expression scored — the vehicle had no usable volatility read.</p>`;
+      ${partsTable(sh.parts, sh.score)}`;
+    };
+    /* Printed in the note's order (nearest the relevant wall first), so the
+       two documents read the same way. */
+    const etfBlock = carriedTks.map(shareBlock).join("");
 
     const optBlocks = (t.options || []).map(o => `
       <h4>${esc(t.etf?.tk)} — ${esc(o.name)}</h4>
@@ -120,8 +138,9 @@ export function buildExplainer({ note, menus }) {
       <p class="lead">Anchored on <b>${esc(m.anchorTag || "—")}</b>, which restricts the pool to funds whose asset identity matches.
         Candidates: ${cands.map(esc).join(" · ") || "—"}. Ranked on appropriateness — purity of exposure, options grade,
         log dollar volume, and structural decay charged against the hold.</p>
-      <ul>${[t.etf, ...(m.secondary || [])].filter(Boolean).map(v =>
-        `<li><b>${esc(v.tk || v.t)}</b>${v.fit ? ` fit ${f(v.fit, 2)}` : ""} — ${esc(v.fitWhy || "selected")}</li>`).join("")}</ul>
+      <ul>${cands.map(tk => { const v = entryOf(tk) || {};
+        const why = carriedTks.includes(tk) ? "carried" : (v.fitWhy || "considered, not selected");
+        return `<li><b>${esc(tk)}</b>${tk === m.primary?.t ? " (primary)" : ""}${v.fit ? ` fit ${f(v.fit, 2)}` : ""} — ${esc(why)}</li>`; }).join("")}</ul>
       <h3>ETF expression</h3>${etfBlock}
       ${optBlocks ? `<h3>Derivatives expression</h3>${optBlocks}` : "<h3>Derivatives expression</h3><p class='warn'>None carried.</p>"}
       ${alts || blocked ? `<h3>Not carried</h3><ul>${alts}${blocked}</ul>` : ""}

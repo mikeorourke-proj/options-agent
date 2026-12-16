@@ -11,6 +11,9 @@ const f = (n, d = 2) => n == null || isNaN(n) ? "—" : Number(n).toFixed(d);
    which is pinned above the footer rule (bottom 14.2mm, three lines). Since
    0.39.0 nothing else is pinned: the sign-off is in the flow. */
 const PAGE1_LIMIT_MM = 273;
+/* The tight step closes up spacing; past this overage it cannot save the
+   page, so Auto goes straight to two pages. */
+const TIGHT_MM = 10;
 /* One body line: 8.9pt at 1.36 leading. Used to turn an overage in
    millimetres into something an analyst can act on. */
 const LINE_MM = 8.9 * 1.36 * 25.4 / 72;
@@ -91,21 +94,30 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
   };
   const subjLine = meta.subjects.join("  ·  ");
 
-  /* ONE PAGE WHEN IT FITS, TWO WHEN IT DOES NOT (0.39.0).
-     The whole note is laid out on page 1 — prose in two columns, exhibits
-     full width beneath — and the sheet is measured. If it runs past the
-     legend, the exhibits move to a second page and page 1 keeps the prose.
-     "auto" does that by measurement; "one" and "two" are the analyst
-     overruling it.
-     Falling back is sticky for a given note: re-trying one page the moment
-     two pages fits would oscillate on every keystroke. It is tried again
-     only when the CONTENT changes — a new draft, a fund added or removed. */
+  /* ONE PAGE WHEN IT FITS, TWO WHEN IT DOES NOT (0.39.0), in four steps
+     (0.42.0). Page 1 is measured and, in Auto, each step is tried only when
+     the one before it runs past the legend:
+
+       one        everything on page 1
+       tight      the same, with spacing closed up — 1 Dec missed one page
+                  by 0.4mm and fell to three pages with half of page 1 blank
+       map1       prose and the positioning map on page 1; the tables, then
+                  the risks and correlation, on page 2
+       map2       prose alone on page 1; map, tables and risks on page 2
+
+     "One page" tries one then tight; "Two pages" tries map1 then map2.
+     Falling back is sticky for a given note: re-trying a fuller page the
+     moment a sparser one fits would oscillate on every keystroke. It is
+     tried again only when the CONTENT changes — a new draft, a fund added
+     or removed. */
   const flowRef = useRef(null);
   const [overflow, setOverflow] = useState(null);
-  const contentKey = `${prose?.summary?.length || 0}:${Object.values(prose?.themes || {}).join("").length}:${legRows.length}:${optRows.length}:${levRows.length}`;
-  const [spill, setSpill] = useState({ key: null });
-  const autoTwo = spill.key === contentKey;
-  const mode = layout === "two" ? "two" : layout === "one" ? "one" : (autoTwo ? "two" : "one");
+  const contentKey = `${layout}:${prose?.summary?.length || 0}:${Object.values(prose?.themes || {}).join("").length}:${legRows.length}:${optRows.length}:${levRows.length}`;
+  const STEPS = layout === "one" ? ["one", "tight"] : layout === "two" ? ["map1", "map2"] : ["one", "tight", "map1", "map2"];
+  const [spill, setSpill] = useState({ key: null, step: 0 });
+  const step = STEPS[spill.key === contentKey ? Math.min(spill.step, STEPS.length - 1) : 0];
+  const mode = step === "one" || step === "tight" ? "one" : "two";
+  const mapOnPage1 = step !== "map2";
 
   const lastFit = useRef(undefined);
   useEffect(() => {
@@ -121,31 +133,37 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
       const over = used > PAGE1_LIMIT_MM ? +(used - PAGE1_LIMIT_MM).toFixed(1) : null;
       const hasProse = Boolean(prose?.summary);
 
-      if (over != null && layout === "auto" && mode === "one") {
-        RunLog.info("ui", "page1.layout", { from: "one", to: "two", usedMm: +used.toFixed(1), limitMm: PAGE1_LIMIT_MM,
+      const i = STEPS.indexOf(step);
+      if (over != null && i < STEPS.length - 1) {
+        /* Closing up spacing buys a few millimetres, not a theme's worth:
+           past TIGHT_MM it cannot help, so go straight to two pages. */
+        const next = STEPS[i + 1] === "tight" && over > TIGHT_MM ? i + 2 : i + 1;
+        RunLog.info("ui", "page1.layout", { from: step, to: STEPS[next], usedMm: +used.toFixed(1), limitMm: PAGE1_LIMIT_MM,
           overMm: over, funds: legRows.length, structures: optRows.length,
-          why: "the exhibits do not fit beneath the prose on one sheet" });
-        setSpill({ key: contentKey });
+          why: step === "one" ? "the exhibits do not fit beneath the prose on one sheet"
+             : step === "tight" ? "closing up the spacing was not enough"
+             : "the positioning map does not fit beneath the prose" });
+        setSpill({ key: contentKey, step: next });
         return;                       // re-measures on the next paint
       }
       setOverflow(over);
       const state = `${mode}:${over == null}`;
       if (hasProse && lastFit.current !== state) {
         lastFit.current = state;
-        const m = { mode, layout, usedMm: +used.toFixed(1), limitMm: PAGE1_LIMIT_MM, overMm: over,
+        const m = { mode, step, layout, usedMm: +used.toFixed(1), limitMm: PAGE1_LIMIT_MM, overMm: over,
                     overLines: over == null ? null : Math.max(1, Math.ceil(over / LINE_MM)),
                     themes: themeRows.length, funds: legRows.length };
         if (over == null) RunLog.info("ui", "page1.fits", m);
         else RunLog.warn("ui", "page1.overflow", { ...m,
                note: mode === "one" ? "one page was forced and the content runs past the legend"
-                                    : "the prose alone runs past the legend" });
+                                    : mapOnPage1 ? "the prose and map run past the legend" : "the prose alone runs past the legend" });
       }
     };
     check();
     const ro = new ResizeObserver(check);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [prose, contentKey, layout, mode]);
+  }, [prose, contentKey, layout, step]);
 
   /* ── pieces, placed differently by the two layouts ─────────────── */
   const Prose = (
@@ -160,34 +178,64 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
     </div>
   );
 
+  /* THE 200-DAY AVERAGE ON THE MAP (0.42.0). A grey tick on each fund's
+     axis, labelled beneath. The axis widens to take it in, but only so far:
+     an average more than MA_REACH wall-spans beyond the walls would squeeze
+     the walls into a corner, so it is pinned at the edge with an arrow and
+     its value, still printed, says where it is. */
+  const MA_REACH = 1.2;
+  const anyMa = mapRows.some(l => l.env?.ma200 != null);
   const Map = mapRows.length > 0 && (
     <div className="exhblk">
-      <div className="exh first">Exhibit {exNo("map")}: Positioning Map — Last Price and Open-Interest Walls</div>
+      <div className="exh first">Exhibit {exNo("map")}: Positioning Map — Last Price, {anyMa ? "Walls and 200-Day Average" : "Open-Interest Walls"}</div>
       <div className="pm">
         {mapRows.map(l => {
-          const lo = l.vol.putWall, hi = l.vol.callWall, pad = (hi - lo) * 0.42, a = lo - pad, b = hi + pad;
+          const lo = l.vol.putWall, hi = l.vol.callWall, span = hi - lo, pad = span * 0.42;
+          const ma = l.env?.ma200 ?? null;
+          const maIn = ma != null ? Math.min(Math.max(ma, lo - span * MA_REACH), hi + span * MA_REACH) : null;
+          const off = ma != null && maIn !== ma ? (ma < maIn ? "l" : "r") : null;
+          const a = Math.min(lo - pad, maIn != null ? maIn - span * 0.12 : Infinity, l.price - span * 0.12);
+          const b = Math.max(hi + pad, maIn != null ? maIn + span * 0.12 : -Infinity, l.price + span * 0.12);
           const fr = x => (x - a) / (b - a);
           const X = x => `calc(11mm + ${fr(x)} * (100% - 14mm))`;
           /* When the last price sits almost on a wall the two labels land on
              top of each other (RSP at 210.43 against a 210 put wall), so the
-             price label drops beneath the axis instead. */
-          const crowded = Math.min(Math.abs(fr(l.price) - fr(lo)), Math.abs(fr(l.price) - fr(hi))) < 0.1;
-          return <div className={`row${crowded ? " crowded" : ""}`} key={l.tk}>
+             price label drops beneath the axis — and leans AWAY from that
+             wall, because centred beneath it sat on the wall's tick (SOXX
+             143.80 under a 145 call wall, 1 Dec). */
+          const dP = Math.abs(fr(l.price) - fr(lo)), dC = Math.abs(fr(l.price) - fr(hi));
+          const crowded = Math.min(dP, dC) < 0.1;
+          const lean = crowded ? (dC < dP ? " lean-l" : " lean-r") : "";
+          /* The average's label sits beneath the axis too; when the price
+             label is down there and close by, the average's leans the other
+             way. */
+          const maLean = ma != null && crowded && Math.abs(fr(maIn) - fr(l.price)) < 0.14
+            ? (dC < dP ? " lean-r" : " lean-l") : "";
+          return <div className={`row${crowded || ma != null ? " crowded" : ""}`} key={l.tk}>
             <span className="tk">{l.tk}</span><div className="ax" />
             <div className="wall p" style={{ left: X(lo) }} /><span className="lab p" style={{ left: X(lo) }}>{lo}</span>
             <div className="wall c" style={{ left: X(hi) }} /><span className="lab c" style={{ left: X(hi) }}>{hi}</span>
+            {ma != null && <>
+              <div className="ma" style={{ left: X(maIn) }} />
+              <span className={`lab m${maLean}`} style={{ left: X(maIn) }}>
+                {off === "l" ? "\u25C2 " : ""}200d {f(ma)}{off === "r" ? " \u25B8" : ""}</span>
+            </>}
             <div className="spot" style={{ left: X(l.price) }} />
-            <span className={`lab s${crowded ? " lo" : ""}`} style={{ left: X(l.price) }}>{f(l.price)}</span>
+            <span className={`lab s${crowded ? " lo" : ""}${lean}`} style={{ left: X(l.price) }}>{f(l.price)}</span>
           </div>;
         })}
       </div>
-      <div className="src">Put wall green, call wall red, last price ringed. A wall is the strike holding the most open interest on that side, not a level price is expected to reach or hold.
+      <div className="src">Put wall green, call wall red, last price ringed{anyMa ? ", 200-day average of closes grey (\u25C2 \u25B8 beyond the scale shown)" : ""}. A wall is the strike holding the most open interest on that side, not a level price is expected to reach or hold.
         {unplotted.length > 0 && <> {unplotted.join(", ")} {unplotted.length > 1 ? "have" : "has"} no two-sided walls to plot.</>}</div>
     </div>
   );
 
-  const Side = (
-    <div className="rail">
+  /* Risks and correlation sit beside the map on a one-page note, and on
+     page 2 beneath the tables when the note runs to two (0.42.0): the map
+     is the more useful thing to have next to the prose. The signature stays
+     on page 1 either way. */
+  const RisksBlock = (
+    <>
       {risks.length > 0 && <>
         <div className="rh" style={{ marginTop: 0 }}>Risks to the View</div>
         {risks.slice(0, 4).map((r, i) => <div className="risk" key={i}><b>{r}</b></div>)}
@@ -195,10 +243,14 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
       {/* Sizing context, not ranking: several funds on one thesis are one
           position. Silent when there is nothing to say. */}
       {note.correlation?.sentence && <div className="rnote"><b>Correlation.</b> {note.correlation.sentence}</div>}
-      <div className="sig"><b>{meta.analyst.name}</b> · {meta.analyst.title}<br />
-        <span className="em">{meta.analyst.email}</span> · {meta.analyst.phone}</div>
-    </div>
+    </>
   );
+  const Sig = (
+    <div className="sig"><b>{meta.analyst.name}</b> · {meta.analyst.title}<br />
+      <span className="em">{meta.analyst.email}</span> · {meta.analyst.phone}</div>
+  );
+  const Side = <div className="rail">{RisksBlock}{Sig}</div>;
+  const hasRisks = risks.length > 0 || Boolean(note.correlation?.sentence);
 
   const anyRealised = legRows.some(l => l.env?.rangeBasis === "realised");
   const Levels = (
@@ -282,8 +334,8 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
       {/* Screen only — a note about the page must never be on the page. */}
       {layout === "auto" && mode === "two" && overflow == null && (
         <div className="fitnote screen-only">
-          Too much for one page, so the exhibits are on page 2. Fewer funds, fewer structures or
-          shorter paragraphs bring it back to one.
+          Too much for one page, so the tables{mapOnPage1 ? "" : ", the positioning map"} and the risks are on page 2.
+          Fewer funds, fewer structures or shorter paragraphs bring it back to one.
         </div>
       )}
       {overflow != null && (
@@ -296,7 +348,7 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
       )}
 
       {/* ═══ PAGE 1 ═══ */}
-      <div className={`page np ${mode === "one" ? "compact" : ""}`}>
+      <div className={`page np ${mode === "one" ? "compact" : ""}${step === "tight" ? " tight" : ""}`}>
         <div ref={flowRef}>
           {Head}
           {Prose}
@@ -305,8 +357,10 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
               <div className="split">{Map ? <div className="half">{Map}</div> : null}<div className="half">{Side}</div></div>
               {Levels}{Derivs}{Lev}
             </>
+          ) : mapOnPage1 && Map ? (
+            <div className="split full"><div className="half">{Map}<div className="rail">{Sig}</div></div></div>
           ) : (
-            <div className="split solo"><div className="half">{Side}</div></div>
+            <div className="split solo"><div className="half"><div className="rail">{Sig}</div></div></div>
           )}
         </div>
         {/* The market-commentary legend: what the communication is and is
@@ -319,7 +373,8 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
       {mode === "two" && (
         <div className="page np">
           <div className="rhead">{MAST.kind} — {meta.title}<span>{MAST.audience} · {meta.date}</span></div>
-          {Map}{Levels}{Derivs}{Lev}
+          {!mapOnPage1 && Map}{Levels}{Derivs}{Lev}
+          {hasRisks && <div className="split risks2"><div className="half rail">{RisksBlock}</div></div>}
           <Foot n={2} />
         </div>
       )}

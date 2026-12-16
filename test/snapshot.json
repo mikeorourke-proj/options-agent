@@ -2051,7 +2051,9 @@
   "correlatedRiskPct": 30.4,
   "amplification": 1.64,
   "warnsUpward": true,
-  "sentence": "SMH, QQQ, SPY, CIBR have moved together (mean correlation 0.78 over 60 sessions). Sized as separate ideas they would carry 18.5% of aggregate risk; at that correlation they carry 30.4%, 1.64x more, because they stop together."
+  "sentence": "SMH, QQQ, SPY, CIBR have moved together (mean correlation 0.78 over 60 sessions, direction accounted for), so as positions they have behaved more like one idea than several.",
+  "sentenceOk": true,
+  "separate": []
  },
  "corr:cluster-plus-outlier": {
   "basket": 0.394,
@@ -2075,7 +2077,37 @@
   "correlatedRiskPct": 16.7,
   "amplification": 1.19,
   "warnsUpward": true,
-  "sentence": "TLT has not moved with the rest (TLT at 0.16), so it either diversifies the view or does not express it."
+  "sentence": "TLT has not moved with the rest (TLT at 0.16, direction accounted for), so it either diversifies the view or does not express it.",
+  "sentenceOk": true,
+  "separate": []
+ },
+ "corr:outlier-on-a-separate-argument": {
+  "basket": 0.394,
+  "meanTo": {
+   "SMH": 0.525,
+   "QQQ": 0.499,
+   "KWEB": 0.158
+  },
+  "cluster": [],
+  "outliers": [
+   "KWEB"
+  ],
+  "hedges": [],
+  "directions": {
+   "SMH": "bearish",
+   "QQQ": "bearish",
+   "KWEB": "bullish"
+  },
+  "sumRiskPct": 24.1,
+  "independentRiskPct": 15.5,
+  "correlatedRiskPct": 19.3,
+  "amplification": 1.25,
+  "warnsUpward": true,
+  "sentence": "KWEB rests on a separate argument and has not moved with the other positions (KWEB at 0.16, direction accounted for), so it adds exposure the rest of the note does not.",
+  "sentenceOk": true,
+  "separate": [
+   "KWEB"
+  ]
  },
  "corr:two-unrelated-legs": {
   "basket": -0.139,
@@ -2095,7 +2127,9 @@
   "correlatedRiskPct": 7.7,
   "amplification": 0.95,
   "warnsUpward": false,
-  "sentence": null
+  "sentence": null,
+  "sentenceOk": true,
+  "separate": []
  },
  "corr:opposite-directions-same-asset-beta": {
   "basket": -0.867,
@@ -2118,7 +2152,9 @@
   "correlatedRiskPct": 9.8,
   "amplification": 0.73,
   "warnsUpward": false,
-  "sentence": "Several legs offset the rest (SMH at -0.87, QQQ at -0.87 against the other positions, direction accounted for), so the aggregate carries less risk than the separate stop-losses imply."
+  "sentence": "SMH and QQQ have moved against each other (correlation -0.87 over 60 sessions, direction accounted for), so the two positions have tended to offset one another.",
+  "sentenceOk": true,
+  "separate": []
  },
  "corr:same-direction-same-beta": {
   "basket": 0.867,
@@ -2141,7 +2177,9 @@
   "correlatedRiskPct": 16.1,
   "amplification": 1.21,
   "warnsUpward": true,
-  "sentence": "SMH, QQQ have moved together (mean correlation 0.87 over 60 sessions). Sized as separate ideas they would carry 13.3% of aggregate risk; at that correlation they carry 16.1%, 1.21x more, because they stop together."
+  "sentence": "SMH, QQQ have moved together (mean correlation 0.87 over 60 sessions, direction accounted for), so as positions they have behaved more like one idea than several.",
+  "sentenceOk": true,
+  "separate": []
  },
  "corr:single-leg": {
   "view": null,

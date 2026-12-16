@@ -286,6 +286,11 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
         .filter(t => t.etf?.tk)
         .map(t => ({ ticker: t.etf.tk, direction: t.direction,
                      bars: menus.find(m => m.id === t.id)?.primary?.closes,
+                     /* The argument the theme rests on, so the note can tell a
+                        leg that ignores the catalyst from one that was never
+                        meant to follow it (KWEB, 1 Dec). */
+                     cluster: menus.find(m => m.id === t.id)?.cluster ?? t.cluster ?? null,
+                     subject: t.subject,
                      riskPct: t.etf.share?.riskPct })));
       return c && { ...c, sentence: correlationNote(c) };
     })(),

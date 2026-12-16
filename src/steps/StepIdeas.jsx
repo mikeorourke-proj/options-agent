@@ -9,6 +9,7 @@ import { evaluate } from "../lib/pricing.js";
 import { scalePlan, targets, scoreShares } from "../lib/shares.js";
 import { orderByExpectancy, TIE_ETF, TIE_OPT } from "../lib/ordering.js";
 import { dte } from "../lib/vol.js";
+import { HISTORY_DAYS } from "../lib/environment.js";
 
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 
@@ -120,7 +121,7 @@ async function buildMenu(theme, catalystDate, horizon) {
   try {
     const [chain, bars] = await Promise.all([
       api.chain(primary.t, primary.price),
-      api.bars(primary.t, new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10)),
+      api.bars(primary.t, new Date(Date.now() - HISTORY_DAYS * 864e5).toISOString().slice(0, 10)),
     ]);
     liq = grade(chain?.quality);
     RunLog.gate(`liquidity:${primary.t}`, liq !== "X", { grade: liq, ...chain?.quality });
@@ -258,7 +259,7 @@ async function buildMenu(theme, catalystDate, horizon) {
      promoting it in the universe rather than for four chain calls a theme. */
   const secondaryScored = await mapLimit(secondary, 2, async e => {
     try {
-      const sb = await api.bars(e.t, new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10));
+      const sb = await api.bars(e.t, new Date(Date.now() - HISTORY_DAYS * 864e5).toISOString().slice(0, 10));
       const srv = realisedVolAvailable(sb?.bars || []);
       if (srv?.rv == null) return e;
       const sv = { ticker: e.t, iv30: null, rv30: srv.rv, rvWindow: srv.window,

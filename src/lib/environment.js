@@ -30,6 +30,13 @@ export const NEAR_WALL_PCT = 7;
    stopped naming one. Deliberately not the ranking horizon. */
 export const RANGE_DAYS = 30;
 
+/* Calendar days of daily bars requested per fund. 120 covered the 3-month
+   range and the 50-day average; the 200-day average on the map (0.42.0)
+   needs 200 SESSIONS, which is about 290 calendar days once weekends and
+   holidays are taken out. 310 leaves a margin. Everything else reads the
+   tail of the series, so the longer history changes nothing else. */
+export const HISTORY_DAYS = 310;
+
 /* A WALL NEEDS WEIGHT. The "wall" is simply the strike with the most open
    interest on its side, so every chain has one — including a chain where the
    largest strike holds a few dozen contracts. That is not a level anyone is
@@ -155,6 +162,10 @@ export function environment({ spot, vol, closes = [] }) {
   const lo = win.length >= 20 ? Math.min(...win, spot) : null;
   const hi = win.length >= 20 ? Math.max(...win, spot) : null;
   const ma50 = px.length >= 50 ? px.slice(-50).reduce((s, x) => s + x, 0) / 50 : null;
+  /* 200-day average of closes (0.42.0), for the positioning map. Needs 200
+     sessions, which is why the bars request reaches back HISTORY_DAYS; a
+     fund with less history simply has none, and the map leaves it off. */
+  const ma200 = px.length >= 200 ? px.slice(-200).reduce((s, x) => s + x, 0) / 200 : null;
 
   const dPut = vol?.putWall != null && vol.putWall < spot ? (vol.putWall - spot) / spot * 100 : null;
   const dCall = vol?.callWall != null && vol.callWall > spot ? (vol.callWall - spot) / spot * 100 : null;
@@ -181,6 +192,8 @@ export function environment({ spot, vol, closes = [] }) {
     rangePosition: lo != null && hi > lo ? Math.round((spot - lo) / (hi - lo) * 100) : null,
     ma50: r2(ma50),
     vsMa50Pct: ma50 ? r1((spot / ma50 - 1) * 100) : null,
+    ma200: r2(ma200),
+    vsMa200Pct: ma200 ? r1((spot / ma200 - 1) * 100) : null,
   };
 }
 

@@ -14,7 +14,8 @@ import NoteView from "../src/note/NoteView.jsx";
    row. Vehicle Screening, Structure Notes and Option Leg Detail are gone.
    ═══════════════════════════════════════════════════════════════════ */
 const env = (o = {}) => ({ rangeBasis: "implied", rangeLo: 92, rangeHi: 108, rangePct: 8.1, putWallDistPct: -10, callWallDistPct: 4,
-  iv30: 30, rv30: 25, ivOverRv: 1.2, avgDailyMovePct: 1.4, closeLo: 88, closeHi: 112, rangePosition: 50, ma50: 99, vsMa50Pct: 1, ...o });
+  iv30: 30, rv30: 25, ivOverRv: 1.2, avgDailyMovePct: 1.4, closeLo: 88, closeHi: 112, rangePosition: 50, ma50: 99, vsMa50Pct: 1,
+  ma200: 96.5, vsMa200Pct: 3.6, ...o });
 const wall = { side: "call", role: "resistance", rel: "higher", level: 104, distancePct: 4, proximity: "nearby" };
 const leg = (tk, chain = true) => chain
   ? { tk, price: 100, liq: "A", vol: { iv30: 30, rv30: 25, rr25: -2, putWall: 90, callWall: 104 }, wall, env: env() }
@@ -73,6 +74,16 @@ for (const [label, o, l] of [["options + levered", true, true], ["shares only, l
   need("no-chain fund marked", text.includes("†"));
   /* One spot marker per fund that has two-sided walls: HYG and SLV, not JNK. */
   need("map rows", (html.match(/class="spot"/g) || []).length === 2);
+  /* 0.42.0: the 200-day average on the map, one per plotted fund. */
+  need("200-day average on the map", (html.match(/class="ma"/g) || []).length === 2 && text.includes("200d 96.50"));
+  /* 0.42.0: on two pages the map is on page 1 beside the prose and the
+     risks are on page 2; on one page both are on page 1. */
+  const pageHtml = html.split(/class="page[ "]/).slice(1);
+  const onPage = (re, n) => re.test(pageHtml[n - 1] || "");
+  need("map on page 1", onPage(/Positioning Map/, 1));
+  need(layout === "two" ? "risks on page 2" : "risks on page 1",
+       layout === "two" ? onPage(/Risks to the View/, 2) && !onPage(/Risks to the View/, 1) : onPage(/Risks to the View/, 1));
+  need("signature on page 1", onPage(/class="sig"/, 1));
   need("unselected levered fund not printed", !text.includes("SOXS") && !/for reference/i.test(text));
   need("selected levered fund printed", !l || text.includes("GLL"));
   need("max loss beside max gain", !o || (/>Max loss</.test(html) && />Max gain</.test(html)));

@@ -690,6 +690,15 @@ export const CORR_CASES = [
            { ticker: "QQQ", direction: "bearish", riskPct: 3.6,  bars: corrSeries(0.95, 0.012, 700, 5) },
            { ticker: "TLT", direction: "bullish", riskPct: 3.4,  bars: corrSeries(-0.10, 0.006, 88, 21) }] },
 
+  /* 1 Dec, live: bullish KWEB on China's domestic chip policy beside bearish
+     legs on Nvidia's legal overhang. A different argument, not a leg that
+     failed to respond — must be described as separate. */
+  { id: "outlier-on-a-separate-argument",
+    why: "the outlier's theme rests on its own cluster — must not say 'does not express it'",
+    legs: [{ ticker: "SMH", direction: "bearish", riskPct: 13.1, cluster: "nvidia", bars: corrSeries(0.92, 0.020, 300, 3) },
+           { ticker: "QQQ", direction: "bearish", riskPct: 3.6,  cluster: "nvidia", bars: corrSeries(0.95, 0.012, 700, 5) },
+           { ticker: "KWEB", direction: "bullish", riskPct: 7.4, cluster: "china", bars: corrSeries(-0.10, 0.006, 88, 21) }] },
+
   { id: "two-unrelated-legs",
     why: "no outlier possible with two legs — must say nothing at all",
     legs: [{ ticker: "GLD", direction: "bearish", riskPct: 7.4, bars: corrSeries(0.05, 0.008, 400, 31) },
