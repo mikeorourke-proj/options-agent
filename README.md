@@ -192,6 +192,14 @@ scrubbed from URLs, payloads, messages and upstream error text.
 
 ## Known state
 
+- ONE-PAGE SPACING SHARED OUT (0.44.5).
+  When a one-page note fits with room to spare — most visibly after the
+  tight step, which closes up every gap to save a millimetre or two — the
+  spare space sat in one band under the last exhibit (22mm on 16 Dec).
+  It is now shared evenly into the gaps above the map/risks row and each
+  table, up to 6mm per gap (SPREAD_MAX_MM); anything beyond that stays at
+  the foot. Two-page notes still anchor page 1's exhibits on the legend.
+
 - MAX GAIN NO LONGER "UNCAPPED" FOR PUTS (0.44.4).
   pricing.js called max gain uncapped whenever the payoff's maximum was
   first reached at either edge of the 0.55x–1.55x scan. A put spread is

@@ -164,7 +164,11 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
   const [pad, setPad] = useState({ key: null, mm: 0 });
   const padKey = `${contentKey}:${step}`;
   const padMm = pad.key === padKey ? pad.mm : 0;
+  /* One page: a gap above the map/risks row and above each table after it. */
+  const oneGaps = nEx - (mapRows.length > 0 ? 1 : 0) + 1;
+  const Gap = () => mode === "one" && padMm > 0 ? <div className="gap" style={{ height: `${(padMm / oneGaps).toFixed(2)}mm` }} /> : null;
   const ANCHOR_GAP_MM = 1.5;
+  const SPREAD_MAX_MM = 6;
 
   const lastFit = useRef(undefined);
   useEffect(() => {
@@ -197,8 +201,13 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
       }
       setOverflow(over);
       /* Fits: anchor page 1's exhibits to the foot of the page. */
-      const want = mode === "two" && onP1 > 0 && over == null
-        ? Math.max(0, +(PAGE1_LIMIT_MM - ANCHOR_GAP_MM - used).toFixed(1)) : 0;
+      /* Spare space on page 1. Two pages: all of it above Exhibit 1, so the
+         exhibits sit on the legend. One page (0.44.5): shared evenly between
+         the sections below the prose, at most SPREAD_MAX_MM per gap — on
+         16 Dec the tight step left 22mm blank under Exhibit 3. */
+      const slack = over == null ? Math.max(0, +(PAGE1_LIMIT_MM - ANCHOR_GAP_MM - used).toFixed(1)) : 0;
+      const want = mode === "two" ? (onP1 > 0 ? slack : 0)
+                 : Math.min(slack, oneGaps * SPREAD_MAX_MM);
       if (Math.abs(want - padMm) > 0.5) setPad({ key: padKey, mm: want });
       const state = `${step}:${over == null}`;
       if (hasProse && lastFit.current !== state) {
@@ -416,8 +425,8 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
           {Prose}
           {mode === "one" ? (
             <>
-              <div className="split">{Map ? <div className="half">{Map}</div> : null}<div className="half">{Side}</div></div>
-              {Levels}{Derivs}{Lev}
+              <Gap /><div className="split">{Map ? <div className="half">{Map}</div> : null}<div className="half">{Side}</div></div>
+              {Levels && <><Gap />{Levels}</>}{Derivs && <><Gap />{Derivs}</>}{Lev && <><Gap />{Lev}</>}
             </>
           ) : (
             /* Two pages: page 1's exhibits sit together at the foot of the
