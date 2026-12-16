@@ -192,6 +192,25 @@ scrubbed from URLs, payloads, messages and upstream error text.
 
 ## Known state
 
+- FUNDS ONLY; OPTIONS DISCLOSURE ADDITIONS PENDING (0.44.2).
+  FUNDS ONLY. The vehicle table is 115 funds and structures are priced only
+  on a theme's primary, which always comes from it — but the "Add ticker…"
+  box accepted any symbol. It now accepts a symbol only if it is in the
+  table or the reference data types it ETF/ETN/ETV/ETS/FUND; a common stock
+  (or an unconfirmed type) is refused with the reason on screen and
+  vehicle.manual.refused in the log. Single stocks and their options would
+  move the note toward research (Rule 2241).
+  DISCLOSURES (pending Compliance; APPROVED = false, screen banner only).
+  Two sentences in the Options Risk Disclosure: (1) options content is
+  provided only to recipients who have received Characteristics and Risks of
+  Standardized Options — Rule 2220(d)(1) has no institutional exemption, and
+  the list is options-approved institutions who hold the ODD; (2) net debit,
+  maximum loss, maximum gain and breakeven are arithmetic from the strikes
+  and indicative premium, not projections, price objectives or measures of
+  expected performance — the author's position under Rule 2220(d)(3).
+  SHOW_PAYOFF_FIGURES in disclosures.js (true) removes maximum gain and
+  breakeven from the exhibit, the drafter and the disclosure if set false.
+
 - SONNET FALLBACK; OPTIONS KEPT; HISTORY RETRY (0.44.1).
   FALLBACK. Every model task except transcription tries Opus 5.5 first with
   a 150s limit; on no answer, 429, 529 or a 5xx it retries once on Sonnet

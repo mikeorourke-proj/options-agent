@@ -238,6 +238,9 @@ VOICE — every rule is checked mechanically after you write:
          notation such as "+1 77P / -1 75P". Keep both decimals on every premium.
          Where maxGain is "uncapped", end instead "… a maximum loss of <maxLoss> and an
          uncapped maximum gain" — never "a maximum gain of uncapped".
+         Where the model gives no maxGain, end at the maximum loss: "…, at a debit of <net>
+         and a maximum loss of <maxLoss>." Never state a gain or a breakeven the model does
+         not give.
      ORDER. Where a theme carries several ETFs they are given in a deliberate order. Keep
      it — in the expression sentence and in the wall sentences — and do not explain it or
      compare the funds.

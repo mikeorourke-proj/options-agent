@@ -7,6 +7,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 import RunLog from "./runlog.js";
 import { sanitize, stanceOf } from "./lexicon.js";
+import { SHOW_PAYOFF_FIGURES } from "../note/disclosures.js";
 import { orderByExpectancy, TIE_ETF, TIE_OPT, MIN_EV_ON_RISK } from "./ordering.js";
 import { analyzeCorrelation, correlationNote } from "./correlation.js";
 import { wallContext, wallSentence, expressionSentence, environment, consequentialWalls, orderByWallProximity } from "./environment.js";
@@ -387,13 +388,15 @@ export function draftContext(note) {
         underlying: o.underlying || t.etf?.tk, structure: o.name, expiry: longExpiry(o.expiry),
         ...(strikesText(o.legText) ? { strikes: strikesText(o.legText) } : { legs: o.legText }),
         net: money(Math.abs(o.pricing.net) / 100), debitOrCredit: o.pricing.net > 0 ? "debit" : "credit",
-        maxGain: (o.pricing.gainUnbounded ?? o.pricing.uncapped) ? "uncapped" : money(o.pricing.maxGain / 100),
+        /* Withheld when Compliance turns payoff figures off (disclosures.js):
+           what the drafter is not given it cannot write. */
+        ...(SHOW_PAYOFF_FIGURES ? { maxGain: (o.pricing.gainUnbounded ?? o.pricing.uncapped) ? "uncapped" : money(o.pricing.maxGain / 100) } : {}),
         /* Max loss travels with max gain (Rule 2220 balance). POP does NOT
            reach the drafter: it is a projected outcome, which market
            commentary may not carry. It stays on screen and in the ledger. */
         maxLoss: o.pricing.lossUnbounded ? "unlimited"
           : money(Math.abs(Math.min(0, o.pricing.maxLossFull ?? o.pricing.maxLoss)) / 100),
-        breakeven: (o.pricing.breakevens || []).join(" / ") || null,
+        ...(SHOW_PAYOFF_FIGURES ? { breakeven: (o.pricing.breakevens || []).join(" / ") || null } : {}),
         why: o.why,
       })),
     })),

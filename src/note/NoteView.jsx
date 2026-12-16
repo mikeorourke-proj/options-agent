@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import RunLog from "../lib/runlog.js";
 import "../styles/note.css";
-import { APPROVED, MAST, FOOTER, LEGEND, APPENDIX, REDISTRIBUTION } from "./disclosures.js";
+import { APPROVED, SHOW_PAYOFF_FIGURES, MAST, FOOTER, LEGEND, APPENDIX, REDISTRIBUTION } from "./disclosures.js";
 import { NEAR_WALL_PCT, MIN_WALL_OI } from "../lib/environment.js";
 import { longExpiry } from "../lib/dates.js";
 import { stanceOf, bannedIn } from "../lib/lexicon.js";
@@ -305,7 +305,7 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
   const Derivs = hasOpts && (
     <div className="exhblk">
       <div className="exh">Exhibit {exNo("deriv")}: Derivatives Expression — Illustrative Structures</div>
-      <table className="x"><thead><tr><th>Theme</th><th className="c">ETF</th><th>Structure</th><th className="c">Expiry</th><th className="c">Legs</th><th className="c">Net</th><th className="c">Max loss</th><th className="c">Max gain</th><th className="c">Breakeven</th><th>Note</th></tr></thead><tbody>
+      <table className="x"><thead><tr><th>Theme</th><th className="c">ETF</th><th>Structure</th><th className="c">Expiry</th><th className="c">Legs</th><th className="c">Net</th><th className="c">Max loss</th>{SHOW_PAYOFF_FIGURES && <><th className="c">Max gain</th><th className="c">Breakeven</th></>}<th>Note</th></tr></thead><tbody>
         {optRows.map(({ t, o }) => <tr key={t.id + o.id}><td className={t.subject.length > 30 ? "" : "nw"}><Arrow d={t.direction} /> {t.subject}</td>
           {/* The option's OWN underlying. This printed the theme's first
               fund, which is the same thing only while that fund is the
@@ -314,8 +314,8 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
           <td className="nw">{o.name}</td><td className="c nw">{longExpiry(o.expiry)}</td><td className="c nw">{o.legText}</td>
           <td className="c nw">${f(Math.abs(o.pricing.net) / 100)} {o.pricing.net > 0 ? "dr" : "cr"}</td>
           <td className="c">{maxLossText(o.pricing)}</td>
-          <td className="c">{(o.pricing.gainUnbounded ?? o.pricing.uncapped) ? "uncapped" : "$" + f(o.pricing.maxGain / 100)}</td>
-          <td className="c">{o.pricing.breakevens.join(" / ") || "—"}</td><td>{o.why}</td></tr>)}
+          {SHOW_PAYOFF_FIGURES && <><td className="c">{(o.pricing.gainUnbounded ?? o.pricing.uncapped) ? "uncapped" : "$" + f(o.pricing.maxGain / 100)}</td>
+          <td className="c">{o.pricing.breakevens.join(" / ") || "—"}</td></>}<td>{o.why}</td></tr>)}
       </tbody></table>
       <div className="src">Per share at expiration at indicative marks ({[...new Set(optRows.map(x => x.o.pricing.priceSource))].join(" / ") || "the chain"}), before costs; one contract is 100 shares. Illustrations of how the view could be expressed with defined risk.</div>
     </div>

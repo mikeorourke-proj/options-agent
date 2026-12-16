@@ -19,9 +19,28 @@
    institutional communications, and the redistribution line at the head
    of the appendix. Any further change to this file is a wording change
    and goes back to Compliance.
+
+   PENDING (16 Dec 2026, at the author's instruction) — two sentences added
+   to the Options Risk Disclosure, so APPROVED is false until Compliance
+   signs off (the on-screen banner says so; it does not print):
+     1. ODD delivery. Rule 2220(d)(1) limits any options communication used
+        before the Options Disclosure Document is delivered — institutional
+        included — to general descriptions, with no specific options named.
+        The distribution list is options-approved institutions, who have the
+        ODD; the sentence says so on the page.
+     2. Structure figures. Net debit, maximum loss, maximum gain and
+        breakeven are arithmetic from the strikes and the indicative premium,
+        not projected performance under Rule 2220(d)(3). The author's
+        position; the sentence states it.
+   If Compliance reads the payoff figures as projections, set
+   SHOW_PAYOFF_FIGURES to false: maximum gain and breakeven leave the
+   exhibit and the text, and debit and maximum loss remain.
    ═══════════════════════════════════════════════════════════════════ */
 
-export const APPROVED = true;
+export const APPROVED = false;   // 16 Dec additions pending Compliance (B. Cook)
+/* Maximum gain and breakeven on the page and in the text (see PENDING). */
+export const SHOW_PAYOFF_FIGURES = true;
+
 export const APPROVED_BY = "Compliance (B. Cook) markup, Nov 2026; 2210(a)(4) citation and redistribution line added 1 Dec 2026";
 
 /* Head of the disclosures appendix. A communication is institutional only
@@ -83,8 +102,13 @@ export const APPENDIX = ({ author, title }) => [
   { h: "Options Risk Disclosure:",
     p: "Options involve risk and are not suitable for all investors. Prior to buying or selling an option, a person " +
        "must receive a copy of Characteristics and Risks of Standardized Options, available from your JTIS " +
-       "representative or at www.theocc.com. Structures are shown at indicative marks and do not reflect " +
-       "commissions, financing, margin, assignment risk or the bid-offer spread incurred in execution. Maximum gain " +
-       "and maximum loss are shown per share at expiration; one contract represents 100 shares. Multi-leg " +
+       "representative or at www.theocc.com. The options content in this material is provided only to recipients " +
+       "who have received that document. Structures are shown at indicative marks and do not reflect " +
+       "commissions, financing, margin, assignment risk or the bid-offer spread incurred in execution. " +
+       (SHOW_PAYOFF_FIGURES ? "Maximum gain and maximum loss are" : "Maximum loss is") +
+       " shown per share at expiration; one contract represents 100 shares. " +
+       (SHOW_PAYOFF_FIGURES ? "Net debit, maximum loss, maximum gain and breakeven describe" : "Net debit and maximum loss describe") +
+       " the terms of each structure at expiration and are arithmetic from its strike prices and indicative " +
+       "premium; they are not projections, price objectives or measures of expected performance. Multi-leg " +
        "strategies entail multiple commissions, and positions may be closed at a loss before expiration." },
 ];

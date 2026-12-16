@@ -299,6 +299,7 @@ export default function StepIdeas({ parsed, setParsed, picks, setPicks, menuCach
   const [menus, setMenus] = useState(menuCache || []);
   const [busy, setBusy] = useState(!menuCache);
   const [merging, setMerging] = useState(null);
+  const [addMsg, setAddMsg] = useState({});        // themeId -> refusal text
   const ran = useRef(Boolean(menuCache));
 
   useEffect(() => {
@@ -425,19 +426,43 @@ export default function StepIdeas({ parsed, setParsed, picks, setPicks, menuCach
 
   /* Anchor-first retrieval is strict by design, so a theme can legitimately
      return one fund. Manual add covers everything the table does not. */
+  /* FUNDS ONLY (0.44.2). The note expresses views through ETFs and their
+     options. A single company's shares or options would make it commentary
+     on an individual security, which is where market commentary turns into
+     research (Rule 2241), and its options would name a single-stock
+     structure. The table holds only funds; this box used to accept any
+     symbol. It now accepts a symbol only if it is in the table or the
+     reference data types it as a fund, and refuses with a reason otherwise.
+     If the type cannot be confirmed it refuses — unknown is not a fund. */
+  const FUND_TYPES = new Set(["ETF", "ETN", "ETV", "ETS", "FUND"]);
   async function addTicker(themeId, tk) {
     const t = tk.trim().toUpperCase();
     if (!t) return;
+    setAddMsg(x => ({ ...x, [themeId]: null }));
     setMerging(themeId);
     try {
       const [q, ref] = await Promise.all([api.quote(t), api.reference(t)]);
       if (!q?.price) throw new Error("no quote");
+      const inTable = ETF_UNIVERSE.some(e => e.t === t);
+      const type = String(ref?.type || "").toUpperCase();
+      if (!inTable && !FUND_TYPES.has(type)) {
+        const why = type
+          ? `${t} is not a fund (listed as ${type === "CS" ? "a common stock" : type}). The note uses ETFs only — single stocks and their options are out of scope.`
+          : `${t}'s security type could not be confirmed, so it was not added. The note uses ETFs only.`;
+        setAddMsg(x => ({ ...x, [themeId]: why }));
+        RunLog.warn("ui", "vehicle.manual.refused", { themeId, ticker: t, type: type || null });
+        setMerging(null);
+        return;
+      }
       const row = { t, n: ref?.name || t, cls: "—", hits: [], manual: true,
                     price: q.price, volume: q.volume || 0, dollarADV: q.price * (q.volume || 0) };
       const next = menus.map(m => m.id === themeId ? { ...m, secondary: [...m.secondary, row] } : m);
       setMenus(next); setMenuCache(next);
-      RunLog.info("ui", "vehicle.manual.add", { themeId, ticker: t });
-    } catch (e) { RunLog.error("ui", `manual add ${t}`, e); }
+      RunLog.info("ui", "vehicle.manual.add", { themeId, ticker: t, type: type || "table" });
+    } catch (e) {
+      setAddMsg(x => ({ ...x, [themeId]: `${t} could not be screened (${e.message}).` }));
+      RunLog.error("ui", `manual add ${t}`, e);
+    }
     setMerging(null);
   }
 
@@ -876,8 +901,9 @@ export default function StepIdeas({ parsed, setParsed, picks, setPicks, menuCach
                 <input type="text" placeholder="Add ticker…" style={{ maxWidth: 150, fontFamily: "var(--mono)" }}
                        onKeyDown={e => { if (e.key === "Enter") { addTicker(m.id, e.target.value); e.target.value = ""; } }} />
                 <span style={{ fontSize: 11.5, color: "var(--muted)" }}>
-                  Enter to screen and add — anything listed, in or out of the table.
+                  Enter to screen and add — ETFs and other exchange-traded funds only, in or out of the table.
                 </span>
+                {addMsg[m.id] && <div style={{ fontSize: 11.5, color: "#B45309", marginTop: 4 }}>{addMsg[m.id]}</div>}
               </div>
 
               {m.vol?.ok && (
