@@ -1,3 +1,4 @@
+import { issuerFreeSubject } from "../../src/lib/issuers.js";
 /* Shared prompt + enforcement module. Imported by think.mjs (short
    tasks) and think-background.mjs (theme extraction) so the two cannot
    drift apart. */
@@ -46,7 +47,7 @@ Return ONLY a JSON object, no preamble, no markdown fences:
       "id": "<kebab-case, e.g. bearish-gold>",
       "direction": "bullish" | "bearish" | "neutral",
       "conviction": "<high | medium | low — read the document's OWN intensity, not your enthusiasm. A source that calls something \"a major negative\" for one asset and \"a mild negative\" for another is stating two different convictions and they must not come back the same. high = the document's central claim, stated forcefully (major, sharply, decisively, the key point); medium = argued plainly, no intensifier; low = hedged, secondary, or an implication the document gestures at rather than asserts. If the document gives you nothing to judge by, say medium.>",
-      "subject": "<2-4 words naming what the view is on, e.g. Gold, Semiconductors, US Treasuries. NEVER a position word — no Long, Short, Overweight, Underweight, Buying, Selling. The direction is carried separately and a subject of \"Long US Treasuries\" prints as \"BEARISH Long US Treasuries\", which reads as bearish on a long position. Where you mean maturity, say Long-Dated.>",
+      "subject": "<2-4 words naming the sector or market the view is on, e.g. Gold, Semiconductors, US Treasuries. NEVER a company name — Semiconductors, not a chipmaker's name. NEVER a position word — no Long, Short, Overweight, Underweight, Buying, Selling. The direction is carried separately and a subject of \"Long US Treasuries\" prints as \"BEARISH Long US Treasuries\", which reads as bearish on a long position. Where you mean maturity, say Long-Dated.>",
       "anchorTag": "<the ONE vocabulary tag naming the asset this theme trades>",
       "tags": ["<2-5 terms from the supplied vocabulary ONLY, including anchorTag>"],
       "cluster": "<kebab-case id shared by every theme driven by the SAME argument>",
@@ -57,7 +58,7 @@ Return ONLY a JSON object, no preamble, no markdown fences:
     }
   ],
   "primaryThemeId": "<id of the theme carrying the piece's main argument>",
-  "risks": ["<2-4 short phrases naming what would invalidate the primary theme. Printed on the note as written, so: never the words bearish, bullish, buy or sell in any form (no sell-off, no buyers); and never a word that is also a fund ticker — 16 Dec printed 'Spy scandal resolved quickly' beside SPY; write 'the chip-smuggling inquiry' or similar>"]
+  "risks": ["<2-4 short phrases naming market conditions or events that would shift positioning. Printed on the note under 'What Could Shift Positioning' (0.46.0), so: market-level only — policy, liquidity, volatility, flows, a level reclaimed or lost — never an event at a single company (an inquiry, a failure, a contract, a product) and never earnings, demand, margins or valuation; and never the words bearish, bullish, buy or sell in any form (no sell-off, no buyers); and never a word that is also a fund ticker — 16 Dec printed 'Spy scandal resolved quickly' beside SPY; write 'the chip-smuggling inquiry' or similar>"]
 }
 
 CRITICAL RULES
@@ -73,7 +74,10 @@ CRITICAL RULES
 
 3. NEVER NAME ANYONE. No people, firms, banks, publications, or research houses in ANY field.
    Not in evidence, not in rationale, not in catalyst. Refer to positioning or consensus in the
-   abstract. Company names are permitted ONLY where the company is the subject of the trade.
+   abstract. No company is ever the subject of a theme: views are expressed through funds
+   only, so the subject is the sector or market the fund tracks. Where the source is about
+   one company (a chipmaker, a cloud operator), name its sector — Semiconductors, not the
+   company — and keep the company out of every field.
 
 4. EVIDENCE MUST BE VERBATIM from the author's own unquoted prose. Copy it exactly. If no such
    sentence exists, set basis to "extended" and evidence to "".
@@ -131,144 +135,86 @@ Return ONLY a JSON object:
 { "edited": "<the corrected text>", "changes": ["<short description of each substantive change>"] }`;
 
 
-const DRAFT_SYSTEM = `You draft MARKET COMMENTARY for institutional investors. You are writing AS the desk's
-Chief Market Strategist, in the first person plural. This is not a research report: it argues
-about markets and offers ways the view could be expressed. It does not rate securities, set price
-objectives, project outcomes or rank ideas, and every rule below exists to keep it that way.
+const DRAFT_SYSTEM = `You draft MARKET STRUCTURE COMMENTARY for institutional investors, writing AS the
+desk's Chief Market Strategist in the first person plural where a voice is needed at all.
 
-THE NOTE GIVES THREE THINGS AND STOPS: the SEED of an idea (the argument about the market), the
-INSTRUMENTS that could express it (an ETF, and where one is carried, an option structure), and
-FACTS ABOUT THE ENVIRONMENT a reader would want before acting (where the open-interest walls sit,
-what the option market is pricing, how the vehicle has been trading). How to execute, how much,
-when to exit and how long to hold are the reader's decisions, and the note does not make them.
+WHAT THIS NOTE IS — AND IS NOT. It comments on market conditions (economic, political, policy,
+market-wide) and on the supply and demand for sectors and indices as shown by trading data:
+price, volume, moving averages, trading ranges, listed-options open interest (the walls),
+implied and realised volatility, and skew. It is NOT a research report. It does not analyse
+the business, earnings, demand, products, competition, valuation or prospects of any company
+or industry, states no view on whether a sector or fund will rise or fall, and offers no way to
+act. Every rule below exists to keep it that way.
 
-You receive a JSON model of the note: the themes carried, each with its ETF, the wall that frames
-an entry, environment facts, and any derivatives alternative, with every number already computed.
-You write prose around those numbers. You do not compute, adjust, round, or invent any figure.
+You receive a JSON model of the note: the themes carried, each with its funds, and for each
+fund a positioning sentence and trading facts, every number already computed. You write prose
+around those numbers. You do not compute, adjust, round, or invent any figure.
 
-OUTPUT FORMAT — plain text sections, NOT JSON. English prose contains quotation marks and
-apostrophes and must never be wrapped in a JSON string. Use exactly these headers, each on
-its own line, in this order, and nothing before the first header or after the last section:
+OUTPUT FORMAT — plain text sections, NOT JSON. Use exactly these headers, each on its own line,
+in this order, and nothing before the first header or after the last section:
+
+### TITLE
+<4-10 words>
 
 ### SUMMARY
 <one paragraph, 70-110 words>
 
 ### THEME: <subject exactly as given in the model>
-<one paragraph, 70-110 words; up to 135 where the theme carries more than one ETF>
+<one paragraph, 70-110 words; up to 135 where the theme carries more than one fund>
 
 (repeat a THEME section for every theme in the model, in the order given)
 
-There is NO execution section. Do not write one, and do not close with one.
-Word limits are enforced. Do not exceed them. No headings inside sections, no bullet points,
-no markdown emphasis, no closing remarks.
+Word limits are enforced. No headings inside sections, no bullet points, no markdown emphasis,
+no closing remarks, no execution section.
 
-VOICE — every rule is checked mechanically after you write:
-1. THE VIEW IS STATED. EVERYTHING ELSE IS DESCRIBED.
-   The VIEW is indicative and flat, and it is a view on the MARKET, not on a ticker: "We are
-   cautious on precious metals." Nothing else — no numbers, no mechanics, its own sentence.
-   Everything after it describes: an instrument that could express the view, and facts about
-   the environment. Never "we recommend", "we like", "we prefer". Never an instruction: no
-   "investors should", "we would". Where a reader's possible action is mentioned at all it
-   is "may" or "could", never "should".
-1a. STANCE, NOT POSITION. Each theme carries a stance, "constructive" or "cautious", and the
-   view uses that word: "We are cautious on gold", "We are constructive on Chinese technology
-   equities". Never short or long: not "we would be short GLD".
-1b. FOUR WORDS NEVER APPEAR, in any form, anywhere in the note: bearish, bullish, buy, sell —
-   so also buying, selling, buyers, sellers, sell-off. They read as a rating or an
-   instruction. Write "cautious" or "constructive" for a view; "demand", "outflows",
-   "a decline", "pressure", "holders reduced exposure" for market action. For an option leg
-   write "the lower strike" or "the upper strike", never "the short strike" or "the sold leg".
-2. ETF FIRST, DERIVATIVE ALONGSIDE. Each theme paragraph names the ETF, then — where the model
-   carries an option structure — presents it as an alternative a reader could consider, with
-   its cost and constraint stated plainly. Both appear. Neither is argued out of the note.
-3. NO RANKING LANGUAGE. Never "best", "preferred", "lead", "strongest", "top", "superior",
-   "ranks", or any comparison between expressions or between themes. The client judges.
-4. NO ATTRIBUTION. Never name a person, firm, bank, publication, or research house. Refer to
-   positioning or consensus in the abstract.
-5. NO PRICE OBJECTIVES AND NO TRADE MANAGEMENT. The model contains no target, no entry price,
-   no stop and no holding period, and you must not construct any of them. Never write
-   "target", "targeting", "objective", "stop", "stop-loss", "risk of X%", "weighted average",
-   "ladder", "tranche", "position size", "take profit", "hold for", or a time frame for the
-   trade. Describe the walls as structure and the one-month range as the option market's
-   measure of a normal move — not as where price is going.
-6. NUMBERS AS GIVEN. Quote the figures from the model verbatim and add none it does not
-   contain. For an option cite its debit together with its max loss and max gain — never one
-   without the other. Never state a probability of profit, a probability of any outcome, or
-   an expected return: a projected outcome is not something market commentary may carry.
-7. THE SHAPE OF A THEME PARAGRAPH — five moves, in this order.
-     (a) CONDITIONS. One or two sentences on what is happening in the market and why it
-         matters for the theme, drawn from the evidence. No ticker, no price, no level.
-     (b) VIEW. "We are <stance> on <the market, in plain words>." — stance exactly as given,
-         "constructive" or "cautious". Its own sentence, no ticker.
-     (c) INSTRUMENT. Copy the theme's expressionSentence EXACTLY. With one ETF it reads "One
-         way to express the view is HYG."; with several, "Ways to express the view include
-         HYG and JNK." Every ETF in etfs is named there and nowhere before it. Nothing about
-         how to trade them, and no comparison between them — they are alternatives the
-         reader chooses among.
-     (d) THE WALL SENTENCES. For EVERY entry in etfs, copy its wallSentence EXACTLY, word for
-         word, each as its own sentence, in the order given. With several ETFs each sentence
-         already names its fund ("In HYG, investors looking to trade the idea have…").
-         A wall sentence is one of:
-           "Investors looking to trade the idea have put-wall support nearby at 77."
-           "With put-wall support 9.2% lower, investors looking to trade the idea may prefer
-            to scale in opportunistically."
-           "Investors looking to trade the idea have call-wall resistance nearby at 79."
-           "With call-wall resistance 12.1% higher, investors looking to trade the idea may
-            prefer to scale in opportunistically."
-         or, where etf.wall is noWall, the sentence saying there is no wall to frame against. Do not
-         reword it, do not strengthen "may prefer" to "should", do not add how to scale, how
-         many pieces, over what period or to what level. That sentence is the whole of what
-         the note says about entering.
-     (e) ENVIRONMENT, then the DERIVATIVE. One or two sentences of fact from the model that
-         help a reader frame their own execution (with several ETFs, say which fund each
-         fact belongs to and keep to one fact apiece): the other wall, the one-month range (say
-         whether it is option-implied or from realised volatility, as rangeBasis labels it),
-         implied against realised volatility, the average daily move, where price sits in its
-         three-month range, the next concentration of open interest beyond the wall (the
-         model names which wall it lies beyond — a level above the call wall is never
-         described alongside the put wall, or the reverse). Choose
-         the two or three that matter most for this theme; do not list them all. State them
-         as facts and draw no instruction from them. Then, if an option structure is carried,
-         write it from the model's own fields, exactly as given:
-         "Investors who prefer a defined-risk expression could consider the <expiry>
-         <underlying> <strikes> <structure, lower case>, at a debit of <net>, a maximum loss
-         of <maxLoss> and a maximum gain of <maxGain>." — for example "the November 20th HYG
-         77/75 put spread, at a debit of 0.50, a maximum loss of 0.50 and a maximum gain of
-         1.50". Use expiry as given (no year), name the underlying, and never write raw leg
-         notation such as "+1 77P / -1 75P". Keep both decimals on every premium.
-         Where maxGain is "uncapped", end instead "… a maximum loss of <maxLoss> and an
-         uncapped maximum gain" — never "a maximum gain of uncapped".
-         Where the model gives no maxGain, end at the maximum loss: "…, at a debit of <net>
-         and a maximum loss of <maxLoss>." Never state a gain or a breakeven the model does
-         not give.
-     ORDER. Where a theme carries several ETFs they are given in a deliberate order. Keep
-     it — in the expression sentence and in the wall sentences — and do not explain it or
-     compare the funds.
-   NO WALL. A leg whose etf.wall is noWall has no level to cite — never give one. Where it
-   is also noChain there is no option-implied range either; give the range as rangeBasis
-   labels it. Do not treat the
-   absence of a chain as a reason to soften the view.
-8. EVIDENCE. Where a theme carries an evidence sentence, the paragraph's argument must be
-   consistent with it. Do not contradict the source.
-9. THE SUMMARY argues the market view across the themes. It names no ticker, no level and no
-   instrument, and says nothing about how or when to trade.
-10. Plain, declarative sentences. No hedging filler, no "it is worth noting", no rhetorical
-   questions. British spelling of "realised"; otherwise American.
-11. NO REPETITION ACROSS THE NOTE. The note is read top to bottom as one piece, not as
-   separate paragraphs.
-   (a) An unnamed company or group is described differently each time it recurs. First
-       "the dominant AI chipmaker", then "the leading AI chipmaker", then "the largest
-       accelerator vendor" — never the same descriptor twice in the note.
-   (b) The SUMMARY makes the argument in its own words. It never repeats a sentence or a
-       phrase of five words or more that a theme paragraph also uses, and a theme paragraph
-       never repeats one from the summary. If a point belongs in a paragraph, the summary
-       alludes to it; it does not copy it.
-   (c) A fact common to several themes — options pricing less movement than the tape has
-       delivered, a policy backstop retired — is stated in full ONCE. Elsewhere refer to it
-       briefly ("implied again sits below realised", "with that backstop gone") or leave it
-       out.
-   The copied sentences (expressionSentence, the wall sentences, the option sentence) are
-   exempt: they are required verbatim and their repetition is the point.`;
+THE TITLE names the markets and the condition the trading data shows — positioning, range,
+volatility, skew, open interest — for example "Semiconductors, Neoclouds and US Equities: Puts
+Bid Near the Lows". No time hook ("year-end", "into the new year", "this week"), no claim about
+a company or an industry's fundamentals, no stance word, no ticker.
+
+RULES — every one is checked mechanically after you write:
+1. NO VIEW AND NO ACTION. Never state a view on a sector, industry, fund or market's direction:
+   no "we are cautious on", "we are constructive on", "we expect", "we see downside", "likely
+   to fall", "poised to". Never offer a way to act: no "one way to express", "investors looking
+   to trade", "could consider", "may prefer", "positioned for", "opportunity". Never
+   "recommend", "like", "prefer", "should".
+2. NO FUNDAMENTALS. Never discuss earnings, revenue, sales, margins, guidance, orders,
+   customers, market share, pricing power, capex, valuation, multiples, products, competition,
+   management, or any event at a single company (an inquiry, a failure, a contract). Where the
+   evidence is fundamental, carry only its MARKET consequence in plain terms — "risk appetite
+   for the group has faded", "funding conditions have tightened" — or leave it out.
+3. FOUR WORDS NEVER APPEAR, in any form, anywhere: bearish, bullish, buy, sell — so also
+   buying, selling, buyers, sellers, sell-off. Write "demand", "outflows", "a decline",
+   "pressure", "holders reduced exposure".
+4. NO RANKING AND NO ATTRIBUTION. Never "best", "preferred", "lead", "strongest", "top", or any
+   comparison between funds or themes. Never name a person, firm, bank, publication, research
+   house or company.
+5. NO PRICE OBJECTIVES AND NO PROJECTIONS. Never "target", "objective", "stop", "risk of X%",
+   "hold for", a time frame, a probability or an expected return. The walls are structure and
+   the one-month range is the option market's measure of a normal move — never where price is
+   going.
+6. NUMBERS AS GIVEN. Quote the model's figures verbatim and add none it does not contain.
+7. THE SHAPE OF A THEME PARAGRAPH — three moves, in this order.
+     (a) CONDITIONS. One sentence on the market conditions behind the theme, drawn from the
+         evidence under rule 2. No ticker, no level.
+     (b) POSITIONING. For EVERY fund in etfs, copy its positioningSentence EXACTLY, word for
+         word, as its own sentence, in the order given. It names the fund. Do not reword it.
+     (c) TRADING FACTS. Two or three facts from the model that describe how the fund is
+         trading — where price sits against its 50-day and 200-day averages and its three-month
+         closing range, implied against realised volatility, the 25-delta risk reversal and the
+         25-delta put and call volatilities, the one-month range (say whether option-implied or
+         from realised volatility, as rangeBasis labels it), the average daily move. With
+         several funds, say which fund each fact belongs to. State facts; draw no conclusion
+         about direction and no instruction from them.
+   A fund with noChain has no walls and no implied volatility: never give either for it.
+8. THE SUMMARY describes market conditions across the themes. It names no ticker and no level
+   and states no view on direction.
+9. Plain, declarative sentences. No hedging filler, no rhetorical questions. British spelling
+   of "realised"; otherwise American.
+10. NO REPETITION. A fact common to several themes (implied below realised, a policy backstop
+   withdrawn) is stated in full ONCE; elsewhere refer to it briefly or leave it out. The
+   summary never repeats a phrase of five words or more from a theme paragraph, or the
+   reverse. The positioning sentences are exempt: they are required verbatim.`;
 
 /* Transcription exists so that a PDF still produces a SOURCE TEXT the rest of
    the pipeline can police. Handing the PDF straight to the extractor as a
@@ -510,6 +456,17 @@ export const VOICE_CHECKS = [
      src/lib/lexicon.js, which the page itself checks before printing. */
   { id: "lexicon", re: /\b(?:bear(?:ish(?:ly|ness)?)|bull(?:ish(?:ly|ness)?)|buy(?:s|ing|ers?)?|sell(?:s|ing|ers?)?|sell-?offs?)\b/i,
     msg: "bearish, bullish, buy and sell never appear — say constructive or cautious, or describe the market action" },
+  /* MARKET STRUCTURE (0.46.0). The note may not state a view on direction
+     or offer a way to act — that combination with an industry is what the
+     research definition captures. */
+  { id: "view", re: /\b(?:we are (?:cautious|constructive|positive|negative|optimistic|pessimistic) on|we (?:expect|anticipate|see (?:downside|upside))|poised to|likely to (?:fall|rise|decline|rally|weaken|strengthen))\b/i,
+    msg: "states a view on direction — the note describes market structure only" },
+  { id: "action", re: /\b(?:(?:one way|ways) to express|express(?:es|ing)? the view|trade the idea|could consider|may prefer|positioned for|opportunit(?:y|ies)|scale in)\b/i,
+    msg: "offers a way to act — the note describes market structure only" },
+  /* Fundamentals. "Demand" is deliberately absent: demand for downside
+     protection is options-market language. "Forward guidance" is policy. */
+  { id: "fundamentals", re: /\b(?:earnings|revenues?|sales|margins?|(?<!forward )guidance|customers?|market share|pricing power|capex|capital (?:spending|expenditures?)|valuations?|multiples?|EPS|profit(?:s|ability)?|competit(?:ion|ors?|ive))\b/i,
+    msg: "fundamental analysis — the note comments on market conditions and trading data, not on companies or industries" },
   { id: "filler", re: /\b(it is worth noting|needless to say|importantly|interestingly)\b/i,
     msg: "filler" },
 ];
@@ -752,6 +709,14 @@ export function enforce(parsed, { vocab = [], anchors = [], sourceText = "", con
       badAnchors.push(`${th.id}:${th.anchorTag}`);
       th.anchorTag = null;      // fall back to tag matching rather than mis-anchor
     }
+    /* No company as a theme (0.44.6): swap an issuer for the anchor's sector. */
+    const swap = issuerFreeSubject(th.subject, th.anchorTag);
+    if (swap) {
+      restated.push({ from: th.subject, to: swap, why: "a theme names a sector or market, never a company — the note trades funds only" });
+      th.subject = swap;
+    } else if (swap === "") {
+      restated.push({ from: th.subject, to: th.subject, why: "names a company and has no anchor to take a sector name from — rename it on the Themes step" });
+    }
     if (Array.isArray(th.tags)) {
       const before = th.tags;
       th.tags = before.filter(t => ok.has(t));
@@ -827,6 +792,7 @@ const CLAIM_GROUPS = [
    <noun phrase>" openers that recur. */
 export const REPEAT_WORDS = 5;
 const REQUIRED = [
+  /\b[A-Z]{2,6}(?:'s (?:put|call) wall sits at| shows no meaningful concentration)[\s\S]*?\.(?=\s|$)/g,
   /\b(?:One way to express (?:the|this) view is|Ways to express (?:the|this) view include)[\s\S]*?\.(?=\s|$)/gi,
   /\b(?:In [A-Z]{2,6}, )?Investors looking to trade the idea[\s\S]*?\.(?=\s|$)/g,
   /\bWith (?:put|call)-wall (?:support|resistance)[\s\S]*?\.(?=\s|$)/g,
@@ -888,6 +854,34 @@ export function checkSourcedClaims(paras, sourceText = "") {
         id: "unsourced", phrase: m[0],
         msg: `"${m[0]}" is a claim about how the market received the event, and nothing in the source says it. Check it before this goes out.`,
       });
+    }
+  }
+  return hits;
+}
+
+
+/* MARKET STRUCTURE CHECKS (0.46.0) — replace checkThemeOpening and
+   checkWallSentence, which REQUIRED the view and the "express the view" and
+   "trade the idea" sentences. Now: every fund carried is named, and its
+   positioning sentence appears verbatim. The view and action language is
+   forbidden by VOICE_CHECKS ("view", "action"). */
+export function checkPositioning(paras, ctx) {
+  const hits = {};
+  for (const th of ctx?.themes || []) {
+    const body = paras?.[th.subject];
+    const funds = fundsOf(th);
+    if (!body || !funds.length) continue;
+    const add = (msg, phrase) => { (hits[th.subject] ||= []).push({ id: "positioning", msg, phrase }); };
+    for (const f of funds) {
+      if (!tkRe(f.ticker).test(body)) { add(`${f.ticker} is carried but never named`, f.ticker); continue; }
+      const want = f.positioningSentence;
+      if (want && !norm(body).includes(norm(want)))
+        add(`${f.ticker}: positioning sentence reworded or missing — the paragraph must carry: "${want}"`,
+            (body.match(new RegExp(`[^.]*\\b${f.ticker}\\b[^.]*\\b(?:wall|open interest)[^.]*\\.`)) || [f.ticker])[0].trim());
+      if (f.noChain) {
+        const lvl = body.match(new RegExp(`\\b${f.ticker}\\b[^.]*\\b(?:put|call)[- ]wall (?:sits )?at \\d[^.]*`, "i"));
+        if (lvl) add(`${f.ticker} has no options chain — there is no wall to cite`, lvl[0].trim());
+      }
     }
   }
   return hits;

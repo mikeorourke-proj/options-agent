@@ -7,12 +7,13 @@
    ═══════════════════════════════════════════════════════════════════ */
 import RunLog from "./runlog.js";
 import { sanitize, stanceOf } from "./lexicon.js";
-import { SHOW_PAYOFF_FIGURES } from "../note/disclosures.js";
+import { SHOW_PAYOFF_FIGURES, PUBLISH_OPTIONS } from "../note/disclosures.js";
 import { orderByExpectancy, TIE_ETF, TIE_OPT, MIN_EV_ON_RISK } from "./ordering.js";
 import { analyzeCorrelation, correlationNote } from "./correlation.js";
-import { wallContext, wallSentence, expressionSentence, environment, consequentialWalls, orderByWallProximity } from "./environment.js";
+import { wallContext, wallSentence, positioningSentence, expressionSentence, environment, consequentialWalls, orderByWallProximity } from "./environment.js";
 import { longExpiry, strikesText } from "./dates.js";
 import { ETF_UNIVERSE } from "../data/etf-universe.js";
+import { issuerFreeSubject } from "./issuers.js";
 
 /* The market a fund belongs to — "hy-credit", "semis" — from the universe.
    Used only to keep like with like when one theme carries several markets. */
@@ -39,12 +40,28 @@ const money = n => n == null || !isFinite(n) ? "—" : Number(n).toFixed(2);
    every keystroke. */
 export function analystMeta(settings, parsed) {
   return {
-    title: settings.title || parsed?.sourceTitle || "Market Commentary",
+    /* The analyst's title wins, then the drafter's market-structure title
+       (0.46.0), then the source's own. The source title is the author's
+       argument ("Demand Elasticity & Substitution Risk", 16 Dec) — a
+       fundamental claim the note no longer makes. */
+    title: settings.title || settings.prose?.title || parsed?.sourceTitle || "Market Commentary",
     subtitle: settings.subtitle || "",
     executeWindow: settings.executeWindow || "about a week",
     holdWindow: settings.holdWindow || "3 to 4 weeks",
     sector: settings.sector || "Cross-Asset / Macro",
   };
+}
+
+/* No company as a theme (0.44.6), checked again here because the subject
+   can be edited by hand after extraction. An issuer becomes the anchor's
+   sector; with no anchor it is left, and the screen warns before printing. */
+function noIssuer(m) {
+  const anchor = m.anchorTag || m.anchors?.[0];
+  const swap = issuerFreeSubject(m.subject, anchor);
+  if (swap === null) return m.subject;
+  RunLog.warn("calc", "theme.subject.issuer", { id: m.id, from: m.subject, to: swap || null,
+    why: swap ? "a theme names a sector or market, never a company" : "names a company and has no anchor to rename it from" });
+  return swap || m.subject;
 }
 
 export function composeNote({ parsed, picks, menus, settings = {} }) {
@@ -131,7 +148,9 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
       return { tk: x.t, name: x.name || x.n, price: x.price, primary: isPrimary, market: marketOf(x),
                liq: isPrimary ? x.liq : (x.chainLiq || "X"),
                vol: v, wall: w, env: environment({ spot: x.price, vol: v, closes: x.closes }),
-               wallSentence: wallSentence(x.t, w, { named }) };
+               wallSentence: wallSentence(x.t, w, { named }),
+               /* What the note prints (0.46.0): both walls, no reader action. */
+               positioningSentence: positioningSentence(x.t, x.price, v) };
     });
     /* Print order: nearest its wall first (environment.js). The theme's own
        vol/wall/env stay with the LEAD fund — the primary where it is
@@ -155,7 +174,7 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
     const wall = leadLeg?.wall ?? null, env = leadLeg?.env ?? null;
 
     return {
-      id, subject: m.subject, direction: m.direction, basis: m.basis,
+      id, subject: noIssuer(m), direction: m.direction, basis: m.basis,
       failedFunds: failed, allWeak,
       legs, expressionSentence: expressionSentence(legs.map(l => l.tk)),
       wall, env, wallSentence: leadLeg?.wallSentence ?? null,
@@ -200,7 +219,7 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
     };
   });
 
-  /* THE SEQUENCE. Immediate first, then by score.
+  /* THE SEQUENCE. By score (0.46.0; until then immediate first, then score).
 
      "Immediate" now means one thing only: the wall is inside the 2% band, so
      there is no room to ladder. A leg with no wall at all SCALES over a
@@ -236,10 +255,13 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
   /* Immediate legs move to the front, each group keeping the expectancy
      order the tie logic just produced, then re-sorted by score within the
      group — the analyst's stated preference. */
-  const byGroup = [...etfOrder].sort((a, b) =>
-    (b.immediate ? 1 : 0) - (a.immediate ? 1 : 0) || (b.score - a.score));
+  /* 0.46.0: BY SCORE ONLY. "Immediate first" served an execution plan the
+     note stopped printing in 0.38.0, and it promoted funds with the least
+     structure behind them: NCLD (options grade X, "analyst set immediate")
+     led every 16 Dec note and named its PDF ahead of a higher-scoring SMH. */
+  const byGroup = [...etfOrder].sort((a, b) => b.score - a.score);
   RunLog.info("calc", "note.order.etf.grouped", {
-    order: byGroup.map(r => `${r.label}:${r.immediate ? "immediate" : "scaled"}:${r.score}`),
+    order: byGroup.map(r => `${r.label}:${r.score}`),
     excluded: weak.map(w => w.tk) });
 
   /* The derivatives panel follows the ETF sequence rather than ranking
@@ -291,7 +313,10 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
     correlation: (() => {
       const c = analyzeCorrelation(orderedThemes
         .filter(t => t.etf?.tk)
-        .map(t => ({ ticker: t.etf.tk, direction: t.direction,
+        /* Plain price correlation (0.46.0): the note states no direction,
+           so a sign flipped by the theme's direction would describe
+           positions the note does not hold. */
+        .map(t => ({ ticker: t.etf.tk, direction: "bullish",
                      bars: menus.find(m => m.id === t.id)?.primary?.closes,
                      /* The argument the theme rests on, so the note can tell a
                         leg that ignores the catalyst from one that was never
@@ -330,7 +355,11 @@ export function draftContext(note) {
       /* STANCE, not direction (0.43.0). The drafter writes the words it is
          given; handed "bearish" it wrote "We are bearish on…". It now sees
          only "constructive" or "cautious". */
-      subject: t.subject, stance: stanceOf(t.direction), evidence: t.evidence, rationale: t.rationale,
+      /* MARKET STRUCTURE (0.46.0): no stance reaches the drafter. The note
+         states no view on an industry, and what it is not given it cannot
+         write. The evidence still travels — it is the source of the market
+         CONDITIONS the paragraph opens on. */
+      subject: t.subject, evidence: t.evidence, rationale: t.rationale,
       catalyst: t.catalyst?.description || null, catalystDate: t.catalyst?.date || null,
       ...(() => { const etfs = (t.legs || []).map(L => {
         /* WHAT THE DRAFTER IS GIVEN IS WHAT IT WILL WRITE (rule 6), so the
@@ -346,19 +375,14 @@ export function draftContext(note) {
         const range = e.rangeLo != null ? `${fmt(e.rangeLo, 0)} to ${fmt(e.rangeHi, 0)}` : null;
         return {
           ticker: L.tk,
-          /* The closing sentence, verbatim. Built in environment.js so the
-             wording and the 7% rule have one home. */
-          wallSentence: L.wallSentence,
-          wall: !w || w.none ? { noWall: true, noChain: !w?.hasChain, ...(w?.thin ? { thinOpenInterest: true } : {}) }
-            : { type: `${w.side} wall`, role: w.role, level: w.level,
-                distancePct: w.distancePct, direction: w.rel, proximity: w.proximity,
-                /* Named for the side it is on. As "nextConcentration" the
-                   drafter attached it to the OTHER wall: "SOXX carries
-                   put-wall support at 500, with the next concentration of
-                   open interest beyond the wall at 650" (5 Oct) — 650 is
-                   above the call wall. The key now says which. */
-                ...(w.nextLevel != null ? { [w.side === "call" ? "nextCallOpenInterestAboveTheCallWall" : "nextPutOpenInterestBelowThePutWall"]: w.nextLevel } : {}) },
-          ...(!w || w.none ? {} : { putWall: L.vol?.putWall, callWall: L.vol?.callWall }),
+          /* Both walls and their distances, verbatim (0.46.0). Built in
+             environment.js; no reader action, whichever way the theme runs. */
+          positioningSentence: L.positioningSentence,
+          noChain: !(L.vol?.iv30 != null || L.vol?.putWall != null || L.vol?.callWall != null),
+          ...(e.vsMa50Pct != null ? { versusFiftyDayAveragePct: fmt(e.vsMa50Pct, 1) } : {}),
+          ...(e.ma200 != null ? { twoHundredDayAverage: fmt(e.ma200), versusTwoHundredDayAveragePct: fmt(e.vsMa200Pct, 1) } : {}),
+          ...(L.vol?.rr25 != null ? { riskReversal25Delta: fmt(L.vol.rr25, 1) } : {}),
+          ...(L.vol?.put25 != null && L.vol?.call25 != null ? { put25DeltaVol: fmt(L.vol.put25, 1), call25DeltaVol: fmt(L.vol.call25, 1) } : {}),
           oneMonthRange: range,
           rangeBasis: e.rangeBasis === "realised"
             ? `realised volatility over ${e.rangeWindow} sessions${e.rangeWindow < 30 ? " — all the history this fund has" : ""}`
@@ -377,10 +401,12 @@ export function draftContext(note) {
         /* `etf` stays as the first fund so anything reading the old shape
            still works; `etfs` is every fund carried, and the expression
            sentence names them all. */
-        return { expressionSentence: t.expressionSentence, etf: etfs[0] || null, etfs };
+        return { etf: etfs[0] || null, etfs };
       })(),
       vol: t.vol && { rr25: t.vol.rr25, term: t.vol.termSlope },
-      options: t.options.map(o => ({
+      /* No option reaches the drafter while options are out of the note
+         (PUBLISH_OPTIONS): what it is not given it cannot write. */
+      options: (PUBLISH_OPTIONS ? t.options : []).map(o => ({
         /* As it should read in a sentence: the fund it is written on, the
            expiry in words, the strikes as "77/75". Premiums keep two
            decimals — `fmt` drops trailing zeros, right for a 600 strike and

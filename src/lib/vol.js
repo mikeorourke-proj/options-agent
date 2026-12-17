@@ -106,7 +106,7 @@ function withDisplay(out, contracts, spot, now) {
 export function analyzeChain(ticker, contracts = [], spot = 0, now = new Date()) {
   const out = {
     ticker, spot, ok: false,
-    iv30: null, rr25: null, termSlope: null, netGex: null,
+    iv30: null, rr25: null, put25: null, call25: null, termSlope: null, netGex: null,
     callWall: null, callWallOI: 0, callWallConc: 0,
     putWall: null, putWallOI: 0, putWallConc: 0,
     maxPain: null, expiries: [], contracts: 0, note: null,
@@ -138,6 +138,10 @@ export function analyzeChain(ticker, contracts = [], spot = 0, now = new Date())
   const fp = front.filter(c => c.details.contract_type === "put");
   const c25 = ivAtDelta(fc, 0.25), p25 = ivAtDelta(fp, 0.25);
   if (c25 != null && p25 != null) out.rr25 = +((c25 - p25) * 100).toFixed(2);
+  /* The two legs of the risk reversal, kept (0.46.0) — Exhibit 2 prints
+     them beside 25ΔRR so the reader sees the levels, not only the gap. */
+  if (p25 != null) out.put25 = +(p25 * 100).toFixed(1);
+  if (c25 != null) out.call25 = +(c25 * 100).toFixed(1);
 
   /* ── Term structure: front ATM IV over back ATM IV.
         < 0.90 backwardation (near-term fear), > 1.10 steep contango. */
@@ -209,7 +213,7 @@ export function analyzeChain(ticker, contracts = [], spot = 0, now = new Date())
   withDisplay(out, contracts, spot, now);
 
   out.ok = out.iv30 != null;
-  RunLog.fact(`vol.${ticker}`, { iv30: out.iv30, rr25: out.rr25, term: out.termSlope, callWall: out.callWall, putWall: out.putWall },
+  RunLog.fact(`vol.${ticker}`, { iv30: out.iv30, rr25: out.rr25, put25: out.put25, call25: out.call25, term: out.termSlope, callWall: out.callWall, putWall: out.putWall },
               { src: "chain", usable: list.length, frontExp });
   return out;
 }

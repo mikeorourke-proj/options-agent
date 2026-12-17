@@ -878,35 +878,125 @@
   "deepest": "2026-10-16",
   "thinnestOffered": 300
  },
- "voice:near.bearish-house": {
+ "voice:ms.house": {
   "expect": "clean",
   "flagged": false,
   "hits": [],
+  "correct": true
+ },
+ "voice:ms.house-nochain": {
+  "expect": "clean",
+  "flagged": false,
+  "hits": [],
+  "correct": true
+ },
+ "voice:ms.house-two-funds": {
+  "expect": "clean",
+  "flagged": false,
+  "hits": [],
+  "correct": true
+ },
+ "voice:ms.view": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "view:We expect"
+  ],
+  "correct": true
+ },
+ "voice:ms.action": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "action:could consider"
+  ],
+  "correct": true
+ },
+ "voice:ms.fundamentals": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "fundamentals:margins"
+  ],
+  "correct": true
+ },
+ "voice:ms.positioning-reworded": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "positioning:GLD"
+  ],
+  "correct": true
+ },
+ "voice:ms.fund-not-named": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "positioning:JNK"
+  ],
+  "correct": true
+ },
+ "voice:ms.wall-on-no-chain": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "positioning:GRID's call wall sits at 130 on thin trading"
+  ],
+  "correct": true
+ },
+ "voice:ms.forward-guidance-is-policy": {
+  "expect": "clean",
+  "flagged": false,
+  "hits": [],
+  "correct": true
+ },
+ "voice:near.bearish-house": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "action:One way to express",
+   "positioning:GLD",
+   "view:We are cautious on"
+  ],
   "correct": true
  },
  "voice:away.bearish-house": {
-  "expect": "clean",
-  "flagged": false,
-  "hits": [],
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "action:One way to express",
+   "positioning:SLV",
+   "view:We are cautious on"
+  ],
   "correct": true
  },
  "voice:near.bullish-house": {
-  "expect": "clean",
-  "flagged": false,
-  "hits": [],
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "action:One way to express",
+   "positioning:TLT",
+   "view:We are constructive on"
+  ],
   "correct": true
  },
  "voice:nochain.house": {
-  "expect": "clean",
-  "flagged": false,
-  "hits": [],
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "action:One way to express",
+   "positioning:GRID has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against.",
+   "view:We are cautious on"
+  ],
   "correct": true
  },
  "voice:wall.missing": {
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "wall:Haven demand is unwinding as real yields rise. W"
+   "action:One way to express",
+   "positioning:GLD",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -914,8 +1004,10 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
+   "action:One way to express",
    "lexicon:sellers",
-   "wall:There is call-wall resistance just overhead at 405, which helps sellers."
+   "positioning:GLD",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -923,7 +1015,9 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "wall:With call-wall resistance 12."
+   "action:One way to express",
+   "positioning:SLV",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -931,8 +1025,9 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "wall:Investors looking to trade the idea have call-wall resistance nearby at 83.",
-   "wall:call-wall resistance nearby"
+   "action:One way to express",
+   "positioning:TLT",
+   "view:We are constructive on"
   ],
   "correct": true
  },
@@ -940,7 +1035,9 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "wall:scale in opportunistically"
+   "action:One way to express",
+   "positioning:GLD",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -948,8 +1045,9 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "wall:Investors looking to trade the idea have call-wall resistance nearby at 130.",
-   "wall:call-wall resistance nearby at 130"
+   "action:One way to express",
+   "positioning:GRID",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -957,21 +1055,31 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "wall:Scaling"
+   "action:One way to express",
+   "positioning:SLV",
+   "view:We are cautious on"
   ],
   "correct": true
  },
  "voice:multi.house": {
-  "expect": "clean",
-  "flagged": false,
-  "hits": [],
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "action:Ways to express",
+   "positioning:In HYG, investors looking to trade the idea have call-wall resistance nearby at 79.",
+   "positioning:JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against.",
+   "view:We are cautious on"
+  ],
   "correct": true
  },
  "voice:multi.second-fund-not-named": {
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "opening:One way to express the view is HYG."
+   "action:One way to express",
+   "positioning:In HYG, investors looking to trade the idea have call-wall resistance nearby at 79.",
+   "positioning:JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against.",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -979,7 +1087,10 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "wall:In HYG, investors looking to trade the idea have call-wall resistance nearby at 79."
+   "action:Ways to express",
+   "positioning:In HYG, investors looking to trade the idea have call-wall resistance nearby at 79.",
+   "positioning:JNK",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -987,7 +1098,10 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "opening:Ways to express the view include HYG, JNK and USHY."
+   "action:Ways to express",
+   "positioning:In HYG, investors looking to trade the idea have call-wall resistance nearby at 79.",
+   "positioning:JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against.",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -995,7 +1109,10 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "wall:HYG has call-wall resistance just above at 79."
+   "action:Ways to express",
+   "positioning:HYG has call-wall resistance just above at 79.",
+   "positioning:JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against.",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -1003,27 +1120,45 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "ranking:the better"
+   "action:Ways to express",
+   "positioning:In HYG, investors looking to trade the idea have call-wall resistance nearby at 79.",
+   "positioning:JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against.",
+   "ranking:the better",
+   "view:We are cautious on"
   ],
   "correct": true
  },
  "voice:multi.credit-vocabulary": {
-  "expect": "clean",
-  "flagged": false,
-  "hits": [],
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "action:Ways to express",
+   "positioning:In HYG, investors looking to trade the idea have call-wall resistance nearby at 79.",
+   "positioning:JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against.",
+   "view:We are cautious on"
+  ],
   "correct": true
  },
  "voice:option.house-wording": {
-  "expect": "clean",
-  "flagged": false,
-  "hits": [],
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "action:Ways to express",
+   "positioning:In HYG, investors looking to trade the idea have call-wall resistance nearby at 79.",
+   "positioning:JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against.",
+   "view:We are cautious on"
+  ],
   "correct": true
  },
  "voice:option.raw-leg-notation": {
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "notation:+1 77P"
+   "action:Ways to express",
+   "notation:+1 77P",
+   "positioning:In HYG, investors looking to trade the idea have call-wall resistance nearby at 79.",
+   "positioning:JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against.",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -1031,7 +1166,9 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "opening:We are constructive on gold."
+   "action:One way to express",
+   "positioning:GLD",
+   "view:We are constructive on"
   ],
   "correct": true
  },
@@ -1039,8 +1176,9 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "opening:One way to express the view is IAU.",
-   "opening:One way to express the view is IAU."
+   "action:One way to express",
+   "positioning:GLD",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -1048,7 +1186,9 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "opening:We are cautious on GLD."
+   "action:One way to express",
+   "positioning:GLD",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -1056,7 +1196,9 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "opening:We are cautious on gold."
+   "action:One way to express",
+   "positioning:GLD",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -1064,7 +1206,9 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "opening:GLD"
+   "action:One way to express",
+   "positioning:GLD",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -1072,7 +1216,9 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "opening:GLD"
+   "action:trade the idea",
+   "positioning:GLD",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -1080,10 +1226,11 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
+   "action:One way to express",
    "instruction:look to sell",
    "lexicon:sell",
-   "wall:Haven demand is unwinding as real yields rise. W",
-   "wall:scale"
+   "positioning:One way to express the view is GLD; the wall leaves no room to scale, so look to sell at current levels.",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -1091,9 +1238,11 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
+   "action:One way to express",
+   "fundamentals:sales",
    "instruction:scale sales",
-   "wall:Haven demand is unwinding as real yields rise. W",
-   "wall:scale"
+   "positioning:SLV",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -1101,7 +1250,10 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "management:stop-loss"
+   "action:One way to express",
+   "management:stop-loss",
+   "positioning:GLD",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -1109,7 +1261,10 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "management:holding period"
+   "action:One way to express",
+   "management:holding period",
+   "positioning:GLD",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -1119,11 +1274,8 @@
   "hits": [
    "instruction:weighted average",
    "objective:targeting",
-   "opening:SLV",
-   "opening:We would be short SLV, scaling from current leve",
    "position:We would be short",
-   "wall:We would be short SLV, scaling from current leve",
-   "wall:scaling"
+   "positioning:SLV"
   ],
   "correct": true
  },
@@ -1131,7 +1283,10 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "instruction:Investors should"
+   "action:One way to express",
+   "instruction:Investors should",
+   "positioning:GLD",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -1139,7 +1294,10 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "objective:targeting"
+   "action:One way to express",
+   "objective:targeting",
+   "positioning:GLD",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -1147,8 +1305,9 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
+   "action:One way to express",
    "lexicon:bearish",
-   "opening:We are bearish on gold."
+   "positioning:GLD"
   ],
   "correct": true
  },
@@ -1175,15 +1334,23 @@
   "correct": true
  },
  "voice:lexicon.constructive-view": {
-  "expect": "clean",
-  "flagged": false,
-  "hits": [],
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "action:One way to express",
+   "positioning:TLT",
+   "view:We are constructive on"
+  ],
   "correct": true
  },
  "voice:voice.policy-target-allowed": {
-  "expect": "clean",
-  "flagged": false,
-  "hits": [],
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "action:One way to express",
+   "positioning:GLD",
+   "view:We are cautious on"
+  ],
   "correct": true
  },
  "voice:voice.above-target-is-policy": {
@@ -1196,7 +1363,10 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "objective:target"
+   "action:One way to express",
+   "objective:target",
+   "positioning:GLD",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -1204,7 +1374,10 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "projection:POP"
+   "action:One way to express",
+   "positioning:GLD",
+   "projection:POP",
+   "view:We are cautious on"
   ],
   "correct": true
  },
@@ -1212,14 +1385,21 @@
   "expect": "flag",
   "flagged": true,
   "hits": [
-   "projection:62% chance"
+   "action:One way to express",
+   "positioning:GLD",
+   "projection:62% chance",
+   "view:We are cautious on"
   ],
   "correct": true
  },
  "voice:voice.pop-as-prose": {
-  "expect": "clean",
-  "flagged": false,
-  "hits": [],
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "action:One way to express",
+   "positioning:GLD",
+   "view:We are cautious on"
+  ],
   "correct": true
  },
  "voice:summary.clean": {
@@ -2107,7 +2287,7 @@
   "correlatedRiskPct": 30.4,
   "amplification": 1.64,
   "warnsUpward": true,
-  "sentence": "SMH, QQQ, SPY, CIBR have moved together (mean correlation 0.78 over 60 sessions, direction accounted for), so as positions they have behaved more like one idea than several.",
+  "sentence": "SMH, QQQ, SPY, CIBR have moved together (mean correlation 0.78 over 60 sessions), so in recent trading they have behaved more like one market than several.",
   "sentenceOk": true,
   "separate": []
  },
@@ -2133,7 +2313,7 @@
   "correlatedRiskPct": 16.7,
   "amplification": 1.19,
   "warnsUpward": true,
-  "sentence": "TLT has not moved with the rest (TLT at 0.16, direction accounted for), so it either diversifies the view or does not express it.",
+  "sentence": "TLT has traded largely independently of the others (TLT at 0.16), reflecting different conditions.",
   "sentenceOk": true,
   "separate": []
  },
@@ -2159,8 +2339,8 @@
   "correlatedRiskPct": 19.3,
   "amplification": 1.25,
   "warnsUpward": true,
-  "sentence": "KWEB rests on a separate argument and has not moved with the other positions (KWEB at 0.16, direction accounted for), so it adds exposure the rest of the note does not.",
-  "sentenceOk": true,
+  "sentence": "KWEB has traded largely independently of the others (KWEB at 0.16), reflecting different conditions.",
+  "sentenceOk": false,
   "separate": [
    "KWEB"
   ]
@@ -2208,7 +2388,7 @@
   "correlatedRiskPct": 9.8,
   "amplification": 0.73,
   "warnsUpward": false,
-  "sentence": "SMH and QQQ have moved against each other (correlation -0.87 over 60 sessions, direction accounted for), so the two positions have tended to offset one another.",
+  "sentence": "SMH and QQQ have moved in opposite directions (correlation -0.87 over 60 sessions).",
   "sentenceOk": true,
   "separate": []
  },
@@ -2233,7 +2413,7 @@
   "correlatedRiskPct": 16.1,
   "amplification": 1.21,
   "warnsUpward": true,
-  "sentence": "SMH, QQQ have moved together (mean correlation 0.87 over 60 sessions, direction accounted for), so as positions they have behaved more like one idea than several.",
+  "sentence": "SMH, QQQ have moved together (mean correlation 0.87 over 60 sessions), so in recent trading they have behaved more like one market than several.",
   "sentenceOk": true,
   "separate": []
  },
@@ -2295,52 +2475,52 @@
  },
  "compose:order.immediate-first-then-score": {
   "order": [
+   "GLD:scaled",
    "IBIT:immediate",
-   "SLV:immediate",
-   "GLD:scaled"
+   "SLV:immediate"
   ],
   "printed": [
+   "GLD",
    "IBIT",
-   "SLV",
-   "GLD"
+   "SLV"
   ],
   "header": [
+   "GLD",
    "IBIT",
-   "SLV",
-   "GLD"
+   "SLV"
   ],
   "drafted": [
+   "GLD",
    "IBIT",
-   "SLV",
-   "GLD"
+   "SLV"
   ],
   "excluded": [
    "UUP"
   ],
   "wallSentences": [
+   "GLD: Investors looking to trade the idea have call-wall resistance nearby at 104.",
    "IBIT: Investors looking to trade the idea have call-wall resistance nearby at 104.",
-   "SLV: Investors looking to trade the idea have call-wall resistance nearby at 104.",
-   "GLD: Investors looking to trade the idea have call-wall resistance nearby at 104."
+   "SLV: Investors looking to trade the idea have call-wall resistance nearby at 104."
   ],
   "funds": [
+   "GLD:A",
    "IBIT:A",
-   "SLV:A",
-   "GLD:A"
+   "SLV:A"
   ],
   "expression": [
+   "One way to express the view is GLD.",
    "One way to express the view is IBIT.",
-   "One way to express the view is SLV.",
-   "One way to express the view is GLD."
+   "One way to express the view is SLV."
   ],
   "drafterFunds": [
+   "GLD",
    "IBIT",
-   "SLV",
-   "GLD"
+   "SLV"
   ],
   "leadFund": [
+   "GLD",
    "IBIT",
-   "SLV",
-   "GLD"
+   "SLV"
   ],
   "weakFunds": [
    "UUP:0.044"
@@ -2349,84 +2529,76 @@
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
-   "callWall",
    "impliedVersusRealised",
    "impliedVol",
+   "noChain",
    "oneMonthRange",
    "positionInThreeMonthRange",
-   "putWall",
+   "positioningSentence",
    "rangeBasis",
    "realisedVol",
    "threeMonthCloseRange",
    "ticker",
-   "wall",
-   "wallSentence"
+   "versusFiftyDayAveragePct"
   ],
-  "drafterWallKeys": [
-   "direction",
-   "distancePct",
-   "level",
-   "proximity",
-   "role",
-   "type"
-  ],
+  "drafterWallKeys": [],
   "drafterLeaks": [],
   "nothingSilentlyDropped": true
  },
  "compose:gate.force-carry": {
   "order": [
+   "GLD:scaled",
    "IBIT:immediate",
    "SLV:immediate",
-   "GLD:scaled",
    "UUP:scaled"
   ],
   "printed": [
+   "GLD",
    "IBIT",
    "SLV",
-   "GLD",
    "UUP"
   ],
   "header": [
+   "GLD",
    "IBIT",
    "SLV",
-   "GLD",
    "UUP"
   ],
   "drafted": [
+   "GLD",
    "IBIT",
    "SLV",
-   "GLD",
    "UUP"
   ],
   "excluded": [],
   "wallSentences": [
+   "GLD: Investors looking to trade the idea have call-wall resistance nearby at 104.",
    "IBIT: Investors looking to trade the idea have call-wall resistance nearby at 104.",
    "SLV: Investors looking to trade the idea have call-wall resistance nearby at 104.",
-   "GLD: Investors looking to trade the idea have call-wall resistance nearby at 104.",
    "UUP: Investors looking to trade the idea have call-wall resistance nearby at 104."
   ],
   "funds": [
+   "GLD:A",
    "IBIT:A",
    "SLV:A",
-   "GLD:A",
    "UUP:A"
   ],
   "expression": [
+   "One way to express the view is GLD.",
    "One way to express the view is IBIT.",
    "One way to express the view is SLV.",
-   "One way to express the view is GLD.",
    "One way to express the view is UUP."
   ],
   "drafterFunds": [
+   "GLD",
    "IBIT",
    "SLV",
-   "GLD",
    "UUP"
   ],
   "leadFund": [
+   "GLD",
    "IBIT",
    "SLV",
-   "GLD",
    "UUP"
   ],
   "weakFunds": [],
@@ -2434,27 +2606,19 @@
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
-   "callWall",
    "impliedVersusRealised",
    "impliedVol",
+   "noChain",
    "oneMonthRange",
    "positionInThreeMonthRange",
-   "putWall",
+   "positioningSentence",
    "rangeBasis",
    "realisedVol",
    "threeMonthCloseRange",
    "ticker",
-   "wall",
-   "wallSentence"
+   "versusFiftyDayAveragePct"
   ],
-  "drafterWallKeys": [
-   "direction",
-   "distancePct",
-   "level",
-   "proximity",
-   "role",
-   "type"
-  ],
+  "drafterWallKeys": [],
   "drafterLeaks": [],
   "nothingSilentlyDropped": true
  },
@@ -2493,27 +2657,19 @@
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
-   "callWall",
    "impliedVersusRealised",
    "impliedVol",
+   "noChain",
    "oneMonthRange",
    "positionInThreeMonthRange",
-   "putWall",
+   "positioningSentence",
    "rangeBasis",
    "realisedVol",
    "threeMonthCloseRange",
    "ticker",
-   "wall",
-   "wallSentence"
+   "versusFiftyDayAveragePct"
   ],
-  "drafterWallKeys": [
-   "direction",
-   "distancePct",
-   "level",
-   "proximity",
-   "role",
-   "type"
-  ],
+  "drafterWallKeys": [],
   "drafterLeaks": [],
   "nothingSilentlyDropped": true
  },
@@ -2552,29 +2708,19 @@
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
-   "callWall",
    "impliedVersusRealised",
    "impliedVol",
+   "noChain",
    "oneMonthRange",
    "positionInThreeMonthRange",
-   "putWall",
+   "positioningSentence",
    "rangeBasis",
    "realisedVol",
    "threeMonthCloseRange",
    "ticker",
-   "wall",
-   "wallSentence"
+   "versusFiftyDayAveragePct"
   ],
-  "drafterWallKeys": [
-   "direction",
-   "distancePct",
-   "level",
-   "noChain",
-   "noWall",
-   "proximity",
-   "role",
-   "type"
-  ],
+  "drafterWallKeys": [],
   "drafterLeaks": [],
   "nothingSilentlyDropped": true
  },
@@ -2613,30 +2759,19 @@
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
-   "callWall",
    "impliedVersusRealised",
    "impliedVol",
+   "noChain",
    "oneMonthRange",
    "positionInThreeMonthRange",
-   "putWall",
+   "positioningSentence",
    "rangeBasis",
    "realisedVol",
    "threeMonthCloseRange",
    "ticker",
-   "wall",
-   "wallSentence"
+   "versusFiftyDayAveragePct"
   ],
-  "drafterWallKeys": [
-   "direction",
-   "distancePct",
-   "level",
-   "noChain",
-   "noWall",
-   "proximity",
-   "role",
-   "thinOpenInterest",
-   "type"
-  ],
+  "drafterWallKeys": [],
   "drafterLeaks": [],
   "nothingSilentlyDropped": true
  },
@@ -2675,27 +2810,19 @@
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
-   "callWall",
    "impliedVersusRealised",
    "impliedVol",
+   "noChain",
    "oneMonthRange",
    "positionInThreeMonthRange",
-   "putWall",
+   "positioningSentence",
    "rangeBasis",
    "realisedVol",
    "threeMonthCloseRange",
    "ticker",
-   "wall",
-   "wallSentence"
+   "versusFiftyDayAveragePct"
   ],
-  "drafterWallKeys": [
-   "direction",
-   "distancePct",
-   "level",
-   "proximity",
-   "role",
-   "type"
-  ],
+  "drafterWallKeys": [],
   "drafterLeaks": [],
   "nothingSilentlyDropped": true
  },
@@ -2733,32 +2860,23 @@
   "options": [
    "ps"
   ],
-  "drafterOptions": [
-   "November 20th HYG 77/75 Put spread 0.50 / 0.50 / 1.50"
-  ],
+  "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
-   "callWall",
    "impliedVersusRealised",
    "impliedVol",
+   "noChain",
    "oneMonthRange",
    "positionInThreeMonthRange",
-   "putWall",
+   "positioningSentence",
    "rangeBasis",
    "realisedVol",
+   "riskReversal25Delta",
    "threeMonthCloseRange",
    "ticker",
-   "wall",
-   "wallSentence"
+   "versusFiftyDayAveragePct"
   ],
-  "drafterWallKeys": [
-   "direction",
-   "distancePct",
-   "level",
-   "proximity",
-   "role",
-   "type"
-  ],
+  "drafterWallKeys": [],
   "drafterLeaks": [],
   "nothingSilentlyDropped": true
  },
@@ -2799,30 +2917,19 @@
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
-   "callWall",
    "impliedVersusRealised",
    "impliedVol",
+   "noChain",
    "oneMonthRange",
    "positionInThreeMonthRange",
-   "putWall",
+   "positioningSentence",
    "rangeBasis",
    "realisedVol",
    "threeMonthCloseRange",
    "ticker",
-   "wall",
-   "wallSentence"
+   "versusFiftyDayAveragePct"
   ],
-  "drafterWallKeys": [
-   "direction",
-   "distancePct",
-   "level",
-   "noChain",
-   "noWall",
-   "proximity",
-   "role",
-   "thinOpenInterest",
-   "type"
-  ],
+  "drafterWallKeys": [],
   "drafterLeaks": [],
   "nothingSilentlyDropped": true
  },
@@ -2864,27 +2971,19 @@
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
-   "callWall",
    "impliedVersusRealised",
    "impliedVol",
+   "noChain",
    "oneMonthRange",
    "positionInThreeMonthRange",
-   "putWall",
+   "positioningSentence",
    "rangeBasis",
    "realisedVol",
    "threeMonthCloseRange",
    "ticker",
-   "wall",
-   "wallSentence"
+   "versusFiftyDayAveragePct"
   ],
-  "drafterWallKeys": [
-   "direction",
-   "distancePct",
-   "level",
-   "proximity",
-   "role",
-   "type"
-  ],
+  "drafterWallKeys": [],
   "drafterLeaks": [],
   "nothingSilentlyDropped": true
  },
@@ -2922,32 +3021,22 @@
   "options": [
    "ps"
   ],
-  "drafterOptions": [
-   "November 20th SMH 630/600 Put spread 11.00 / 11.00 / 19.00"
-  ],
+  "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
-   "callWall",
    "impliedVersusRealised",
    "impliedVol",
+   "noChain",
    "oneMonthRange",
    "positionInThreeMonthRange",
-   "putWall",
+   "positioningSentence",
    "rangeBasis",
    "realisedVol",
    "threeMonthCloseRange",
    "ticker",
-   "wall",
-   "wallSentence"
+   "versusFiftyDayAveragePct"
   ],
-  "drafterWallKeys": [
-   "direction",
-   "distancePct",
-   "level",
-   "proximity",
-   "role",
-   "type"
-  ],
+  "drafterWallKeys": [],
   "drafterLeaks": [],
   "nothingSilentlyDropped": true
  },
@@ -3010,27 +3099,20 @@
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
-   "callWall",
    "impliedVersusRealised",
    "impliedVol",
+   "noChain",
    "oneMonthRange",
    "positionInThreeMonthRange",
-   "putWall",
+   "positioningSentence",
    "rangeBasis",
    "realisedVol",
+   "riskReversal25Delta",
    "threeMonthCloseRange",
    "ticker",
-   "wall",
-   "wallSentence"
+   "versusFiftyDayAveragePct"
   ],
-  "drafterWallKeys": [
-   "direction",
-   "distancePct",
-   "level",
-   "proximity",
-   "role",
-   "type"
-  ],
+  "drafterWallKeys": [],
   "drafterLeaks": [],
   "nothingSilentlyDropped": false
  },
@@ -3067,32 +3149,22 @@
   "options": [
    "ps"
   ],
-  "drafterOptions": [
-   "November 20th SMH 630/600 Put spread 11.00 / 11.00 / 19.00"
-  ],
+  "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMovePct",
-   "callWall",
    "impliedVersusRealised",
    "impliedVol",
+   "noChain",
    "oneMonthRange",
    "positionInThreeMonthRange",
-   "putWall",
+   "positioningSentence",
    "rangeBasis",
    "realisedVol",
    "threeMonthCloseRange",
    "ticker",
-   "wall",
-   "wallSentence"
+   "versusFiftyDayAveragePct"
   ],
-  "drafterWallKeys": [
-   "direction",
-   "distancePct",
-   "level",
-   "proximity",
-   "role",
-   "type"
-  ],
+  "drafterWallKeys": [],
   "drafterLeaks": [],
   "nothingSilentlyDropped": false
  }

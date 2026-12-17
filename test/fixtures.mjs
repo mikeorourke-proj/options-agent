@@ -310,23 +310,54 @@ export const EXPIRY_CASES = [
 export const VOICE_CTX = { themes: [
   { subject: "Gold",   direction: "bearish", etf: { ticker: "GLD",
       wall: { type: "call wall", role: "resistance", level: 405, distancePct: 1.7, direction: "higher", proximity: "nearby" },
-      wallSentence: "Investors looking to trade the idea have call-wall resistance nearby at 405." } },
+      wallSentence: "Investors looking to trade the idea have call-wall resistance nearby at 405.",
+      positioningSentence: "GLD's put wall sits at 380, 5.1% below the last price, and its call wall at 405, 1.7% above." } },
   { subject: "Silver", direction: "bearish", etf: { ticker: "SLV",
       wall: { type: "call wall", role: "resistance", level: 65, distancePct: 12.1, direction: "higher", proximity: "away" },
-      wallSentence: "With call-wall resistance 12.1% higher, investors looking to trade the idea may prefer to scale in opportunistically." } },
+      wallSentence: "With call-wall resistance 12.1% higher, investors looking to trade the idea may prefer to scale in opportunistically.",
+      positioningSentence: "SLV's call wall sits at 65, 12.1% above the last price; there is no concentration of put open interest below the last price." } },
   { subject: "Rates",  direction: "bullish", etf: { ticker: "TLT",
       wall: { type: "put wall", role: "support", level: 77, distancePct: 0.7, direction: "lower", proximity: "nearby" },
-      wallSentence: "Investors looking to trade the idea have put-wall support nearby at 77." } },
-  { subject: "Grid",   direction: "bearish", etf: { ticker: "GRID", wall: { noWall: true, noChain: true },
-      wallSentence: "GRID has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against." } },
+      wallSentence: "Investors looking to trade the idea have put-wall support nearby at 77.",
+      positioningSentence: "TLT's put wall sits at 77, 0.7% below the last price, and its call wall at 81, 4.5% above." } },
+  { subject: "Grid",   direction: "bearish", etf: { ticker: "GRID", wall: { noWall: true, noChain: true }, noChain: true,
+      wallSentence: "GRID has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against.",
+      positioningSentence: "GRID has no listed-options market deep enough to show open-interest walls." } },
   /* 0.39.0 — a theme carrying TWO funds: one with a chain, one without. */
   { subject: "Credit", direction: "bearish",
     etfs: [{ ticker: "HYG", wall: { type: "call wall", role: "resistance", level: 79, distancePct: 2.7, direction: "higher", proximity: "nearby" },
-              wallSentence: "In HYG, investors looking to trade the idea have call-wall resistance nearby at 79." },
-           { ticker: "JNK", wall: { noWall: true, noChain: true }, wallSentence: "JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against." }] },
+              wallSentence: "In HYG, investors looking to trade the idea have call-wall resistance nearby at 79.",
+              positioningSentence: "HYG's put wall sits at 76, 1.2% below the last price, and its call wall at 79, 2.7% above." },
+           { ticker: "JNK", wall: { noWall: true, noChain: true }, noChain: true, wallSentence: "JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against.",
+             positioningSentence: "JNK has no listed-options market deep enough to show open-interest walls." }] },
 ]};
 
 export const VOICE_CASES = [
+  /* 0.46.0 — MARKET STRUCTURE. The 0.38–0.45 house wording above ("We are
+     cautious on…", "One way to express the view is…", "investors looking
+     to trade the idea…") now FLAGS: a view on an industry plus a fund to act
+     through is what the research definition captures. The sanctioned shape
+     is conditions, each fund's positioning sentence verbatim, trading facts. */
+  { id: "ms.house", subject: "Gold", expect: "clean",
+    body: "Real yields have risen and haven flows have reversed. GLD's put wall sits at 380, 5.1% below the last price, and its call wall at 405, 1.7% above. GLD trades 3.2% below its 50-day average, and implied volatility of 18.1% sits above realised of 15.4%." },
+  { id: "ms.house-nochain", subject: "Grid", expect: "clean",
+    body: "Risk appetite for infrastructure-linked equities has faded. GRID has no listed-options market deep enough to show open-interest walls. It trades near the low of its three-month closing range, and realised volatility puts the one-month range at 118 to 131." },
+  { id: "ms.house-two-funds", subject: "Credit", expect: "clean",
+    body: "Funding conditions have tightened across high yield. HYG's put wall sits at 76, 1.2% below the last price, and its call wall at 79, 2.7% above. JNK has no listed-options market deep enough to show open-interest walls. HYG's implied volatility sits below realised, and JNK has moved an average of 0.4% a day." },
+  { id: "ms.view", subject: "Gold", expect: "flag",
+    body: "Real yields have risen. GLD's put wall sits at 380, 5.1% below the last price, and its call wall at 405, 1.7% above. We expect further weakness as haven flows reverse." },
+  { id: "ms.action", subject: "Gold", expect: "flag",
+    body: "Real yields have risen. GLD's put wall sits at 380, 5.1% below the last price, and its call wall at 405, 1.7% above. Investors could consider GLD while implied sits above realised." },
+  { id: "ms.fundamentals", subject: "Gold", expect: "flag",
+    body: "Mining margins are compressing as costs rise. GLD's put wall sits at 380, 5.1% below the last price, and its call wall at 405, 1.7% above." },
+  { id: "ms.positioning-reworded", subject: "Gold", expect: "flag",
+    body: "Real yields have risen. GLD has puts clustered at 380 and calls at 405. Implied sits above realised." },
+  { id: "ms.fund-not-named", subject: "Credit", expect: "flag",
+    body: "Funding conditions have tightened across high yield. HYG's put wall sits at 76, 1.2% below the last price, and its call wall at 79, 2.7% above. Implied volatility sits below realised." },
+  { id: "ms.wall-on-no-chain", subject: "Grid", expect: "flag",
+    body: "Risk appetite has faded. GRID has no listed-options market deep enough to show open-interest walls. GRID's call wall sits at 130 on thin trading." },
+  { id: "ms.forward-guidance-is-policy", section: "summary", expect: "clean",
+    body: "Central-bank forward guidance has turned less supportive, and realised volatility is running above what options imply across the sectors covered here." },
   /* 0.38.0 — SEED, INSTRUMENT, ENVIRONMENT. The paragraph is: market
      conditions, the view on the market, "One way to express the view is
      <TK>.", the wall sentence copied verbatim, then facts. No entry, no
@@ -334,13 +365,13 @@ export const VOICE_CASES = [
      the 0.37 house style REQUIRED — "look to sell", "scale sales", "for a
      weighted average execution of", "the stop-loss ends the trade" — now
      flags, and those cases are kept below as the regression. */
-  { id: "near.bearish-house", subject: "Gold", expect: "clean",
+  { id: "near.bearish-house", subject: "Gold", expect: "flag",
     body: "Haven demand is unwinding as real yields rise. We are cautious on gold. One way to express the view is GLD. Investors looking to trade the idea have call-wall resistance nearby at 405. The put wall sits at 380, and the one-month option-implied range is 369 to 417." },
-  { id: "away.bearish-house", subject: "Silver", expect: "clean",
+  { id: "away.bearish-house", subject: "Silver", expect: "flag",
     body: "Haven demand is unwinding as real yields rise. We are cautious on silver. One way to express the view is SLV. With call-wall resistance 12.1% higher, investors looking to trade the idea may prefer to scale in opportunistically. Implied volatility is running above realised, and the average daily move has been 1.9%." },
-  { id: "near.bullish-house", subject: "Rates", expect: "clean",
+  { id: "near.bullish-house", subject: "Rates", expect: "flag",
     body: "Policy credibility is being restored, and the 2% inflation target is back in reach. We are constructive on long-dated Treasuries. One way to express the view is TLT. Investors looking to trade the idea have put-wall support nearby at 77. Investors who prefer a defined-risk expression could consider the November 20th 78/81 call spread, at a debit of 0.90, a maximum loss of 0.90 and a maximum gain of 2.10." },
-  { id: "nochain.house", subject: "Grid", expect: "clean",
+  { id: "nochain.house", subject: "Grid", expect: "flag",
     body: "Haven demand is unwinding as real yields rise. We are cautious on grid infrastructure. One way to express the view is GRID. GRID has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against. The one-month range from realised volatility is 118 to 131." },
 
   /* The wall sentence — the one line that must not drift. */
@@ -363,7 +394,7 @@ export const VOICE_CASES = [
      the expression sentence and gets its own wall sentence. On 5 Oct JNK
      was ticked beside HYG and silently dropped; these are the prose-side
      versions of that failure. */
-  { id: "multi.house", subject: "Credit", expect: "clean",
+  { id: "multi.house", subject: "Credit", expect: "flag",
     body: "Haven demand is unwinding as real yields rise. We are cautious on high yield credit. Ways to express the view include HYG and JNK. In HYG, investors looking to trade the idea have call-wall resistance nearby at 79. JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against. The one-month option-implied range in HYG is 75 to 78." },
   { id: "multi.second-fund-not-named", subject: "Credit", expect: "flag",
     body: "Haven demand is unwinding as real yields rise. We are cautious on high yield credit. One way to express the view is HYG. In HYG, investors looking to trade the idea have call-wall resistance nearby at 79. JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against." },
@@ -377,12 +408,12 @@ export const VOICE_CASES = [
     body: "Haven demand is unwinding as real yields rise. We are cautious on high yield credit. Ways to express the view include HYG and JNK. In HYG, investors looking to trade the idea have call-wall resistance nearby at 79. JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against. HYG is the better vehicle of the two." },
 
   /* Credit prose uses "rung", "ladder" and "tranche" as ordinary words. */
-  { id: "multi.credit-vocabulary", subject: "Credit", expect: "clean",
+  { id: "multi.credit-vocabulary", subject: "Credit", expect: "flag",
     body: "Spreads on the lower rungs of the quality ladder have stopped tightening, and the equity tranche of new deals is clearing wider. We are cautious on high yield credit. Ways to express the view include HYG and JNK. In HYG, investors looking to trade the idea have call-wall resistance nearby at 79. JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against." },
 
   /* The option in a sentence (0.40.0): underlying, expiry in words, strikes
      as 77/75, premiums to two decimals — never order-ticket notation. */
-  { id: "option.house-wording", subject: "Credit", expect: "clean",
+  { id: "option.house-wording", subject: "Credit", expect: "flag",
     body: "Haven demand is unwinding as real yields rise. We are cautious on high yield credit. Ways to express the view include HYG and JNK. In HYG, investors looking to trade the idea have call-wall resistance nearby at 79. JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against. Investors who prefer a defined-risk expression could consider the November 20th HYG 77/75 put spread, at a debit of 0.50, a maximum loss of 0.50 and a maximum gain of 1.50." },
   { id: "option.raw-leg-notation", subject: "Credit", expect: "flag",
     body: "Haven demand is unwinding as real yields rise. We are cautious on high yield credit. Ways to express the view include HYG and JNK. In HYG, investors looking to trade the idea have call-wall resistance nearby at 79. JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against. Investors who prefer a defined-risk expression could consider the November 20, 2026 +1 77P / -1 75P put spread, at a debit of 0.5." },
@@ -426,9 +457,9 @@ export const VOICE_CASES = [
     body: "Foreign buyers have stepped back from the long end." },
   { id: "lexicon.sold-is-fact", section: "summary", expect: "clean",
     body: "Foreign holders sold Treasuries through the quarter, and the long end has cheapened." },
-  { id: "lexicon.constructive-view", subject: "Rates", expect: "clean",
+  { id: "lexicon.constructive-view", subject: "Rates", expect: "flag",
     body: "Growth is slowing and inflation is easing toward the policy goal. We are constructive on long-dated Treasuries. One way to express the view is TLT. Investors looking to trade the idea have put-wall support nearby at 77." },
-  { id: "voice.policy-target-allowed", subject: "Gold", expect: "clean",
+  { id: "voice.policy-target-allowed", subject: "Gold", expect: "flag",
     body: "The Fed has raised rates to defend its inflation target, and the metals have lost their bid. We are cautious on gold. One way to express the view is GLD. Investors looking to trade the idea have call-wall resistance nearby at 405." },
   /* 5 Oct: "Inflation is running above target" flagged as a price objective. */
   { id: "voice.above-target-is-policy", section: "summary", expect: "clean",
@@ -439,7 +470,7 @@ export const VOICE_CASES = [
     body: "Haven demand is unwinding as real yields rise. We are cautious on gold. One way to express the view is GLD. Investors looking to trade the idea have call-wall resistance nearby at 405. The put spread carries a POP of 41%." },
   { id: "voice.probability-cited", subject: "Gold", expect: "flag",
     body: "Haven demand is unwinding as real yields rise. We are cautious on gold. One way to express the view is GLD. Investors looking to trade the idea have call-wall resistance nearby at 405. There is a 62% chance of finishing lower." },
-  { id: "voice.pop-as-prose", subject: "Gold", expect: "clean",
+  { id: "voice.pop-as-prose", subject: "Gold", expect: "flag",
     body: "A pop in real yields has taken the haven bid out of the metals. We are cautious on gold. One way to express the view is GLD. Investors looking to trade the idea have call-wall resistance nearby at 405." },
   /* A summary names no instrument and gives no instruction. */
   { id: "summary.clean", section: "summary", expect: "clean",

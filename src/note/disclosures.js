@@ -20,6 +20,18 @@
    of the appendix. Any further change to this file is a wording change
    and goes back to Compliance.
 
+   0.46.0 MARKET STRUCTURE: the Market Commentary paragraph now says what the
+   note is — commentary on market conditions and on sector supply and demand
+   shown by trading volume, price and listed-options positioning, analysing
+   no company or industry, funds named for exposure and not as
+   recommendations — the language of the research-definition exclusions
+   (ii) and (iii). New wording: needs Compliance.
+
+   0.45.0: with PUBLISH_OPTIONS false neither pending sentence prints — the
+   Options Risk Disclosure is cut to its approved first two sentences and
+   "ETF or option expression" reads "ETF expression". Those deletions are
+   the only change Compliance now needs to see.
+
    PENDING (16 Dec 2026, at the author's instruction) — two sentences added
    to the Options Risk Disclosure, so APPROVED is false until Compliance
    signs off (the on-screen banner says so; it does not print):
@@ -36,6 +48,16 @@
    SHOW_PAYOFF_FIGURES to false: maximum gain and breakeven leave the
    exhibit and the text, and debit and maximum loss remain.
    ═══════════════════════════════════════════════════════════════════ */
+
+/* OPTIONS OUT OF THE PUBLISHED NOTE (0.45.0, author's instruction, 16 Dec).
+   Structures are still priced, ranked and shown on screen and in the
+   ranking explainer (with the Exhibit 3 table), but nothing about a
+   specific option prints: no Exhibit 3, no option sentence in the text, and
+   the Options Risk Disclosure falls back to its general first two sentences.
+   Exhibit 2 keeps the options-market DATA (walls, IV, 25ΔRR, grade), which
+   describes the fund's options market rather than proposing a trade in it.
+   Setting this true restores everything, pending items included. */
+export const PUBLISH_OPTIONS = false;
 
 export const APPROVED = false;   // 16 Dec additions pending Compliance (B. Cook)
 /* Maximum gain and breakeven on the page and in the text (see PENDING). */
@@ -73,13 +95,17 @@ export const LEGEND =
 
 /* Page 3. `author` and `title` are filled from the analyst block so the
    commentary is attributed to a person and a role, not to the firm. */
-export const APPENDIX = ({ author, title }) => [
+export const APPENDIX = ({ author, title, options = PUBLISH_OPTIONS }) => [
   { h: "Market Commentary:",
     p: `This material is market commentary prepared by ${author || "the author"}${title ? `, ${title},` : ""} of ` +
        "JonesTrading Institutional Services LLC (JTIS) for institutional investors as defined in FINRA Rule 2210(a)(4). " +
        "It is not a research report, was not prepared by a research department and has not been prepared in " +
-       "accordance with the requirements designed to promote the independence of investment research. The views " +
-       "expressed, including any illustrative ETF or option expression of them, are the author’s own as of the " +
+       "accordance with the requirements designed to promote the independence of investment research. It comments on " +
+       "market conditions and on supply and demand for sectors and indices as shown by trading volume, price and " +
+       "listed-options positioning; it does not analyse the business or prospects of any company or industry. " +
+       "Funds are named as those whose prices are most directly exposed to the conditions described, not as " +
+       "recommendations. The views " +
+       `expressed${options ? ", including any illustrative option expression of them," : ""} are the author’s own as of the ` +
        "date shown, may differ from the views of other JTIS personnel and may change without notice; JTIS has no " +
        "obligation to update them. The material is general in nature and does not take into account the investment " +
        "objectives, financial situation or needs of any particular investor, who should exercise independent " +
@@ -102,7 +128,7 @@ export const APPENDIX = ({ author, title }) => [
   { h: "Options Risk Disclosure:",
     p: "Options involve risk and are not suitable for all investors. Prior to buying or selling an option, a person " +
        "must receive a copy of Characteristics and Risks of Standardized Options, available from your JTIS " +
-       "representative or at www.theocc.com. The options content in this material is provided only to recipients " +
+       "representative or at www.theocc.com." + (!options ? "" : " The options content in this material is provided only to recipients " +
        "who have received that document. Structures are shown at indicative marks and do not reflect " +
        "commissions, financing, margin, assignment risk or the bid-offer spread incurred in execution. " +
        (SHOW_PAYOFF_FIGURES ? "Maximum gain and maximum loss are" : "Maximum loss is") +
@@ -110,5 +136,5 @@ export const APPENDIX = ({ author, title }) => [
        (SHOW_PAYOFF_FIGURES ? "Net debit, maximum loss, maximum gain and breakeven describe" : "Net debit and maximum loss describe") +
        " the terms of each structure at expiration and are arithmetic from its strike prices and indicative " +
        "premium; they are not projections, price objectives or measures of expected performance. Multi-leg " +
-       "strategies entail multiple commissions, and positions may be closed at a loss before expiration." },
+       "strategies entail multiple commissions, and positions may be closed at a loss before expiration.") },
 ];

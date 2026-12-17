@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import RunLog from "../lib/runlog.js";
 import "../styles/note.css";
-import { APPROVED, SHOW_PAYOFF_FIGURES, MAST, FOOTER, LEGEND, APPENDIX, REDISTRIBUTION } from "./disclosures.js";
+import { APPROVED, SHOW_PAYOFF_FIGURES, PUBLISH_OPTIONS, MAST, FOOTER, LEGEND, APPENDIX, REDISTRIBUTION } from "./disclosures.js";
 import { NEAR_WALL_PCT, MIN_WALL_OI } from "../lib/environment.js";
 import { longExpiry } from "../lib/dates.js";
-import { stanceOf, bannedIn } from "../lib/lexicon.js";
+import { stanceOf, bannedIn, structureFlags } from "../lib/lexicon.js";
+import { ISSUER } from "../lib/issuers.js";
 
 const f = (n, d = 2) => n == null || isNaN(n) ? "—" : Number(n).toFixed(d);
 
@@ -77,10 +78,18 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
       ...themes.map(t => [t.subject, prose?.themes?.[t.id]]),
       ...(risks || []).map((r, i) => [`Risk ${i + 1}`, r]),
       ["Correlation", note.correlation?.sentence],
-      ...themes.flatMap(t => (t.options || []).map(o => [`${o.name} note`, o.why]))];
+      ...(PUBLISH_OPTIONS ? themes.flatMap(t => (t.options || []).map(o => [`${o.name} note`, o.why])) : [])];
     for (const [where, text] of sections) {
       const w = bannedIn(text);
       if (w.length) out.push(`${where} uses ${w.map(x => `"${x}"`).join(", ")}`);
+    }
+    /* 0.46.0: market structure only — no view, no way to act, no fundamentals. */
+    for (const [where, text] of [["Title", meta.title], ...sections])
+      for (const h of structureFlags(text)) out.push(`${where} reads as ${h.id} ("${h.phrase}") — the note describes market structure only`);
+    /* 0.44.6: no company named anywhere that prints, theme names included. */
+    for (const [where, text] of [["Theme names", themes.map(t => t.subject).join(" · ")], ...sections]) {
+      const m = String(text || "").match(ISSUER);
+      if (m) out.push(`${where} names a company ("${m[0]}") — use its sector or a descriptor`);
     }
     const tks = [...new Set(themes.flatMap(t => (t.legs || []).map(l => l.tk)).filter(Boolean))];
     (risks || []).forEach((r, i) => {
@@ -97,7 +106,9 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
   const legRows = themeRows.flatMap(t => (t.legs?.length ? t.legs
       : [{ tk: t.etf?.tk, price: t.etf?.price, vol: t.vol, wall: t.wall, env: t.env, liq: t.etf?.liq }])
     .filter(l => l.tk).map((l, i, arr) => ({ ...l, t, first: i === 0, n: arr.length })));
-  const optRows = optOrder.map(r => ({ t: T[r.themeId], o: T[r.themeId]?.options.find(x => x.id === r.structId) }))
+  /* Options are out of the published note (PUBLISH_OPTIONS, 0.45.0); they
+     stay in the ranking explainer. */
+  const optRows = (PUBLISH_OPTIONS ? optOrder : []).map(r => ({ t: T[r.themeId], o: T[r.themeId]?.options.find(x => x.id === r.structId) }))
                           .filter(x => x.t && x.o);
   const mapRows = legRows.filter(l => l.vol?.putWall && l.vol?.callWall && l.price);
   const unplotted = legRows.filter(l => !(l.vol?.putWall && l.vol?.callWall)).map(l => l.tk);
@@ -299,7 +310,7 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
   const RisksBlock = (
     <>
       {risks.length > 0 && <>
-        <div className="rh" style={{ marginTop: 0 }}>Risks to the View</div>
+        <div className="rh" style={{ marginTop: 0 }}>What Could Shift Positioning</div>
         {risks.slice(0, 4).map((r, i) => <div className="risk" key={i}><b>{r}</b></div>)}
       </>}
       {/* Sizing context, not ranking: several funds on one thesis are one
@@ -317,12 +328,12 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
   const anyRealised = legRows.some(l => l.env?.rangeBasis === "realised");
   const Levels = (
     <div className="exhblk">
-      <div className="exh">Exhibit {exNo("etf")}: ETF Expression — Levels, Trading Range and Volatility</div>
+      <div className="exh">Exhibit {exNo("etf")}: Market Structure Positioning — Levels, Trading Range and Volatility</div>
       {/* LEVELS, NOT A PLAN. Where the market is and where the walls sit;
           what to do about it is the reader's. One row per fund carried. */}
-      <table className="x lv"><thead><tr><th>Theme</th><th className="c">ETF</th><th className="c">Last</th><th className="c">Put wall</th><th className="c">Call wall</th><th className="c">One-month range</th><th className="c">3-month closes</th><th className="c">In range</th><th className="c">vs 50-day</th><th className="c">IV30 / RV30</th><th className="c">Avg day</th><th className="c">25ΔRR</th><th className="c">Options</th></tr></thead><tbody>
+      <table className="x lv"><thead><tr><th>Theme</th><th className="c">ETF</th><th className="c nw">Last</th><th className="c nw">Put wall</th><th className="c nw">Call wall</th><th className="c">One-month range</th><th className="c nw">3-month closes</th><th className="c nw">In range</th><th className="c nw">vs 50-day</th><th className="c nw">IV30 / RV30</th><th className="c nw">Avg day</th><th className="c">25Δ Put / Call</th><th className="c nw">25ΔRR</th><th className="c nw">Options</th></tr></thead><tbody>
         {legRows.map(l => { const e = l.env || {}, v = l.vol || {}; return <tr key={l.t.id + l.tk}>
-          <td className={l.t.subject.length > 30 ? "" : "nw"}>{l.first ? <><Arrow d={l.t.direction} /> {l.t.subject}</> : ""}</td><td className="c"><b>{l.tk}</b></td><td className="c">{f(l.price)}</td>
+          <td className={l.t.subject.length > 30 ? "" : "nw"}>{l.first ? l.t.subject : ""}</td><td className="c"><b>{l.tk}</b></td><td className="c">{f(l.price)}</td>
           <td className="c">{v.putWall != null ? `${v.putWall} (${pct(e.putWallDistPct)})` : v.thinPut ? "thin" : "—"}</td>
           <td className="c">{v.callWall != null ? `${v.callWall} (${pct(e.callWallDistPct)})` : v.thinCall ? "thin" : "—"}</td>
           <td className="c">{e.rangeLo != null ? `${f(e.rangeLo, 0)} – ${f(e.rangeHi, 0)}${e.rangeBasis === "realised" ? " \u2020" : ""}` : "—"}</td>
@@ -331,10 +342,14 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
           <td className="c">{e.vsMa50Pct != null ? pct(e.vsMa50Pct) : "—"}</td>
           <td className="c">{e.iv30 != null || e.rv30 != null ? `${e.iv30 != null ? f(e.iv30, 1) : "—"} / ${e.rv30 != null ? f(e.rv30, 1) : "—"}` : "—"}</td>
           <td className="c">{e.avgDailyMovePct != null ? f(e.avgDailyMovePct, 1) + "%" : "—"}</td>
+          {/* 0.46.0: the two legs of the risk reversal, grades A and B only —
+              on a thin chain the strikes that bracket 25 delta can be far
+              apart and the interpolated levels mean little. */}
+          <td className="c">{v.put25 != null && v.call25 != null && /^[AB]$/.test(l.liq || "") ? `${f(v.put25, 1)} / ${f(v.call25, 1)}` : "—"}</td>
           <td className="c">{v.rr25 != null ? (v.rr25 > 0 ? "+" : "") + f(v.rr25) : "—"}</td>
           <td className="c">{l.liq ? `grade ${l.liq}` : "—"}</td></tr>; })}
       </tbody></table>
-      <div className="src">Walls show distance from the last price. One-month range is one standard deviation from option prices, not a forecast or price objective{anyRealised ? " (\u2020 from realised volatility; no option chain)" : ""}. In range: position in the 3-month closing range. Avg day: average close-to-close move, 20 sessions. Entry, sizing, exit and timing are the reader's decisions.</div>
+      <div className="src">Walls show distance from the last price. One-month range is one standard deviation from option prices, not a forecast or price objective{anyRealised ? " (\u2020 from realised volatility; no option chain)" : ""}. In range: position in the 3-month closing range. Avg day: average close-to-close move, 20 sessions. Funds listed are those whose prices are most directly exposed to the conditions described; listing is not a recommendation.</div>
     </div>
   );
 
@@ -359,7 +374,7 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
 
   const Lev = levRows.length > 0 && (
     <div className="exhblk">
-      <div className="exh">Exhibit {exNo("lev")}: Levered ETF Expression</div>
+      <div className="exh">Exhibit {exNo("lev")}: Levered ETFs</div>
       <table className="x"><thead><tr><th>Underlying</th><th>Fund</th><th className="c">Leverage</th><th className="c">Gamma X(X−1)</th><th>Note</th></tr></thead><tbody>
         {levRows.map(l => <tr key={l.t.id + l.tk}><td>{l.underlying}</td><td>{l.tk}</td>
           <td className="c">{l.lev > 0 ? "+" : ""}{l.lev}x</td><td className="c">{l.gamma ?? "—"}</td>
@@ -377,7 +392,7 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
       </div>
       <div className="band">
         <div className="t">{meta.title}</div>
-        <div className="row"><b>{stanceOf(meta.direction).toUpperCase()}</b><span>{subjLine}</span>
+        <div className="row"><b>MARKET STRUCTURE</b><span>{subjLine}</span>
           <span className="sec">{meta.sector}</span></div>
       </div>
       <div className="headline">{meta.subtitle}</div>
@@ -456,16 +471,16 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
       <div className="page appx">
         <div className="rhead">{MAST.kind} — Important Disclosures<span>{MAST.audience} · {meta.date}</span></div>
         <div className="key"><b className="h">Key — Options Liquidity Grade</b>
-          <div><b className="A">A</b>deep chain, tight markets, weekly and monthly listings — any structure supported</div>
-          <div><b className="B">B</b>usable chain with wider markets — verticals and outrights</div>
-          <div><b className="C">C</b>thin chain — outrights only, reduce size</div>
-          <div><b className="X">X</b>no usable chain: contracts listed but unpriced or without open interest — shares only</div>
+          <div><b className="A">A</b>deep chain, tight markets, weekly and monthly listings</div>
+          <div><b className="B">B</b>usable chain with wider markets</div>
+          <div><b className="C">C</b>thin chain</div>
+          <div><b className="X">X</b>no usable chain: contracts listed but unpriced or without open interest</div>
         </div>
         {/* EVERY COLUMN HEADER OF THE ETF TABLE IS DEFINED HERE, in the order
             the columns appear, so nothing on page 1 is left for the reader to
             guess. A column added to the table needs a line here; the render
             test compares the two lists. */}
-        <div className="key wide"><b className="h">Key — ETF Expression Table</b>
+        <div className="key wide"><b className="h">Key — Market Structure Positioning Table</b>
           <div><b>Last</b>the last traded price when the note was prepared</div>
           <div><b>Put wall</b>the strike below the last price holding the most put open interest, with its distance from the last price</div>
           <div><b>Call wall</b>the strike above the last price holding the most call open interest, with its distance from the last price</div>
@@ -475,6 +490,7 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
           <div><b>vs 50-day</b>the last price relative to its 50-day average closing price</div>
           <div><b>IV30 / RV30</b>30-day implied volatility against the volatility realised over the last 30 sessions, annualised</div>
           <div><b>Avg day</b>the average daily close-to-close move over the last 20 sessions</div>
+          <div><b>25Δ Put / Call</b>the implied volatility of the 25-delta put and of the 25-delta call on the first expiry at least 20 days out, interpolated between listed strikes; shown for options grades A and B only</div>
           <div><b>25ΔRR</b>the 25-delta call's implied volatility less the 25-delta put's, in volatility points; positive means calls are bid</div>
           <div><b>Options</b>the options liquidity grade, A to X, defined above</div>
         </div>

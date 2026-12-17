@@ -506,7 +506,7 @@ export default function StepIdeas({ parsed, setParsed, picks, setPicks, menuCach
         return patch({ chainLiq: "X" });
       }
       const cv = analyzeChain(ticker, chain.contracts, row.price);
-      const chainVol = { ...(row.vol || {}), iv30: cv.iv30 ?? null, rr25: cv.rr25 ?? null, termSlope: cv.termSlope ?? null,
+      const chainVol = { ...(row.vol || {}), iv30: cv.iv30 ?? null, rr25: cv.rr25 ?? null, put25: cv.put25 ?? null, call25: cv.call25 ?? null, termSlope: cv.termSlope ?? null,
                          putWall: cv.putWall ?? null, callWall: cv.callWall ?? null,
                          putWalls: cv.putWalls || [], callWalls: cv.callWalls || [],
                          putWallOI: cv.putWallOI ?? null, callWallOI: cv.callWallOI ?? null, contracts: cv.contracts,

@@ -11,6 +11,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 import { NORM, WEIGHTS_SCORE } from "./pricing.js";
 import { TIE_ETF, TIE_OPT, MIN_EV_ON_RISK } from "./ordering.js";
+import { longExpiry } from "./dates.js";
 
 const f = (n, d = 2) => n == null || isNaN(n) ? "—" : Number(n).toFixed(d);
 const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
@@ -45,6 +46,26 @@ function partsTable(parts, score) {
 export function buildExplainer({ note, menus }) {
   const byId = Object.fromEntries(menus.map(m => [m.id, m]));
   const { meta, themes, etfOrder, optOrder } = note;
+
+  /* THE NOTE'S EXHIBIT 3, KEPT HERE (0.45.0). Options are out of the
+     published note; the desk still sees the structures exactly as the note
+     used to print them, ahead of the order and the per-theme detail. */
+  const T = Object.fromEntries(themes.map(t => [t.id, t]));
+  const optRows = optOrder.map(r => ({ t: T[r.themeId], o: T[r.themeId]?.options?.find(x => x.id === r.structId) })).filter(x => x.t && x.o);
+  const lossText = pr => pr.lossUnbounded ? "unlimited"
+    : (v => v == null || !isFinite(v) ? "—" : "$" + f(Math.abs(Math.min(0, v)) / 100))(pr.maxLossFull ?? pr.maxLoss);
+  const derivTable = !optRows.length ? "" : `<h3>Derivatives Expression — Illustrative Structures</h3>
+    <p class="lead">Not in the published note. Per share at expiration at indicative marks
+    (${esc([...new Set(optRows.map(x => x.o.pricing.priceSource))].join(" / "))}), before costs; one contract is 100 shares.</p>
+    <table class="k"><thead><tr><th>Theme</th><th>ETF</th><th>Structure</th><th>Expiry</th><th>Legs</th><th>Net</th>
+      <th>Max loss</th><th>Max gain</th><th>Breakeven</th><th>Note</th></tr></thead><tbody>
+    ${optRows.map(({ t, o }) => `<tr><td>${esc(t.direction === "bullish" ? "▲" : "▼")} ${esc(t.subject)}</td>
+      <td class="b">${esc(o.underlying || t.etf?.tk)}</td><td>${esc(o.name)}</td><td>${esc(longExpiry(o.expiry))}</td>
+      <td>${esc(o.legText)}</td><td>$${f(Math.abs(o.pricing.net) / 100)} ${o.pricing.net > 0 ? "dr" : "cr"}</td>
+      <td>${lossText(o.pricing)}</td>
+      <td>${(o.pricing.gainUnbounded ?? o.pricing.uncapped) ? "uncapped" : "$" + f(o.pricing.maxGain / 100)}</td>
+      <td>${esc((o.pricing.breakevens || []).join(" / ") || "—")}</td><td>${esc(o.why)}</td></tr>`).join("")}
+    </tbody></table>`;
 
   const orderBlock = (title, rows, band, unit) => {
     if (!rows.length) return "";
@@ -178,11 +199,13 @@ td.bar span{display:block;height:7px;background:var(--b);border-radius:2px;min-w
 <h1>Ranking explainer — ${esc(meta.title)}</h1>
 <div class="sub">${esc(meta.date)} · internal, not for distribution · drafted by ${esc(meta.model || "—")} · generated ${new Date().toLocaleString()}</div>
 
-<p class="lead">The note itself lists two sections in order and states no criterion, because an implicit order
+<p class="lead">The note itself lists its funds in order and states no criterion (since 0.45.0 the option
+structures are not published — they appear only below), because an implicit order
 carries more weight than an explicit score and the client's judgement is the point. This document is the other
 half of that: everything behind the order, so the desk can argue with it.</p>
 
 ${orderBlock("Order — ETF Expression", etfOrder.map(r => ({ label: r.label, v: r.ev })), TIE_ETF, "%")}
+${derivTable}
 ${orderBlock("Order — Derivatives Expression", optOrder.map(r => ({ label: r.label, v: r.evPerRisk })), TIE_OPT, "")}
 
 ${themeBlocks}

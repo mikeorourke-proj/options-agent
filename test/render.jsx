@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import NoteView from "../src/note/NoteView.jsx";
+import { buildExplainer } from "../src/lib/explain.js";
 
 /* ═══════════════════════════════════════════════════════════════════
    render.jsx — renders the NOTE and checks what a client actually sees.
@@ -46,9 +47,11 @@ const note = (withOpt, lev) => {
 };
 
 const EXPECT = {
-  "options + levered":       ["Positioning Map", "ETF Expression", "Derivatives Expression", "Levered ETF Expression"],
-  "shares only, levered":    ["Positioning Map", "ETF Expression", "Levered ETF Expression"],
-  "shares only, no levered": ["Positioning Map", "ETF Expression"],
+  /* 0.45.0: option structures are not published — no Exhibit 3 even when
+     structures are selected; they live in the ranking explainer. */
+  "options + levered":       ["Positioning Map", "Market Structure Positioning", "Levered ETFs"],
+  "shares only, levered":    ["Positioning Map", "Market Structure Positioning", "Levered ETFs"],
+  "shares only, no levered": ["Positioning Map", "Market Structure Positioning"],
 };
 let bad = 0;
 for (const layout of ["one", "two"])
@@ -84,33 +87,43 @@ for (const [label, o, l] of [["options + levered", true, true], ["shares only, l
   const body = text.split("IMPORTANT DISCLOSURES APPENDIX")[0];
   need("no bearish/bullish/buy/sell before the disclosures",
        !/\b(?:bear(?:ish)?|bull(?:ish)?|buy(?:s|ing|ers?)?|sell(?:s|ing|ers?)?|sell-?offs?)\b/i.test(body));
-  need("stance label in the header", /CAUTIOUS/.test(text) && !/BEARISH/.test(text));
-  need("ODD-recipients line", text.includes("provided only to recipients who have received that document"));
-  need("structure figures are arithmetic, not projections", text.includes("are not projections, price objectives or measures of expected performance"));
+  /* 0.46.0: market structure — the header carries no stance at all. */
+  need("market-structure label in the header", /MARKET STRUCTURE/.test(text) && !/CAUTIOUS|CONSTRUCTIVE|BEARISH|BULLISH/.test(text));
+  need("disclosure describes market-structure commentary", text.includes("does not analyse the business or prospects of any company or industry"));
+  need("25-delta put and call column", />25Δ Put \/ Call</.test(html) && />25ΔRR</.test(html));
+  need("general options risk line kept", text.includes("Characteristics and Risks of Standardized Options"));
+  need("no structure-specific disclosure", !text.includes("provided only to recipients who have received that document")
+       && !text.includes("Multi-leg strategies") && !text.includes("expression of them"));
+  need("no option structure printed", !/Put spread|95P|Derivatives Expression|defined-risk/.test(text));
   need("map on page 1", onPage(/Positioning Map/, 1));
   need(layout === "two" ? "risks on page 2" : "risks on page 1",
-       layout === "two" ? onPage(/Risks to the View/, 2) && !onPage(/Risks to the View/, 1) : onPage(/Risks to the View/, 1));
+       layout === "two" ? onPage(/What Could Shift Positioning/, 2) && !onPage(/What Could Shift Positioning/, 1) : onPage(/What Could Shift Positioning/, 1));
   need("signature on page 1", onPage(/class="sig"/, 1));
   /* 0.44.3: on two pages, page 1 takes the exhibits that fit, in order,
      and page 2 always keeps at least the last one — never risks alone. */
   if (layout === "two") {
-    if (o || l) need("Exhibit 2 tried on page 1", onPage(/ETF Expression/, 1));
+    if (o || l) need("Exhibit 2 tried on page 1", onPage(/Market Structure Positioning/, 1));
     need("page 2 keeps an exhibit", /class="exh"/.test(pageHtml[1] || ""));
   }
   need("unselected levered fund not printed", !text.includes("SOXS") && !/for reference/i.test(text));
   need("selected levered fund printed", !l || text.includes("GLL"));
-  need("max loss beside max gain", !o || (/>Max loss</.test(html) && />Max gain</.test(html)));
-  need("long-form expiry", !o || text.includes("October 30th"));
+  /* The structures moved to the explainer, with the note's Exhibit 3 table. */
+  if (o) {
+    const ex = buildExplainer({ note: note(o, l), menus: [] });
+    need("explainer carries the derivatives table", ex.includes("Derivatives Expression — Illustrative Structures")
+         && ex.includes("Put spread") && ex.indexOf("Illustrative Structures") < ex.indexOf("Order — Derivatives Expression"));
+  }
+  need("long-form expiry in the explainer", !o || buildExplainer({ note: note(o, l), menus: [] }).includes("October 30th"));
   need("masthead", /Market Commentary/.test(text) && /For Institutional Investors Only/.test(text));
   /* Every column header of the ETF table has a line in the key, and the
      key defines nothing the table does not have (5 Oct: the headers were on
      page 1 with only three of them explained). */
   const tbl = html.match(/<table class="x lv">[\s\S]*?<\/thead>/)?.[0] || "";
   const heads = [...tbl.matchAll(/<th[^>]*>([^<]+)<\/th>/g)].map(m => m[1]).filter(h => h !== "Theme" && h !== "ETF");
-  const keyBlock = html.match(/Key — ETF Expression Table[\s\S]*?<\/div><\/div>/)?.[0] || "";
+  const keyBlock = html.match(/Key — Market Structure Positioning Table[\s\S]*?<\/div><\/div>/)?.[0] || "";
   const keyed = [...keyBlock.matchAll(/<div><b>([^<]+)<\/b>/g)].map(m => m[1]);
   need(`key covers every column (table: ${heads.join(", ")} | key: ${keyed.join(", ")})`,
-       heads.length === 11 && heads.join("|") === keyed.join("|"));
+       heads.length === 12 && heads.join("|") === keyed.join("|"));
   /* Compliance wording (0.41.0): B. Cook's two edits, the 2210(a)(4)
      citation and the redistribution line — and the old phrases gone. */
   need("compliance wording", text.includes("should not be relied upon for accuracy") && text.includes("FINRA Rule 2210(a)(4)")

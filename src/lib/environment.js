@@ -132,6 +132,31 @@ export function wallSentence(tk, w, { named = false } = {}) {
     : `With ${name} ${w.distancePct}% ${w.rel}, investors looking to trade the idea may prefer to scale in opportunistically.`;
 }
 
+/* THE POSITIONING SENTENCE (0.46.0) — replaces wallSentence in the note.
+   The note is market-structure commentary now: it describes where open
+   interest sits around the last price and says nothing about entering a
+   trade. So the sentence names BOTH walls whatever the theme's direction,
+   gives their distances, and carries no reader action ("investors looking
+   to trade the idea…", "scale in opportunistically" are gone). Built here
+   so the drafter copies it and the guard can compare. */
+export function positioningSentence(tk, spot, vol) {
+  const v = vol || {};
+  const hasChain = v.iv30 != null || v.putWall != null || v.callWall != null || Boolean(v.thinPut || v.thinCall);
+  if (!hasChain) return `${tk} has no listed-options market deep enough to show open-interest walls.`;
+  const pct = (a, b) => r1(Math.abs(a - b) / b * 100);
+  const put = spot > 0 && v.putWall != null && v.putWall < spot ? v.putWall : null;
+  const call = spot > 0 && v.callWall != null && v.callWall > spot ? v.callWall : null;
+  const noPut = v.thinPut ? "put open interest below it is too thin to form a wall"
+    : "there is no concentration of put open interest below the last price";
+  const noCall = v.thinCall ? "call open interest above it is too thin to form a wall"
+    : "there is no concentration of call open interest above the last price";
+  if (put != null && call != null)
+    return `${tk}'s put wall sits at ${put}, ${pct(put, spot)}% below the last price, and its call wall at ${call}, ${pct(call, spot)}% above.`;
+  if (put != null) return `${tk}'s put wall sits at ${put}, ${pct(put, spot)}% below the last price; ${noCall}.`;
+  if (call != null) return `${tk}'s call wall sits at ${call}, ${pct(call, spot)}% above the last price; ${noPut}.`;
+  return `${tk} shows no meaningful concentration of open interest on either side of the last price.`;
+}
+
 /* "One way to express the view is HYG." / "Ways to express the view include
    HYG and JNK." Built here so the drafter copies it and the guard can check
    every ticked fund is named. */

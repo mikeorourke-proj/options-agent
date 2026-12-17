@@ -10,7 +10,7 @@
    ═══════════════════════════════════════════════════════════════════ */
 import { getStore } from "@netlify/blobs";
 import { srvLog } from "./_runlog.mjs";
-import { systemFor, MODELS, FALLBACK, PRIMARY_MS, TOTAL_MS, MAX_TOKENS, enforce, checkVoice, checkWallSentence, checkThemeOpening, checkSourcedClaims, checkRepetition } from "./_prompts.mjs";
+import { systemFor, MODELS, FALLBACK, PRIMARY_MS, TOTAL_MS, MAX_TOKENS, enforce, checkVoice, checkPositioning, checkSourcedClaims, checkRepetition } from "./_prompts.mjs";
 
 const API = "https://api.anthropic.com/v1/messages";
 
@@ -129,12 +129,13 @@ export default async (request) => {
     if (task === "draft") {
       /* Prose comes back as delimited sections, not JSON — a quotation mark
          in a sentence must not be able to break the whole draft. */
-      const secs = [...raw.matchAll(/^###\s*(SUMMARY|EXECUTION|THEME:\s*(.+?))\s*$\n([\s\S]*?)(?=^###\s|\s*$)/gim)];
+      const secs = [...raw.matchAll(/^###\s*(TITLE|SUMMARY|EXECUTION|THEME:\s*(.+?))\s*$\n([\s\S]*?)(?=^###\s|\s*$)/gim)];
       if (secs.length) {
         parsed = { summary: "", themes: {}, execution: "" };
         for (const m of secs) {
           const body = m[3].trim().replace(/\s*\n\s*/g, " ");
-          if (/^SUMMARY/i.test(m[1])) parsed.summary = body;
+          if (/^TITLE/i.test(m[1])) parsed.title = body.replace(/^["“]|["”]$/g, "").trim();
+          else if (/^SUMMARY/i.test(m[1])) parsed.summary = body;
           /* Still RECOGNISED so a model that writes one anyway cannot have it
              swallowed into the last theme — but never kept. The note has had
              no execution paragraph since 0.38.0. */
@@ -204,13 +205,14 @@ export default async (request) => {
       /* No execution paragraph since 0.38.0. If a model writes one anyway
          it is dropped at parse and never reaches the note. */
       const paras = { summary: parsed.summary, ...(parsed.themes || {}) };
+      /* The drafter's title is checked like the prose (0.46.0). */
+      if (parsed.title) { const h = checkVoice(parsed.title); if (h.length) voice.title = h; }
       for (const [k, v] of Object.entries(paras)) { const h = checkVoice(v); if (h.length) voice[k] = h; }
       /* Whether "scale" is a violation depends on the leg, so this check needs
          the model the draft was written from, not just the paragraph. */
       try {
         const ctx = JSON.parse(text);
-        for (const [k, h] of Object.entries(checkWallSentence(paras, ctx))) voice[k] = [...(voice[k] || []), ...h];
-        for (const [k, h] of Object.entries(checkThemeOpening(paras, ctx))) voice[k] = [...(voice[k] || []), ...h];
+        for (const [k, h] of Object.entries(checkPositioning(paras, ctx))) voice[k] = [...(voice[k] || []), ...h];
         for (const [k, h] of Object.entries(checkRepetition(paras))) voice[k] = [...(voice[k] || []), ...h];
         /* The only check that asks whether a CLAIM came from the source
            rather than how it was phrased. Needs the source text, which the

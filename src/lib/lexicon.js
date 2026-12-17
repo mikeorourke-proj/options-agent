@@ -43,3 +43,16 @@ export function sanitize(text) {
     .replace(/\bsell-?off\b/g, "decline").replace(/\bSell-?off\b/g, "Decline")
     .replace(/\ba maximum gain of uncapped/gi, "an uncapped maximum gain");
 }
+
+
+/* MARKET STRUCTURE FLAGS (0.46.0) — the screen-side copy of the server's
+   "view", "action" and "fundamentals" voice checks (_prompts.mjs). Keep the
+   two in step. Screen only: they warn before printing, they change nothing. */
+export const STRUCTURE_FLAGS = [
+  { id: "a view on direction", re: /\b(?:we are (?:cautious|constructive|positive|negative|optimistic|pessimistic) on|we (?:expect|anticipate|see (?:downside|upside))|poised to|likely to (?:fall|rise|decline|rally|weaken|strengthen))\b/i },
+  { id: "a way to act", re: /\b(?:(?:one way|ways) to express|express(?:es|ing)? the view|trade the idea|could consider|may prefer|positioned for|opportunit(?:y|ies)|scale in)\b/i },
+  { id: "fundamentals", re: /\b(?:earnings|revenues?|sales|margins?|(?<!forward )guidance|customers?|market share|pricing power|capex|capital (?:spending|expenditures?)|valuations?|multiples?|EPS|profit(?:s|ability)?|competit(?:ion|ors?|ive))\b/i },
+];
+export function structureFlags(text) {
+  return STRUCTURE_FLAGS.map(f => { const m = String(text || "").match(f.re); return m ? { id: f.id, phrase: m[0] } : null; }).filter(Boolean);
+}

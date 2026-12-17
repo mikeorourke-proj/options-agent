@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PUBLISH_OPTIONS } from "../note/disclosures.js";
 import { sanitize } from "../lib/lexicon.js";
 import RunLog from "../lib/runlog.js";
 import { record as ledgerRecord } from "../lib/ledger.js";
@@ -121,7 +122,7 @@ export default function StepNote({ parsed, picks, menus, noteState, setNoteState
         if (!hit) unmatched.push(th.subject);
       }
       if (unmatched.length) RunLog.warn("ui", "draft.unmatched.themes", { unmatched, returned: Object.keys(p.themes || {}) });
-      setNoteState(prev => ({ ...prev, prose: { summary: sanitize(p.summary || ""), themes, execution: "" },
+      setNoteState(prev => ({ ...prev, prose: { summary: sanitize(p.summary || ""), themes, execution: "", ...(p.title ? { title: sanitize(p.title) } : {}) },
                      accepted: {},                       // nothing accepted until read
                      partial: p.partial || null,
                      draftedBy: res.model, fallback: res.fallback || null, draftedAt: new Date().toISOString() }));
@@ -255,7 +256,7 @@ export default function StepNote({ parsed, picks, menus, noteState, setNoteState
         <div className="row" style={{ alignItems: "flex-end" }}>
           <div style={{ flex: 2, minWidth: 260 }}>
             <div className="sec-label">Title</div>
-            <input type="text" spellCheck="true" value={s.title || ""} onChange={e => set("title", e.target.value)} placeholder={parsed.sourceTitle} />
+            <input type="text" spellCheck="true" value={s.title || ""} onChange={e => set("title", e.target.value)} placeholder={s.prose?.title || parsed.sourceTitle} />
           </div>
           <div style={{ flex: 3, minWidth: 300 }}>
             <div className="sec-label">Subtitle</div>
@@ -368,7 +369,7 @@ export default function StepNote({ parsed, picks, menus, noteState, setNoteState
           <span className="spacer" />
           <span style={{ fontSize: 12, color: allAccepted ? "var(--green)" : "var(--muted)" }}>
             {hasProse ? `${acceptedCount} of ${sectionKeys.length} sections accepted · ` : ""}
-            {note.etfOrder.length} ETF · {note.optOrder.length} derivatives
+            {note.etfOrder.length} ETF · {note.optOrder.length} derivatives{PUBLISH_OPTIONS ? "" : " (explainer only)"}
           </span>
         </div>
         {busy && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 6 }}>Opus drafts in 1–2 minutes. Proofreading takes under 10 seconds.</div>}

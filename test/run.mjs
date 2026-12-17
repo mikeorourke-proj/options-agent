@@ -56,7 +56,7 @@ const { buildLegs, priceStructure, scoreEconomics } = await import("../src/lib/p
 const { analyzeCorrelation, correlationNote } = await import("../src/lib/correlation.js");
 const { composeNote, draftContext } = await import("../src/lib/compose.js");
 const { wallContext, wallSentence, environment, consequentialWalls, orderByWallProximity } = await import("../src/lib/environment.js");
-const { checkVoice, checkWallSentence, checkThemeOpening, checkSourcedClaims, checkRepetition } =
+const { checkVoice, checkPositioning, checkSourcedClaims, checkRepetition } =
   await import("../netlify/functions/_prompts.mjs");
 speak();
 
@@ -261,8 +261,7 @@ function voice(c) {
     const hits = (isSummary
       ? [...checkVoice(c.body)]
       : [...checkVoice(c.body),
-         ...(checkWallSentence(paras, VOICE_CTX)[c.subject] || []),
-         ...(checkThemeOpening(paras, VOICE_CTX)[c.subject] || [])]
+         ...(checkPositioning(paras, VOICE_CTX)[c.subject] || [])]
     ).map(h => `${h.id}:${h.phrase}`).sort();
     return { expect: c.expect, flagged: hits.length > 0, hits,
              correct: (hits.length > 0) === (c.expect === "flag") };

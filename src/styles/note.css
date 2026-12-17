@@ -258,7 +258,12 @@ table.x th.c { text-align: center; }
    set nowrap pushed every other column of the ETF table onto two and three
    lines. The theme cell wraps; the numbers do not. */
 .np table.x td:first-child { white-space: normal; max-width: 40mm; }
-.np table.x.lv th { white-space: nowrap; }
+/* 0.46.0: the 25Δ Put / Call column took Exhibit 2 past the right margin
+   (by about 2% on 16 Dec content). Headers may now break onto two lines,
+   and Exhibit 2's cells sit a little closer; the figures never wrap. */
+.np table.x.lv th { white-space: normal; line-height: 1.15; vertical-align: bottom; }
+.np table.x.lv td, .np table.x.lv th { padding-left: .7mm; padding-right: .7mm; }
+.np table.x.lv th.nw { white-space: nowrap; }
 /* 0.40.1 — only a LONG theme name wraps; a short one ("High-Yield Credit")
    was breaking in two because the Note column took the room. */
 .np table.x td.nw:first-child { white-space: nowrap; max-width: none; }

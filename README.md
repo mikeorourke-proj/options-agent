@@ -192,6 +192,50 @@ scrubbed from URLs, payloads, messages and upstream error text.
 
 ## Known state
 
+- MARKET STRUCTURE NOTE (0.46.0).
+  The note is now market-structure commentary, to stay inside the research
+  definition's exclusions (ii) market conditions and (iii) technical
+  analysis of sector supply and demand from volume and price.
+  - Drafting: no view on direction ("We are cautious on…" gone), no way to
+    act ("One way to express the view…", "investors looking to trade the
+    idea…" gone), no fundamentals. Each paragraph is conditions → each
+    fund's positioningSentence verbatim (both walls and distances,
+    environment.js) → trading facts. The drafter returns a ### TITLE, used
+    unless the analyst types one (the source title is a fundamental claim).
+  - Checks: checkPositioning replaces checkThemeOpening/checkWallSentence;
+    VOICE_CHECKS add "view", "action", "fundamentals"; the screen warning
+    carries the same three (lexicon.js STRUCTURE_FLAGS).
+  - Page: header MARKET STRUCTURE; Exhibit 2 "Market Structure Positioning";
+    no direction arrows; "What Could Shift Positioning"; correlation is plain
+    price correlation in market language; grade key states no structures;
+    Market Commentary disclosure rewritten (needs Compliance).
+  - Exhibit 2 adds 25Δ Put / Call (vol.js keeps put25/call25; grades A/B
+    only) beside 25ΔRR; headers may wrap to fit.
+  - Fund order is by score only — "immediate first" is gone (NCLD led and
+    named every 16 Dec note).
+
+- OPTIONS OUT OF THE PUBLISHED NOTE (0.45.0).
+  At the author's instruction (16 Dec), PUBLISH_OPTIONS = false in
+  disclosures.js. Structures are still priced, ranked and selectable on the
+  Structure step, but: no Exhibit 3; the drafter is given no options, so no
+  defined-risk sentence; the Options Risk Disclosure prints only its
+  general first two sentences and "ETF or option expression" reads "ETF
+  expression". Exhibit 2 keeps the options-market data (walls, IV, 25ΔRR,
+  grade). The ranking explainer now opens its derivatives section with the
+  note's former Exhibit 3 table, ahead of the derivatives order and the
+  per-theme detail. Set PUBLISH_OPTIONS = true to restore all of it.
+
+- NO COMPANY AS A THEME (0.44.6).
+  16 Dec: the theme step returned "Nvidia" as a subject and it printed in
+  the header, both exhibits and the paragraph lead — single-stock wording in
+  a funds-only note. Rule 3 of the themes prompt still allowed a company
+  "where the company is the subject of the trade", which stopped being
+  possible in 0.44.2. Now: the prompt forbids it; enforce() swaps an issuer
+  subject for its anchor's sector label (src/lib/issuers.js: ISSUER list +
+  corporate suffixes, ANCHOR_LABEL); composeNote() repeats the swap for
+  hand-edited subjects (theme.subject.issuer); and the pre-print warning
+  flags a company named anywhere that prints. test/issuers.mjs.
+
 - ONE-PAGE SPACING SHARED OUT (0.44.5).
   When a one-page note fits with room to spare — most visibly after the
   tight step, which closes up every gap to save a millimetre or two — the
