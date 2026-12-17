@@ -950,6 +950,28 @@
   "hits": [],
   "correct": true
  },
+ "voice:ms.units-missing": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "units:volatility of 48"
+  ],
+  "correct": true
+ },
+ "voice:ms.skew-units-missing": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "units:risk reversal is -10"
+  ],
+  "correct": true
+ },
+ "voice:ms.units-given": {
+  "expect": "clean",
+  "flagged": false,
+  "hits": [],
+  "correct": true
+ },
  "voice:near.bearish-house": {
   "expect": "flag",
   "flagged": true,
@@ -2528,7 +2550,7 @@
   "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
-   "averageDailyMovePct",
+   "averageDailyMove",
    "impliedVersusRealised",
    "impliedVol",
    "noChain",
@@ -2537,9 +2559,10 @@
    "positioningSentence",
    "rangeBasis",
    "realisedVol",
+   "standoutFacts",
    "threeMonthCloseRange",
    "ticker",
-   "versusFiftyDayAveragePct"
+   "versusFiftyDayAverage"
   ],
   "drafterWallKeys": [],
   "drafterLeaks": [],
@@ -2605,7 +2628,7 @@
   "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
-   "averageDailyMovePct",
+   "averageDailyMove",
    "impliedVersusRealised",
    "impliedVol",
    "noChain",
@@ -2614,9 +2637,10 @@
    "positioningSentence",
    "rangeBasis",
    "realisedVol",
+   "standoutFacts",
    "threeMonthCloseRange",
    "ticker",
-   "versusFiftyDayAveragePct"
+   "versusFiftyDayAverage"
   ],
   "drafterWallKeys": [],
   "drafterLeaks": [],
@@ -2656,7 +2680,7 @@
   "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
-   "averageDailyMovePct",
+   "averageDailyMove",
    "impliedVersusRealised",
    "impliedVol",
    "noChain",
@@ -2665,9 +2689,10 @@
    "positioningSentence",
    "rangeBasis",
    "realisedVol",
+   "standoutFacts",
    "threeMonthCloseRange",
    "ticker",
-   "versusFiftyDayAveragePct"
+   "versusFiftyDayAverage"
   ],
   "drafterWallKeys": [],
   "drafterLeaks": [],
@@ -2707,7 +2732,7 @@
   "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
-   "averageDailyMovePct",
+   "averageDailyMove",
    "impliedVersusRealised",
    "impliedVol",
    "noChain",
@@ -2716,9 +2741,10 @@
    "positioningSentence",
    "rangeBasis",
    "realisedVol",
+   "standoutFacts",
    "threeMonthCloseRange",
    "ticker",
-   "versusFiftyDayAveragePct"
+   "versusFiftyDayAverage"
   ],
   "drafterWallKeys": [],
   "drafterLeaks": [],
@@ -2758,7 +2784,7 @@
   "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
-   "averageDailyMovePct",
+   "averageDailyMove",
    "impliedVersusRealised",
    "impliedVol",
    "noChain",
@@ -2767,9 +2793,10 @@
    "positioningSentence",
    "rangeBasis",
    "realisedVol",
+   "standoutFacts",
    "threeMonthCloseRange",
    "ticker",
-   "versusFiftyDayAveragePct"
+   "versusFiftyDayAverage"
   ],
   "drafterWallKeys": [],
   "drafterLeaks": [],
@@ -2809,7 +2836,7 @@
   "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
-   "averageDailyMovePct",
+   "averageDailyMove",
    "impliedVersusRealised",
    "impliedVol",
    "noChain",
@@ -2818,9 +2845,10 @@
    "positioningSentence",
    "rangeBasis",
    "realisedVol",
+   "standoutFacts",
    "threeMonthCloseRange",
    "ticker",
-   "versusFiftyDayAveragePct"
+   "versusFiftyDayAverage"
   ],
   "drafterWallKeys": [],
   "drafterLeaks": [],
@@ -2862,7 +2890,7 @@
   ],
   "drafterOptions": [],
   "drafterEtfKeys": [
-   "averageDailyMovePct",
+   "averageDailyMove",
    "impliedVersusRealised",
    "impliedVol",
    "noChain",
@@ -2872,9 +2900,10 @@
    "rangeBasis",
    "realisedVol",
    "riskReversal25Delta",
+   "standoutFacts",
    "threeMonthCloseRange",
    "ticker",
-   "versusFiftyDayAveragePct"
+   "versusFiftyDayAverage"
   ],
   "drafterWallKeys": [],
   "drafterLeaks": [],
@@ -2916,7 +2945,7 @@
   "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
-   "averageDailyMovePct",
+   "averageDailyMove",
    "impliedVersusRealised",
    "impliedVol",
    "noChain",
@@ -2925,9 +2954,10 @@
    "positioningSentence",
    "rangeBasis",
    "realisedVol",
+   "standoutFacts",
    "threeMonthCloseRange",
    "ticker",
-   "versusFiftyDayAveragePct"
+   "versusFiftyDayAverage"
   ],
   "drafterWallKeys": [],
   "drafterLeaks": [],
@@ -2970,7 +3000,7 @@
   "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
-   "averageDailyMovePct",
+   "averageDailyMove",
    "impliedVersusRealised",
    "impliedVol",
    "noChain",
@@ -2979,9 +3009,10 @@
    "positioningSentence",
    "rangeBasis",
    "realisedVol",
+   "standoutFacts",
    "threeMonthCloseRange",
    "ticker",
-   "versusFiftyDayAveragePct"
+   "versusFiftyDayAverage"
   ],
   "drafterWallKeys": [],
   "drafterLeaks": [],
@@ -3023,7 +3054,7 @@
   ],
   "drafterOptions": [],
   "drafterEtfKeys": [
-   "averageDailyMovePct",
+   "averageDailyMove",
    "impliedVersusRealised",
    "impliedVol",
    "noChain",
@@ -3032,9 +3063,10 @@
    "positioningSentence",
    "rangeBasis",
    "realisedVol",
+   "standoutFacts",
    "threeMonthCloseRange",
    "ticker",
-   "versusFiftyDayAveragePct"
+   "versusFiftyDayAverage"
   ],
   "drafterWallKeys": [],
   "drafterLeaks": [],
@@ -3098,7 +3130,7 @@
   "options": [],
   "drafterOptions": [],
   "drafterEtfKeys": [
-   "averageDailyMovePct",
+   "averageDailyMove",
    "impliedVersusRealised",
    "impliedVol",
    "noChain",
@@ -3108,9 +3140,10 @@
    "rangeBasis",
    "realisedVol",
    "riskReversal25Delta",
+   "standoutFacts",
    "threeMonthCloseRange",
    "ticker",
-   "versusFiftyDayAveragePct"
+   "versusFiftyDayAverage"
   ],
   "drafterWallKeys": [],
   "drafterLeaks": [],
@@ -3151,7 +3184,7 @@
   ],
   "drafterOptions": [],
   "drafterEtfKeys": [
-   "averageDailyMovePct",
+   "averageDailyMove",
    "impliedVersusRealised",
    "impliedVol",
    "noChain",
@@ -3160,9 +3193,10 @@
    "positioningSentence",
    "rangeBasis",
    "realisedVol",
+   "standoutFacts",
    "threeMonthCloseRange",
    "ticker",
-   "versusFiftyDayAveragePct"
+   "versusFiftyDayAverage"
   ],
   "drafterWallKeys": [],
   "drafterLeaks": [],

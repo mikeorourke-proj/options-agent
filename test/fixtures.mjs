@@ -358,6 +358,13 @@ export const VOICE_CASES = [
     body: "Risk appetite has faded. GRID has no listed-options market deep enough to show open-interest walls. GRID's call wall sits at 130 on thin trading." },
   { id: "ms.forward-guidance-is-policy", section: "summary", expect: "clean",
     body: "Central-bank forward guidance has turned less supportive, and realised volatility is running above what options imply across the sectors covered here." },
+  /* 0.46.1 — UNITS. 17 Dec printed volatility and skew without units. */
+  { id: "ms.units-missing", subject: "Gold", expect: "flag",
+    body: "Real yields have risen. GLD's put wall sits at 380, 5.1% below the last price, and its call wall at 405, 1.7% above. Implied volatility of 48 trails realised." },
+  { id: "ms.skew-units-missing", subject: "Gold", expect: "flag",
+    body: "Real yields have risen. GLD's put wall sits at 380, 5.1% below the last price, and its call wall at 405, 1.7% above. The 25-delta risk reversal is -10, with puts bid over calls." },
+  { id: "ms.units-given", subject: "Gold", expect: "clean",
+    body: "Real yields have risen. GLD's put wall sits at 380, 5.1% below the last price, and its call wall at 405, 1.7% above. The 25-delta risk reversal is -10.0 vol points, and implied volatility of 48.0% trails realised." },
   /* 0.38.0 — SEED, INSTRUMENT, ENVIRONMENT. The paragraph is: market
      conditions, the view on the market, "One way to express the view is
      <TK>.", the wall sentence copied verbatim, then facts. No entry, no

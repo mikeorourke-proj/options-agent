@@ -192,6 +192,7 @@ scrubbed from URLs, payloads, messages and upstream error text.
 
 ## Known state
 
+- SHORTER, DIFFERENTIATED PARAGRAPHS (0.46.1). 17 Dec's paragraphs each walked all of Exhibit 2 in the same words. Each fund now carries `standoutFacts` (compose.js `standout()`): the one or two trading facts furthest from ordinary — implied vs realised, range position, distance from the 50/200-day, skew (or flat skew). Rule 7(c) limits the paragraph to those; paragraphs are 55-95 words (120 with several funds). Figures reach the drafter as fixed-decimal strings with units ("48.0%", "-10.0 vol points"), and a new `units` voice check flags a volatility or skew figure printed without one. Range position is the actual percentage plus words (lower part / near the middle / upper part), replacing the 20/80 "mid-range" bucket that described SPY at 26%.
 - MARKET STRUCTURE NOTE (0.46.0).
   The note is now market-structure commentary, to stay inside the research
   definition's exclusions (ii) market conditions and (iii) technical

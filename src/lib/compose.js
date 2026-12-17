@@ -30,6 +30,29 @@ const fmt = (n, d = 2) => {
   const s = Number(n).toFixed(d);
   return d > 0 && /\./.test(s) ? s.replace(/\.?0+$/, "") : s;
 };
+/* Fixed one-decimal figures with units, for the drafter (0.46.1). */
+const fx = (n, d = 1) => Number(n).toFixed(d);
+const pctS = n => `${fx(n)}%`;
+const rangeWords = p => p <= 15 ? "near the low" : p < 40 ? "in the lower part of the range"
+  : p <= 60 ? "near the middle" : p < 85 ? "in the upper part of the range" : "near the high";
+/* Score each trading fact by how far it sits from ordinary, keep the top
+   two that clear a floor (always at least one). Names match the fields
+   the drafter is given. */
+export function standout(e = {}, v = {}) {
+  const c = [];
+  if (e.ivOverRv != null) { const r = Math.abs(Math.log(e.ivOverRv)); if (r >= 0.15) c.push(["impliedVol and realisedVol", r * 4]); }
+  if (e.rangePosition != null) { const d = Math.abs(e.rangePosition - 50); if (d >= 30) c.push(["positionInThreeMonthRange", (d - 20) / 15]); }
+  if (e.vsMa200Pct != null && Math.abs(e.vsMa200Pct) >= 5) c.push(["versusTwoHundredDayAverage", Math.abs(e.vsMa200Pct) / 8]);
+  if (e.vsMa50Pct != null && Math.abs(e.vsMa50Pct) >= 4) c.push(["versusFiftyDayAverage", Math.abs(e.vsMa50Pct) / 7]);
+  if (v?.rr25 != null && v?.iv30 != null && v.iv30 > 0) {
+    const k = Math.abs(v.rr25) / v.iv30;
+    if (Math.abs(v.rr25) <= 1) c.push(["riskReversal25Delta (skew is flat)", 1.2]);
+    else if (k >= 0.2) c.push(["riskReversal25Delta and the 25-delta put and call volatilities", k * 4]);
+  }
+  c.sort((a, b) => b[1] - a[1]);
+  const keep = c.filter(x => x[1] >= 1).slice(0, 2);
+  return (keep.length ? keep : c.slice(0, 1)).map(x => x[0]);
+}
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const money = n => n == null || !isFinite(n) ? "—" : Number(n).toFixed(2);
 
@@ -379,23 +402,36 @@ export function draftContext(note) {
              environment.js; no reader action, whichever way the theme runs. */
           positioningSentence: L.positioningSentence,
           noChain: !(L.vol?.iv30 != null || L.vol?.putWall != null || L.vol?.callWall != null),
-          ...(e.vsMa50Pct != null ? { versusFiftyDayAveragePct: fmt(e.vsMa50Pct, 1) } : {}),
-          ...(e.ma200 != null ? { twoHundredDayAverage: fmt(e.ma200), versusTwoHundredDayAveragePct: fmt(e.vsMa200Pct, 1) } : {}),
-          ...(L.vol?.rr25 != null ? { riskReversal25Delta: fmt(L.vol.rr25, 1) } : {}),
-          ...(L.vol?.put25 != null && L.vol?.call25 != null ? { put25DeltaVol: fmt(L.vol.put25, 1), call25DeltaVol: fmt(L.vol.call25, 1) } : {}),
+          /* UNITS AND DECIMALS (0.46.1). `fmt` drops trailing zeros, which
+             is right for a level and wrong for a volatility: 17 Dec printed
+             "implied volatility of 48" and "a risk reversal of -10". Every
+             figure now travels as the string it should read as — fixed
+             decimal, unit attached — and rule 6 has the drafter copy it. */
+          ...(e.vsMa50Pct != null ? { versusFiftyDayAverage: pctS(e.vsMa50Pct) } : {}),
+          ...(e.ma200 != null ? { twoHundredDayAverage: fmt(e.ma200), versusTwoHundredDayAverage: pctS(e.vsMa200Pct) } : {}),
+          ...(L.vol?.rr25 != null ? { riskReversal25Delta: `${fx(L.vol.rr25)} vol points` } : {}),
+          ...(L.vol?.put25 != null && L.vol?.call25 != null ? { put25DeltaVol: `${fx(L.vol.put25)}%`, call25DeltaVol: `${fx(L.vol.call25)}%` } : {}),
           oneMonthRange: range,
           rangeBasis: e.rangeBasis === "realised"
             ? `realised volatility over ${e.rangeWindow} sessions${e.rangeWindow < 30 ? " — all the history this fund has" : ""}`
             : "option-implied",
           ...(e.ivOverRv != null ? {
-            impliedVol: fmt(e.iv30, 1), realisedVol: fmt(e.rv30, 1),
+            impliedVol: `${fx(e.iv30)}%`, realisedVol: `${fx(e.rv30)}%`,
             impliedVersusRealised: e.ivOverRv >= 1.1 ? "implied above realised — options are pricing more movement than the tape has delivered"
               : e.ivOverRv <= 0.9 ? "implied below realised — options are pricing less movement than the tape has delivered"
               : "implied in line with realised" } : {}),
-          ...(e.avgDailyMovePct != null ? { averageDailyMovePct: fmt(e.avgDailyMovePct, 1) } : {}),
+          ...(e.avgDailyMovePct != null ? { averageDailyMove: `${fx(e.avgDailyMovePct)}%` } : {}),
+          /* The actual position, not a 20/80 bucket (0.46.1): 17 Dec called
+             SPY at 26% of its range "mid-range". */
           ...(e.rangePosition != null ? {
             threeMonthCloseRange: `${fmt(e.closeLo)} to ${fmt(e.closeHi)}`,
-            positionInThreeMonthRange: e.rangePosition <= 20 ? "near the low" : e.rangePosition >= 80 ? "near the high" : "mid-range" } : {}),
+            positionInThreeMonthRange: `${Math.round(e.rangePosition)}% of the way up from the low (${rangeWords(e.rangePosition)})` } : {}),
+          /* WHAT STANDS OUT (0.46.1). Every paragraph on 17 Dec walked the
+             whole of Exhibit 2 in the same order and the same words. The
+             table carries every figure; the paragraph now carries only the
+             one or two that are unusual for THIS fund, picked here so the
+             choice is the data's and not the drafter's. */
+          standoutFacts: standout(e, L.vol),
         };
       });
         /* `etf` stays as the first fund so anything reading the old shape

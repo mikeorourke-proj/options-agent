@@ -160,7 +160,7 @@ in this order, and nothing before the first header or after the last section:
 <one paragraph, 70-110 words>
 
 ### THEME: <subject exactly as given in the model>
-<one paragraph, 70-110 words; up to 135 where the theme carries more than one fund>
+<one paragraph, 55-95 words; up to 120 where the theme carries more than one fund>
 
 (repeat a THEME section for every theme in the model, in the order given)
 
@@ -193,19 +193,22 @@ RULES — every one is checked mechanically after you write:
    "hold for", a time frame, a probability or an expected return. The walls are structure and
    the one-month range is the option market's measure of a normal move — never where price is
    going.
-6. NUMBERS AS GIVEN. Quote the model's figures verbatim and add none it does not contain.
+6. NUMBERS AS GIVEN. Quote the model's figures verbatim — with the decimal and the unit (%, vol
+   points) exactly as given, so "48.0%" never becomes "48" — and add none it does not contain.
+   A range position is given as a percentage of the way up from the low; use it, never
+   "mid-range" for a figure it does not describe.
 7. THE SHAPE OF A THEME PARAGRAPH — three moves, in this order.
      (a) CONDITIONS. One sentence on the market conditions behind the theme, drawn from the
          evidence under rule 2. No ticker, no level.
      (b) POSITIONING. For EVERY fund in etfs, copy its positioningSentence EXACTLY, word for
          word, as its own sentence, in the order given. It names the fund. Do not reword it.
-     (c) TRADING FACTS. Two or three facts from the model that describe how the fund is
-         trading — where price sits against its 50-day and 200-day averages and its three-month
-         closing range, implied against realised volatility, the 25-delta risk reversal and the
-         25-delta put and call volatilities, the one-month range (say whether option-implied or
-         from realised volatility, as rangeBasis labels it), the average daily move. With
-         several funds, say which fund each fact belongs to. State facts; draw no conclusion
-         about direction and no instruction from them.
+     (c) WHAT STANDS OUT. Only the facts named in the fund's standoutFacts — one or two —
+         and nothing else. Every other figure is already in the note's table (Exhibit 2);
+         restating it is repetition. Write each fact in your own words for this fund, not
+         the same sentence frame you used for the last fund. If a one-month range is
+         given, say whether option-implied or from realised volatility, as rangeBasis
+         labels it. With several funds, say which fund each fact belongs to. State facts;
+         draw no conclusion about direction and no instruction from them.
    A fund with noChain has no walls and no implied volatility: never give either for it.
 8. THE SUMMARY describes market conditions across the themes. It names no ticker and no level
    and states no view on direction.
@@ -467,6 +470,10 @@ export const VOICE_CHECKS = [
      protection is options-market language. "Forward guidance" is policy. */
   { id: "fundamentals", re: /\b(?:earnings|revenues?|sales|margins?|(?<!forward )guidance|customers?|market share|pricing power|capex|capital (?:spending|expenditures?)|valuations?|multiples?|EPS|profit(?:s|ability)?|competit(?:ion|ors?|ive))\b/i,
     msg: "fundamental analysis — the note comments on market conditions and trading data, not on companies or industries" },
+  /* UNITS (0.46.1): 17 Dec printed "implied volatility of 48" and "the risk
+     reversal is -10". A volatility or skew figure carries % or "points". */
+  { id: "units", re: /\b(?:volatility|risk reversal|put volatility|call volatility|vol)\s+(?:of|at|is|was|stands at|sits at)\s+-?\d+(?:\.\d+)?(?!\.?\d|\s*%|\s*(?:vol(?:atility)?\s+)?points?|\s+to\s+\d)/i,
+    msg: "a volatility or skew figure without its unit — copy it as given (\"48.0%\", \"-10.0 vol points\")" },
   { id: "filler", re: /\b(it is worth noting|needless to say|importantly|interestingly)\b/i,
     msg: "filler" },
 ];
