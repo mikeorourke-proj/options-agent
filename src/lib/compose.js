@@ -33,6 +33,8 @@ const fmt = (n, d = 2) => {
 /* Fixed one-decimal figures with units, for the drafter (0.46.1). */
 const fx = (n, d = 1) => Number(n).toFixed(d);
 const pctS = n => `${fx(n)}%`;
+/* "13.5% below", not "-13.5%" (0.46.2): 17 Dec printed "stands -13.5% versus its 200-day average". */
+const rel = n => Math.abs(n) < 0.05 ? "in line with" : `${fx(Math.abs(n))}% ${n < 0 ? "below" : "above"}`;
 const rangeWords = p => p <= 15 ? "near the low" : p < 40 ? "in the lower part of the range"
   : p <= 60 ? "near the middle" : p < 85 ? "in the upper part of the range" : "near the high";
 /* Score each trading fact by how far it sits from ordinary, keep the top
@@ -50,8 +52,19 @@ export function standout(e = {}, v = {}) {
     else if (k >= 0.2) c.push(["riskReversal25Delta and the 25-delta put and call volatilities", k * 4]);
   }
   c.sort((a, b) => b[1] - a[1]);
-  const keep = c.filter(x => x[1] >= 1).slice(0, 2);
-  return (keep.length ? keep : c.slice(0, 1)).map(x => x[0]);
+  return c;
+}
+/* SAY IT ONCE, IN CODE (0.46.2). 17 Dec's 0.46.1 note stated "implied below
+   realised" in the summary and again for SPY, SMH and QQQ; rule 10 asked the
+   drafter not to and it did anyway. The market-wide fact now goes to the
+   first fund it stands out for; later funds get their next fact. */
+const SHARED = new Set(["impliedVol and realisedVol"]);
+export function pickStandout(ranked, used) {
+  const pool = ranked.filter(([k]) => !(SHARED.has(k) && used.has(k)));
+  const keep = pool.filter(x => x[1] >= 1).slice(0, 2);
+  const out = (keep.length ? keep : pool.slice(0, 1)).map(x => x[0]);
+  for (const k of out) if (SHARED.has(k)) used.add(k);
+  return out;
 }
 const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const money = n => n == null || !isFinite(n) ? "—" : Number(n).toFixed(2);
@@ -365,6 +378,7 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
    without the chain. Numbers are pre-formatted so the model quotes them
    rather than recomputing. */
 export function draftContext(note) {
+  const usedShared = new Set();
   return {
     /* The draft has to know it is a fade. Without this the extractor returned
        bearish themes and the drafter wrote them up as ordinary bearish views,
@@ -407,9 +421,9 @@ export function draftContext(note) {
              "implied volatility of 48" and "a risk reversal of -10". Every
              figure now travels as the string it should read as — fixed
              decimal, unit attached — and rule 6 has the drafter copy it. */
-          ...(e.vsMa50Pct != null ? { versusFiftyDayAverage: pctS(e.vsMa50Pct) } : {}),
-          ...(e.ma200 != null ? { twoHundredDayAverage: fmt(e.ma200), versusTwoHundredDayAverage: pctS(e.vsMa200Pct) } : {}),
-          ...(L.vol?.rr25 != null ? { riskReversal25Delta: `${fx(L.vol.rr25)} vol points` } : {}),
+          ...(e.vsMa50Pct != null ? { versusFiftyDayAverage: rel(e.vsMa50Pct) } : {}),
+          ...(e.ma200 != null ? { twoHundredDayAverage: fmt(e.ma200), versusTwoHundredDayAverage: rel(e.vsMa200Pct) } : {}),
+          ...(L.vol?.rr25 != null ? { riskReversal25Delta: `${fx(L.vol.rr25, 2)} vol points` } : {}),
           ...(L.vol?.put25 != null && L.vol?.call25 != null ? { put25DeltaVol: `${fx(L.vol.put25)}%`, call25DeltaVol: `${fx(L.vol.call25)}%` } : {}),
           oneMonthRange: range,
           rangeBasis: e.rangeBasis === "realised"
@@ -431,7 +445,7 @@ export function draftContext(note) {
              table carries every figure; the paragraph now carries only the
              one or two that are unusual for THIS fund, picked here so the
              choice is the data's and not the drafter's. */
-          standoutFacts: standout(e, L.vol),
+          standoutFacts: pickStandout(standout(e, L.vol), usedShared),
         };
       });
         /* `etf` stays as the first fund so anything reading the old shape

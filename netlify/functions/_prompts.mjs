@@ -160,7 +160,7 @@ in this order, and nothing before the first header or after the last section:
 <one paragraph, 70-110 words>
 
 ### THEME: <subject exactly as given in the model>
-<one paragraph, 55-95 words; up to 120 where the theme carries more than one fund>
+<one paragraph, 50-95 words; up to 120 where the theme carries more than one fund>
 
 (repeat a THEME section for every theme in the model, in the order given)
 
@@ -184,8 +184,12 @@ RULES — every one is checked mechanically after you write:
    evidence is fundamental, carry only its MARKET consequence in plain terms — "risk appetite
    for the group has faded", "funding conditions have tightened" — or leave it out.
 3. FOUR WORDS NEVER APPEAR, in any form, anywhere: bearish, bullish, buy, sell — so also
-   buying, selling, buyers, sellers, sell-off. Write "demand", "outflows", "a decline",
-   "pressure", "holders reduced exposure".
+   buying, selling, buyers, sellers, sell-off. Write "a decline", "pressure", "prices have
+   weakened", "risk appetite has faded".
+   NO FLOW CLAIMS. The model holds no flow, volume-by-holder or positioning-change data, so never
+   say who traded or that money moved: no "holders reduced exposure", "positions were pared",
+   "outflows", "inflows", "demand for the shares thinned". Describe prices, ranges and options
+   only.
 4. NO RANKING AND NO ATTRIBUTION. Never "best", "preferred", "lead", "strongest", "top", or any
    comparison between funds or themes. Never name a person, firm, bank, publication, research
    house or company.
@@ -202,8 +206,8 @@ RULES — every one is checked mechanically after you write:
          evidence under rule 2. No ticker, no level.
      (b) POSITIONING. For EVERY fund in etfs, copy its positioningSentence EXACTLY, word for
          word, as its own sentence, in the order given. It names the fund. Do not reword it.
-     (c) WHAT STANDS OUT. Only the facts named in the fund's standoutFacts — one or two —
-         and nothing else. Every other figure is already in the note's table (Exhibit 2);
+     (c) WHAT STANDS OUT. Only the facts named in the fund's standoutFacts — none, one or two —
+         and nothing else; with none, the paragraph ends after (b). Every other figure is already in the note's table (Exhibit 2);
          restating it is repetition. Write each fact in your own words for this fund, not
          the same sentence frame you used for the last fund. If a one-month range is
          given, say whether option-implied or from realised volatility, as rangeBasis
@@ -468,12 +472,16 @@ export const VOICE_CHECKS = [
     msg: "offers a way to act — the note describes market structure only" },
   /* Fundamentals. "Demand" is deliberately absent: demand for downside
      protection is options-market language. "Forward guidance" is policy. */
-  { id: "fundamentals", re: /\b(?:earnings|revenues?|sales|margins?|(?<!forward )guidance|customers?|market share|pricing power|capex|capital (?:spending|expenditures?)|valuations?|multiples?|EPS|profit(?:s|ability)?|competit(?:ion|ors?|ive))\b/i,
+  { id: "fundamentals", re: /\b(?:earnings|revenues?|sales|(?<!(?:wide|narrow|small|large|slim|thin|wider|narrower|comfortable|significant|clear) )margins?|(?<!forward )guidance|customers?|market share|pricing power|capex|capital (?:spending|expenditures?)|valuations?|multiples?|EPS|profit(?:s|ability)?|competit(?:ion|ors?|ive))\b/i,
     msg: "fundamental analysis — the note comments on market conditions and trading data, not on companies or industries" },
   /* UNITS (0.46.1): 17 Dec printed "implied volatility of 48" and "the risk
      reversal is -10". A volatility or skew figure carries % or "points". */
   { id: "units", re: /\b(?:volatility|risk reversal|put volatility|call volatility|vol)\s+(?:of|at|is|was|stands at|sits at)\s+-?\d+(?:\.\d+)?(?!\.?\d|\s*%|\s*(?:vol(?:atility)?\s+)?points?|\s+to\s+\d)/i,
     msg: "a volatility or skew figure without its unit — copy it as given (\"48.0%\", \"-10.0 vol points\")" },
+  /* FLOW CLAIMS (0.46.2): 17 Dec said NCLD "positions have been pared as
+     demand for the group's shares has thinned" — nothing in the data says so. */
+  { id: "flows", re: /\b(?:holders (?:have )?(?:reduced|trimmed|cut|added|increased)|(?:reduced|trimmed|cut) (?:their )?exposure|positions? (?:have been|has been|were|was) (?:pared|trimmed|cut|reduced|added)|pared (?:back )?(?:positions|exposure)|outflows?|inflows?|demand for (?:the (?:group's |fund's )?|its )?shares)\b/i,
+    msg: "a claim about flows or who traded — the note has no flow data; describe prices, ranges and options" },
   { id: "filler", re: /\b(it is worth noting|needless to say|importantly|interestingly)\b/i,
     msg: "filler" },
 ];

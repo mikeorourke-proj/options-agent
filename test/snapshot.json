@@ -972,6 +972,28 @@
   "hits": [],
   "correct": true
  },
+ "voice:ms.wide-margin-is-english": {
+  "expect": "clean",
+  "flagged": false,
+  "hits": [],
+  "correct": true
+ },
+ "voice:ms.flow-claim": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "flows:holders have reduced"
+  ],
+  "correct": true
+ },
+ "voice:ms.flow-claim-pared": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "flows:positions have been pared"
+  ],
+  "correct": true
+ },
  "voice:near.bearish-house": {
   "expect": "flag",
   "flagged": true,

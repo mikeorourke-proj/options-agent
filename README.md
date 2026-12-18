@@ -192,6 +192,7 @@ scrubbed from URLs, payloads, messages and upstream error text.
 
 ## Known state
 
+- CLEAN-UP OF THE FIRST 0.46.1 RUN (0.46.2). Distances from the 50/200-day reach the drafter as "13.5% below" rather than "-13.5%". The 25-delta risk reversal goes at two decimals to match Exhibit 2. "Implied below realised" is assigned only to the first fund it stands out for (`pickStandout`); later funds get their next fact, or none. "By a wide margin" no longer trips the fundamentals check. Flow claims ("holders reduced exposure", "positions were pared", outflows) are banned in rule 3 and caught by a new `flows` voice check: the tool has no flow data.
 - SHORTER, DIFFERENTIATED PARAGRAPHS (0.46.1). 17 Dec's paragraphs each walked all of Exhibit 2 in the same words. Each fund now carries `standoutFacts` (compose.js `standout()`): the one or two trading facts furthest from ordinary — implied vs realised, range position, distance from the 50/200-day, skew (or flat skew). Rule 7(c) limits the paragraph to those; paragraphs are 55-95 words (120 with several funds). Figures reach the drafter as fixed-decimal strings with units ("48.0%", "-10.0 vol points"), and a new `units` voice check flags a volatility or skew figure printed without one. Range position is the actual percentage plus words (lower part / near the middle / upper part), replacing the 20/80 "mid-range" bucket that described SPY at 26%.
 - MARKET STRUCTURE NOTE (0.46.0).
   The note is now market-structure commentary, to stay inside the research

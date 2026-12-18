@@ -365,6 +365,13 @@ export const VOICE_CASES = [
     body: "Real yields have risen. GLD's put wall sits at 380, 5.1% below the last price, and its call wall at 405, 1.7% above. The 25-delta risk reversal is -10, with puts bid over calls." },
   { id: "ms.units-given", subject: "Gold", expect: "clean",
     body: "Real yields have risen. GLD's put wall sits at 380, 5.1% below the last price, and its call wall at 405, 1.7% above. The 25-delta risk reversal is -10.0 vol points, and implied volatility of 48.0% trails realised." },
+  /* 0.46.2 — "by a wide margin" is English, not fundamentals; flow claims flag. */
+  { id: "ms.wide-margin-is-english", subject: "Gold", expect: "clean",
+    body: "Real yields have risen. GLD's put wall sits at 380, 5.1% below the last price, and its call wall at 405, 1.7% above. Implied volatility of 18.1% trails realised volatility of 25.0% by a wide margin." },
+  { id: "ms.flow-claim", subject: "Gold", expect: "flag",
+    body: "Real yields have risen and holders have reduced exposure. GLD's put wall sits at 380, 5.1% below the last price, and its call wall at 405, 1.7% above." },
+  { id: "ms.flow-claim-pared", subject: "Grid", expect: "flag",
+    body: "Risk appetite has faded, and positions have been pared as demand for the group's shares has thinned. GRID has no listed-options market deep enough to show open-interest walls." },
   /* 0.38.0 — SEED, INSTRUMENT, ENVIRONMENT. The paragraph is: market
      conditions, the view on the market, "One way to express the view is
      <TK>.", the wall sentence copied verbatim, then facts. No entry, no
