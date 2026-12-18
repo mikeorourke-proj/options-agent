@@ -10,7 +10,7 @@ import { sanitize, stanceOf } from "./lexicon.js";
 import { SHOW_PAYOFF_FIGURES, PUBLISH_OPTIONS } from "../note/disclosures.js";
 import { orderByExpectancy, TIE_ETF, TIE_OPT, MIN_EV_ON_RISK } from "./ordering.js";
 import { analyzeCorrelation, correlationNote } from "./correlation.js";
-import { wallContext, wallSentence, positioningSentence, expressionSentence, environment, consequentialWalls, orderByWallProximity, skewPlain, skewBand, thinSentence, PLAIN_OPENERS } from "./environment.js";
+import { wallContext, wallSentence, positioningSentence, expressionSentence, environment, consequentialWalls, orderByWallProximity, skewPlain, skewBand, PLAIN_OPENERS, volumeSentence } from "./environment.js";
 import { longExpiry, strikesText } from "./dates.js";
 import { ETF_UNIVERSE } from "../data/etf-universe.js";
 import { issuerFreeSubject } from "./issuers.js";
@@ -190,9 +190,7 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
                   fixed sentence and no options facts (0.46.3). */
                readable: /^[AB]$/.test((isPrimary ? x.liq : (x.chainLiq || "X")) || ""),
                positioningSentence: /^[AB]$/.test((isPrimary ? x.liq : (x.chainLiq || "X")) || "")
-                 ? positioningSentence(x.t, x.price, v)
-                 : (v?.iv30 != null || v?.putWall != null || v?.callWall != null) ? thinSentence(x.t)
-                 : positioningSentence(x.t, x.price, v) };
+                 ? positioningSentence(x.t, x.price, v) : null };
     });
     /* Print order: nearest its wall first (environment.js). The theme's own
        vol/wall/env stay with the LEAD fund — the primary where it is
@@ -444,6 +442,8 @@ export function draftContext(note) {
              mention of the risk reversal or the 25-delta volatilities. The
              band word is the only way the drafter may characterise skew. */
           ...(sp ? { skewBand: skewBand(v.put25, v.call25), skewPlainSentence: sp } : {}),
+          /* Outsized options volume (0.46.6), grades A and B only. */
+          ...(ok && volumeSentence(L.tk, L.vol) ? { volumeSentence: volumeSentence(L.tk, L.vol) } : {}),
           ...(range ? { oneMonthRange: range, rangeBasis: e.rangeBasis === "realised"
             ? `realised volatility over ${e.rangeWindow} sessions${e.rangeWindow < 30 ? " — all the history this fund has" : ""}`
             : "option-implied" } : {}),
@@ -459,7 +459,14 @@ export function draftContext(note) {
             positionInThreeMonthRange: `${Math.round(e.rangePosition)}% of the way up from the low (${rangeWords(e.rangePosition)})` } : {}),
           /* WHAT STANDS OUT (0.46.1): only the one or two unusual facts,
              picked here; options facts only for grades A and B. */
-          standoutFacts: pickStandout(standout(e, v), usedShared),
+          standoutFacts: (() => {
+            const out = pickStandout(standout(e, v), usedShared);
+            /* 0.46.6: a fund with no positioning sentence must still be named,
+               so it always gets one price fact. */
+            if (!out.length && !L.positioningSentence)
+              out.push(e.rangePosition != null ? "positionInThreeMonthRange" : "versusFiftyDayAverage");
+            return out;
+          })(),
         };
       });
         /* `etf` stays as the first fund so anything reading the old shape

@@ -51,6 +51,9 @@ export default async (request) => {
       let row; try { row = await request.json(); } catch { return json({ error: "body is not JSON" }, 400); }
       const date = String(row?.date || "").slice(0, 10);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: "date is required" }, 400);
+      /* A full-session row (the close job, or a run after 4:15 pm) is never
+         replaced by a partial one: the 20-day average reads final rows only. */
+      if (doc.days[date]?.final && !row.final) return json({ ok: true, ticker: tk, kept: "final" });
       doc.days[date] = { ...row, date };
       const keep = Object.keys(doc.days).sort().slice(-400);
       doc.days = Object.fromEntries(keep.map(d => [d, doc.days[d]]));
@@ -109,3 +112,5 @@ export default async (request) => {
 };
 
 export const config = { path: "/api/ledger" };
+
+/* Series history for one fund, for the volume comparison (0.46.6). */

@@ -4,7 +4,7 @@ import { api, mapLimit } from "../lib/api.js";
 import { searchUniverse, leveredFor, appropriateness, ETF_UNIVERSE } from "../data/etf-universe.js";
 import { measuredPurity } from "../lib/correlation.js";
 import { analyzeChain, realisedVol, realisedVolAvailable, chainConfidence } from "../lib/vol.js";
-import { recordSeries } from "../lib/ledger.js";
+import { recordSeries, volumeHistory } from "../lib/ledger.js";
 import { suggestStructures } from "../lib/strategy.js";
 import { evaluate } from "../lib/pricing.js";
 import { scalePlan, targets, scoreShares } from "../lib/shares.js";
@@ -152,6 +152,7 @@ async function buildMenu(theme, catalystDate, horizon) {
       vol = analyzeChain(primary.t, chain.contracts, primary.price);
       vol.rv30 = rv;
       recordSeries(primary.t, liq, vol);
+      vol.volHist = await volumeHistory(primary.t, vol);
       /* Purity rides on vol because that is what scoreShares reads. It
          scales the DRIFT only — the width already carries the proxy's own
          beta as variance. */
@@ -509,7 +510,8 @@ export default function StepIdeas({ parsed, setParsed, picks, setPicks, menuCach
       }
       const cv = analyzeChain(ticker, chain.contracts, row.price);
       recordSeries(ticker, liq, cv);
-      const chainVol = { ...(row.vol || {}), iv30: cv.iv30 ?? null, rr25: cv.rr25 ?? null, put25: cv.put25 ?? null, call25: cv.call25 ?? null, termSlope: cv.termSlope ?? null,
+      const volHist = await volumeHistory(ticker, cv);
+      const chainVol = { ...(row.vol || {}), volHist, putVolToday: cv.putVolToday ?? null, callVolToday: cv.callVolToday ?? null, iv30: cv.iv30 ?? null, rr25: cv.rr25 ?? null, put25: cv.put25 ?? null, call25: cv.call25 ?? null, termSlope: cv.termSlope ?? null,
                          putWall: cv.putWall ?? null, callWall: cv.callWall ?? null,
                          putWalls: cv.putWalls || [], callWalls: cv.callWalls || [],
                          putWallOI: cv.putWallOI ?? null, callWallOI: cv.callWallOI ?? null, contracts: cv.contracts,

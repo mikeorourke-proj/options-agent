@@ -58,7 +58,7 @@ Return ONLY a JSON object, no preamble, no markdown fences:
     }
   ],
   "primaryThemeId": "<id of the theme carrying the piece's main argument>",
-  "risks": ["<2-4 short phrases naming market conditions or events that would shift positioning. Printed on the note under 'What Could Shift Positioning' (0.46.0), so: market-level only — policy, liquidity, volatility, flows, a level reclaimed or lost — never an event at a single company (an inquiry, a failure, a contract, a product) and never earnings, demand, margins or valuation; and never the words bearish, bullish, buy or sell in any form (no sell-off, no buyers); and never a word that is also a fund ticker — 16 Dec printed 'Spy scandal resolved quickly' beside SPY; write 'the chip-smuggling inquiry' or similar>"]
+  "risks": ["<2-4 short phrases naming market conditions or events that would shift positioning. Printed on the note under 'What Could Shift Positioning' (0.46.0), so: market-level only — policy, liquidity, volatility, flows, a level reclaimed or lost — never an event at a single company (an inquiry, a failure, a contract, a product) and never earnings, demand, margins or valuation; and never the words bearish, bullish, buy or sell in any form (no sell-off, no buyers); and never a word that is also a fund ticker — 16 Dec printed 'Spy scandal resolved quickly' beside SPY; write 'the chip-smuggling inquiry' or similar; and name the concrete thing, not a shorthand for it — 'the central bank cutting rates in response to equity weakness', not 'Fed easing that restores the policy put'>"]
 }
 
 CRITICAL RULES
@@ -160,7 +160,7 @@ in this order, and nothing before the first header or after the last section:
 <one paragraph, 70-110 words>
 
 ### THEME: <subject exactly as given in the model>
-<one paragraph, 50-95 words; up to 120 where the theme carries more than one fund>
+<one paragraph, 60-110 words; up to 130 where the theme carries more than one fund>
 
 (repeat a THEME section for every theme in the model, in the order given)
 
@@ -171,6 +171,22 @@ THE TITLE names the markets and the condition the trading data shows — positio
 volatility, skew, open interest — for example "Semiconductors, Neoclouds and US Equities: Puts
 Bid Near the Lows". No time hook ("year-end", "into the new year", "this week"), no claim about
 a company or an industry's fundamentals, no stance word, no ticker.
+
+THE SOURCE DOCUMENT. You are given the author's source document above the note model. Use it.
+The conditions that open each theme paragraph, the summary and the risks come FROM IT, in its
+specifics: the dates, the policy and who set it, the body holding a hearing, what changed and
+when. Where the source puts something vividly, echo its words — short phrases verbatim are
+welcome, because it is the author's own commentary (in a contra note the document is someone
+else's: paraphrase it, never copy its phrasing). Generic lines that could sit in any note —
+"pressure is visible", "the backdrop", "risk appetite has faded" on its own — are a failure
+when the source says something more specific. Everything else in these rules still governs what
+you take from it: no company names, no view, no fundamentals analysis, no flows, no attribution,
+and none of the four banned words even where the source uses them. Never reuse words that sit
+inside quotation marks in the source: those belong to someone else.
+NO SHORTHAND WITHOUT ITS CONTENT. A compressed phrase — "the policy backstop has been
+withdrawn", "the policy put", "the backdrop", "the regime", "the cushion" — must be followed,
+in the same or the next sentence, by what it concretely means as the source states it: who did
+or said what. If the source gives no concrete content, do not use the shorthand at all.
 
 RULES — every one is checked mechanically after you write:
 1. NO VIEW AND NO ACTION. Never state a view on a sector, industry, fund or market's direction:
@@ -211,12 +227,17 @@ RULES — every one is checked mechanically after you write:
    A range position is given as a percentage of the way up from the low; use it, never
    "mid-range" for a figure it does not describe.
 7. THE SHAPE OF A THEME PARAGRAPH — three moves, in this order.
-     (a) CONDITIONS. One sentence on the market conditions behind the theme, drawn from the
-         evidence under rule 2. No ticker, no level.
-     (b) POSITIONING. For EVERY fund in etfs, copy its positioningSentence EXACTLY, word for
-         word, as its own sentence, in the order given. It names the fund. Do not reword it.
+     (a) CONDITIONS. One or two sentences on the market conditions behind the theme, drawn
+         from the source document in its specifics, under rule 2. No ticker, no level.
+     (b) POSITIONING. For every fund in etfs that has a positioningSentence, copy it EXACTLY,
+         word for word, as its own sentence, in the order given. It names the fund. Do not
+         reword it. A fund without one gets no positioning sentence and nothing in its place.
+     (b2) OUTSIZED VOLUME. A fund with a volumeSentence gets it copied EXACTLY, right after
+         its positioning sentence. Never describe options volume in any other words, and
+         never say who traded it or why.
      (c) WHAT STANDS OUT. Only the facts named in the fund's standoutFacts — none, one or two —
-         and nothing else; with none, the paragraph ends after (b). Every other figure is already in the note's table (Exhibit 2);
+         and nothing else; with none, the paragraph ends after (b). A fund with no positioningSentence
+         is named in its first standout fact. Every other figure is already in the note's table (Exhibit 2);
          restating it is repetition. Write each fact in your own words for this fund, not
          the same sentence frame you used for the last fund. If a one-month range is
          given, say whether option-implied or from realised volatility, as rangeBasis
@@ -228,8 +249,12 @@ RULES — every one is checked mechanically after you write:
          moderate, flat, calls over puts); never call skew "steep" unless skewBand says so.
    THIN OPTIONS MARKETS. A fund with optionsInText false has an options market too thin to
    write about: never mention its walls, open interest, implied volatility, skew, risk
-   reversal or option-implied range. Its positioning sentence already says why; give only
-   price facts (averages, range position, realised volatility, average daily move).
+   reversal or option-implied range, and never say that its options market is thin or
+   missing. It has no positioning sentence; give only price facts (averages, range position,
+   realised volatility, average daily move).
+   STATE WHAT EXISTS. Never write a sentence about what a fund lacks — no wall, no options
+   market, a thin side, no concentration of open interest. Where a fund has no
+   positioningSentence, write none. The table shows the gaps.
    A fund with noChain has no walls and no implied volatility: never give either for it.
 8. THE SUMMARY describes market conditions across the themes. It names no ticker and no level
    and states no view on direction.
@@ -833,7 +858,7 @@ const REQUIRED = [
   /\bInvestors who prefer a defined-risk expression[\s\S]*?\.(?=\s|$)/g,
   /\bWe are (?:constructive|cautious) on[\s\S]*?\.(?=\s|$)/g,
   /\b(?:In plain terms,|In other words,|This means|Put simply,|Read plainly,) (?:options that pay off|protection against|the options market is (?:charging|pricing))[\s\S]*?\.(?=\s|$)/g,
-  /\b[A-Z]{2,6}'s listed-options market is too thin to read with confidence\./g,
+  /\b(?:Put|Call|Options) volume in [A-Z]{2,6} (?:has reached|has run)[\s\S]*?\.(?=\s|$)/g,
 ];
 const words = t => String(t || "").toLowerCase().replace(/[^a-z0-9%.\- ]+/g, " ").replace(/\.(?=\s|$)/g, " ").split(/\s+/).filter(Boolean);
 export function checkRepetition(paras) {
@@ -925,9 +950,15 @@ export function checkPositioning(paras, ctx) {
         add(`${f.ticker}: skew described as steep, but its band is ${f.skewBand || "not available"}`, "steep");
       if (f.optionsInText === false) {
         const OPT = /\b(?:put wall|call wall|open interest|implied volatility|implied vol|skew|risk reversal|25-delta|option-implied|options are pricing)\b/i;
-        const hit = mine.find(x => OPT.test(x) && !/too thin to read with confidence|has no listed-options market/.test(x));
+        const hit = mine.find(x => OPT.test(x));
         if (hit) add(`${f.ticker}: its options market is grade C or X — the note does not write about it`, hit.trim());
       }
+      if (f.volumeSentence && !norm(body).includes(norm(f.volumeSentence)))
+        add(`${f.ticker}: outsized options volume is not reported — the paragraph must carry: "${f.volumeSentence}"`, f.ticker);
+      /* 0.46.6: no sentence about what does not exist or is of no use. */
+      const ABSENT = /\b(?:no (?:listed-)?options market|too thin to (?:read|form)|no (?:meaningful )?concentration of (?:put |call )?open interest|no (?:put|call|open-interest) walls?|has no (?:usable )?(?:option|options) chain|options? (?:market|chain) (?:is|are) (?:too )?thin)\b/i;
+      const gone = mine.find(x => ABSENT.test(x));
+      if (gone) add(`${f.ticker}: says what does not exist — leave it out and go to the price facts`, gone.trim());
       if (f.noChain) {
         const lvl = body.match(new RegExp(`\\b${f.ticker}\\b[^.]*\\b(?:put|call)[- ]wall (?:sits )?at \\d[^.]*`, "i"));
         if (lvl) add(`${f.ticker} has no options chain — there is no wall to cite`, lvl[0].trim());

@@ -1020,11 +1020,33 @@
   "hits": [],
   "correct": true
  },
+ "voice:ms.thin-says-absent": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "positioning:CIBR's listed-options market is too thin to read with confidence."
+  ],
+  "correct": true
+ },
  "voice:ms.thin-talks-options": {
   "expect": "flag",
   "flagged": true,
   "hits": [
    "positioning:Implied volatility of 38.2% sits below realised volatility of 45.0%."
+  ],
+  "correct": true
+ },
+ "voice:ms.volume-carried": {
+  "expect": "clean",
+  "flagged": false,
+  "hits": [],
+  "correct": true
+ },
+ "voice:ms.volume-missing": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "positioning:SMH"
   ],
   "correct": true
  },
@@ -1124,7 +1146,6 @@
   "flagged": true,
   "hits": [
    "action:One way to express",
-   "positioning:GRID",
    "view:We are cautious on"
   ],
   "correct": true
@@ -1167,7 +1188,6 @@
   "hits": [
    "action:Ways to express",
    "positioning:In HYG, investors looking to trade the idea have call-wall resistance nearby at 79.",
-   "positioning:JNK",
    "view:We are cautious on"
   ],
   "correct": true

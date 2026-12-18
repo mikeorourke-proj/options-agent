@@ -48,7 +48,12 @@ export default async (request) => {
     const MODEL = MODELS[task] || MODELS.themes;
     const system = systemFor(task, { contra });
     const user = task === "edit" ? text
-      : task === "draft" ? `NOTE MODEL:\n${text}`
+      /* The drafter sees the source (0.46.5). Until now the source reached this
+         function only for the claim checks; the model writing the note saw a
+         one-sentence evidence quote per theme and wrote generic lines — 18 Dec
+         printed "The policy backstop for equities has been withdrawn" with
+         nothing behind it. */
+      : task === "draft" ? `${sourceText ? `SOURCE DOCUMENT:\n${sourceText}\n\n` : ""}NOTE MODEL:\n${text}`
       : task === "transcribe" ? "Transcribe this document."
       : task === "spell" ? `SECTIONS:\n${text}`
       : [

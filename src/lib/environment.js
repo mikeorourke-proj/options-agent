@@ -139,22 +139,20 @@ export function wallSentence(tk, w, { named = false } = {}) {
    gives their distances, and carries no reader action ("investors looking
    to trade the idea…", "scale in opportunistically" are gone). Built here
    so the drafter copies it and the guard can compare. */
+/* STATE WHAT EXISTS (0.46.6): "I would not include lines … stating what
+   doesn't exist." A fund with no chain, no wall or a thin side gets nothing
+   for the missing part — null when there is nothing to say at all. The
+   table and map still show the gaps. */
 export function positioningSentence(tk, spot, vol) {
   const v = vol || {};
-  const hasChain = v.iv30 != null || v.putWall != null || v.callWall != null || Boolean(v.thinPut || v.thinCall);
-  if (!hasChain) return `${tk} has no listed-options market deep enough to show open-interest walls.`;
   const pct = (a, b) => r1(Math.abs(a - b) / b * 100);
   const put = spot > 0 && v.putWall != null && v.putWall < spot ? v.putWall : null;
   const call = spot > 0 && v.callWall != null && v.callWall > spot ? v.callWall : null;
-  const noPut = v.thinPut ? "put open interest below it is too thin to form a wall"
-    : "there is no concentration of put open interest below the last price";
-  const noCall = v.thinCall ? "call open interest above it is too thin to form a wall"
-    : "there is no concentration of call open interest above the last price";
   if (put != null && call != null)
     return `${tk}'s put wall sits at ${put}, ${pct(put, spot)}% below the last price, and its call wall at ${call}, ${pct(call, spot)}% above.`;
-  if (put != null) return `${tk}'s put wall sits at ${put}, ${pct(put, spot)}% below the last price; ${noCall}.`;
-  if (call != null) return `${tk}'s call wall sits at ${call}, ${pct(call, spot)}% above the last price; ${noPut}.`;
-  return `${tk} shows no meaningful concentration of open interest on either side of the last price.`;
+  if (put != null) return `${tk}'s put wall sits at ${put}, ${pct(put, spot)}% below the last price.`;
+  if (call != null) return `${tk}'s call wall sits at ${call}, ${pct(call, spot)}% above the last price.`;
+  return null;
 }
 
 /* "One way to express the view is HYG." / "Ways to express the view include
@@ -285,4 +283,32 @@ export function skewPlain(tk, put25, call25, opener = PLAIN_OPENERS[0]) {
 }
 /* Grades C and X (0.46.3): "Any options chains that come back that are not
    grade A or B we won't write about." The table and map keep the data. */
-export const thinSentence = tk => `${tk}'s listed-options market is too thin to read with confidence.`;
+/* 0.46.6: nothing is said for a thin chain — see positioningSentence. */
+export const thinSentence = () => null;
+
+/* OPTIONS VOLUME (0.46.6): "if put or call volumes are double the 20-day
+   average that is an outsized move worth mentioning." Code-written like the
+   skew sentence. Needs 20 full sessions of history; before the close the
+   comparison is of a partial session against full ones, which can only
+   understate, so a flag raised intraday is still a real one. Scope matches
+   every row of the history: strikes in the chain window, expiries 2 to 100
+   days out. */
+export const VOLUME_MULTIPLE = 2;
+export function volumeSentence(tk, v, now = new Date()) {
+  const h = v?.volHist;
+  if (!h || !(h.days >= 20) || !(h.putAvg > 0) || !(h.callAvg > 0)) return null;
+  const pv = v.putVolToday, cv = v.callVolToday;
+  if (pv == null || cv == null) return null;
+  const rp = pv / h.putAvg, rc = cv / h.callAvg;
+  const et = new Date(now.toLocaleString("en-US", { timeZone: "America/New_York" }));
+  const when = et.getHours() * 60 + et.getMinutes() >= 16 * 60 + 15 ? "today" : "so far today";
+  const n = x => Math.round(x).toLocaleString("en-US");
+  const x = r => r.toFixed(1);
+  if (rp >= VOLUME_MULTIPLE && rc >= VOLUME_MULTIPLE)
+    return `Options volume in ${tk} has run well above normal ${when}: ${n(pv)} puts, ${x(rp)} times their 20-session average, and ${n(cv)} calls, ${x(rc)} times theirs.`;
+  if (rp >= VOLUME_MULTIPLE)
+    return `Put volume in ${tk} has reached ${n(pv)} contracts ${when}, ${x(rp)} times its 20-session average.`;
+  if (rc >= VOLUME_MULTIPLE)
+    return `Call volume in ${tk} has reached ${n(cv)} contracts ${when}, ${x(rc)} times its 20-session average.`;
+  return null;
+}

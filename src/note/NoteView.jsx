@@ -501,6 +501,9 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
           <div><b>25ΔRR</b>the 25-delta call's implied volatility less the 25-delta put's, in volatility points; positive means calls are bid. Skew in the text is described by the put-to-call ratio of the 25-delta volatilities: flat below 1.10, moderate 1.10 to 1.30, steep above 1.30; below 0.95 calls are priced over puts</div>
           <div><b>Options</b>the options liquidity grade, A to X, defined above; the commentary does not discuss the options market of a fund graded C or X, whose figures appear in this table as data only</div>
         </div>
+        <div className="key wide"><b className="h">Key — Options Volume in the Text</b>
+          <div><b>Outsized</b>put or call volume at least twice its average over the last 20 full sessions, counting strikes in the chain window and expiries 2 to 100 days out; grades A and B only</div>
+        </div>
         <div className="key wide"><b className="h">Key — Walls in the Text</b>
           <div><b>Nearby</b>a wall within {NEAR_WALL_PCT}% of the last price; beyond that the note describes it by its distance</div>
           <div><b>Thin</b>a wall holding fewer than {MIN_WALL_OI.toLocaleString("en-US")} contracts is treated as no wall</div>

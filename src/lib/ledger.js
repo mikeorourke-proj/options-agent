@@ -175,8 +175,11 @@ export function toCsv(records) {
 export function recordSeries(tk, liq, v) {
   if (!tk || !v) return;
   const date = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const et = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" }));
   const row = {
     asOf: new Date().toISOString(), grade: liq || null,
+    /* After 4:15 pm New York the session's volume is complete. */
+    final: et.getHours() * 60 + et.getMinutes() >= 16 * 60 + 15,
     put25: v.put25 ?? null, call25: v.call25 ?? null,
     skewRatio: v.put25 > 0 && v.call25 > 0 ? +(v.put25 / v.call25).toFixed(3) : null,
     iv30: v.iv30 ?? null, rr25: v.rr25 ?? null,
@@ -186,4 +189,27 @@ export function recordSeries(tk, liq, v) {
   fetch(`${API}?series=${encodeURIComponent(tk)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date, ...row }) })
     .then(r => RunLog.info("api", "series.recorded", { tk, date, ok: r.ok, skewRatio: row.skewRatio, putVol: row.putVol, callVol: row.callVol }))
     .catch(e => RunLog.info("api", "series.failed", { tk, error: String(e?.message || e) }));
+}
+
+/* OPTIONS VOLUME AGAINST ITS 20-SESSION AVERAGE (0.46.6). Reads the fund's
+   series, averages the last 20 FULL sessions before today, and returns
+   today's figures beside them. Fewer than 20 full sessions → no average,
+   and the note says nothing about volume. */
+export async function volumeHistory(tk, today) {
+  try {
+    const res = await fetch(`${API}?series=${encodeURIComponent(tk)}`);
+    if (!res.ok) return null;
+    const doc = await res.json();
+    const date = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+    const past = Object.values(doc.days || {}).filter(r => r.final && r.date < date && r.putVol != null && r.callVol != null)
+      .sort((a, b) => a.date.localeCompare(b.date)).slice(-20);
+    const out = { days: past.length };
+    if (past.length >= 20) {
+      out.putAvg = Math.round(past.reduce((s, r) => s + r.putVol, 0) / past.length);
+      out.callAvg = Math.round(past.reduce((s, r) => s + r.callVol, 0) / past.length);
+    }
+    RunLog.info("api", "series.history", { tk, fullSessions: past.length, putAvg: out.putAvg ?? null, callAvg: out.callAvg ?? null,
+      putToday: today?.putVolToday ?? null, callToday: today?.callVolToday ?? null });
+    return out;
+  } catch (e) { RunLog.info("api", "series.history.failed", { tk, error: String(e?.message || e) }); return null; }
 }
