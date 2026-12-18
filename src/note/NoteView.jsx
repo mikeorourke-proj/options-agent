@@ -1,3 +1,4 @@
+import { linkName } from "../lib/news.js";
 import { Fragment, useEffect, useRef, useState } from "react";
 import RunLog from "../lib/runlog.js";
 import "../styles/note.css";
@@ -39,7 +40,17 @@ function maxLossText(pr) {
    on every keystroke. */
 /* Lead-in fixed, body editable, accept button per section. Unaccepted
    sections carry a draft rule on screen and print clean either way. */
-function Para({ lead, text, onChange, k, accepted, onAccept }) {
+/* 0.46.10: a cited news story is linked on the publication's name where the
+   summary first names it — no separate source line. */
+function linked(text, src) {
+  const name = linkName(src?.publication);
+  if (!src?.url || !name) return text;
+  const i = String(text || "").toLowerCase().indexOf(name.toLowerCase());
+  if (i < 0) return text;
+  return <>{text.slice(0, i)}<a className="pub" href={src.url} target="_blank" rel="noopener noreferrer">{text.slice(i, i + name.length)}</a>{text.slice(i + name.length)}</>;
+}
+
+function Para({ lead, text, onChange, k, accepted, onAccept, link }) {
   const editable = Boolean(onChange);
   return (
     <p className={`para${editable && !accepted ? " unaccepted" : ""}`} data-k={k}>
@@ -50,7 +61,8 @@ function Para({ lead, text, onChange, k, accepted, onAccept }) {
           "correct" it, against the house rule. */}
       <span className="body" contentEditable={editable} spellCheck={editable} suppressContentEditableWarning
             onInput={() => accepted && onAccept?.(k, false)}
-            onBlur={e => onChange?.(e.currentTarget.innerText)}>{text}</span>
+            key={link ? text : undefined}
+            onBlur={e => onChange?.(e.currentTarget.innerText)}>{link ? linked(text, link) : text}</span>
       {editable && onAccept && text && (
         <button className={`acc${accepted ? " on" : ""}`} contentEditable={false}
                 onClick={() => onAccept(k, !accepted)}
@@ -245,17 +257,9 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
   /* ── pieces, placed differently by the two layouts ─────────────── */
   const Prose = (
     <div className="prose2">
-      <Para lead="Summary:" k="summary" text={prose.summary} onChange={onProse && (v => onProse("summary", v))}
+      <Para lead="Summary:" k="summary" text={prose.summary} link={meta.newsSource} onChange={onProse && (v => onProse("summary", v))}
             accepted={accepted.summary} onAccept={onAccept} />
-      {/* 0.46.9: the news story the note was written from, cited with its link. */}
-      {meta.newsSource && (meta.newsSource.publication || meta.newsSource.url) && (
-        <p className="srcline">Source: {meta.newsSource.publication && <i>{meta.newsSource.publication}</i>}
-          {meta.newsSource.headline && <>{meta.newsSource.publication ? ", " : ""}“{meta.newsSource.headline}”</>}
-          {meta.newsSource.date && <>, {meta.newsSource.date}</>}.
-          {meta.newsSource.url && <> <a href={meta.newsSource.url} target="_blank" rel="noopener noreferrer">{meta.newsSource.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60)}{meta.newsSource.url.replace(/^https?:\/\/(www\.)?/, "").length > 60 ? "…" : ""}</a></>}
-        </p>
-      )}
-      {themeRows.map(t => (
+      {themeRows.filter(t => t.inText !== false).map(t => (
         <Para key={t.id} lead={`${t.subject}.`} k={t.id} text={prose.themes[t.id] || ""}
               onChange={onProse && (v => onProse(t.id, v))}
               accepted={accepted[t.id]} onAccept={onAccept} />

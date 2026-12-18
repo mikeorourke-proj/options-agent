@@ -359,6 +359,29 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
   if (dropped.length) RunLog.info("calc", "note.themes.not.carried", {
     themes: dropped.map(t => t.subject), why: "gated out or unscored — kept out of the header, the draft and the page" });
 
+  /* NOTHING TO SAY, NOT SAID (0.46.11). 18 Dec's AIQ paragraph ended on
+     "sits 50% of the way up from the low of its three-month range, near the
+     middle" — grade C, so no walls or options, and within about 1% of both
+     averages. A fund stays in the text only if it has a positioning
+     sentence, outsized options volume, or a fact that clears the standout
+     floor; otherwise it is in the table and map only. A theme whose funds
+     all drop has no paragraph. The lead theme is always written. */
+  const hasNews = L => {
+    const ok = L.readable ?? /^[AB]$/.test(L.liq || ""), e0 = L.env || {};
+    const e = ok ? e0 : { ...e0, iv30: null, ivOverRv: null };
+    const v = ok ? (L.vol || {}) : { ...(L.vol || {}), rr25: null, put25: null, call25: null };
+    return Boolean(L.positioningSentence || (ok && volumeSentence(L.tk, L.vol)) || standout(e, v).length);
+  };
+  const omitted = [];
+  orderedThemes.forEach((t, i) => {
+    for (const L of t.legs || []) { L.inText = hasNews(L); if (!L.inText) omitted.push(L.tk); }
+    t.inText = (t.legs || []).some(L => L.inText) || !(t.legs || []).length;
+    if (i === 0 && !t.inText) { t.inText = true; if (t.legs?.[0]) { t.legs[0].inText = true; omitted.splice(omitted.indexOf(t.legs[0].tk), 1); } }
+  });
+  if (omitted.length) RunLog.info("calc", "note.text.omitted", { funds: omitted,
+    themes: orderedThemes.filter(t => !t.inText).map(t => t.subject),
+    why: "no positioning sentence, no outsized volume and no standout fact — table and map only" });
+
   const dirs = [...new Set((orderedThemes.length ? orderedThemes : themes).map(t => t.direction))];
   const meta = {
     /* 0.46.7: themes the gate dropped, so the summary leaves them out. */
@@ -420,13 +443,17 @@ export function draftContext(note) {
     contra: Boolean(note.contra),
     title: note.meta.title, subtitle: note.meta.subtitle, date: note.meta.date,
     themesNotInNote: note.meta.notCarried || [],
+    /* 0.46.11: funds in the table only — never named in the text. */
+    fundsInTableOnly: note.themes.flatMap(t => (t.legs || []).filter(L => L.inText === false).map(L => L.tk)),
     /* 0.46.9: cite a news story by name; say "closed" only after the close. */
-    ...(note.meta.newsSource ? { newsSource: { publication: note.meta.newsSource.publication, headline: note.meta.newsSource.headline, date: note.meta.newsSource.date } } : {}),
+    /* 0.46.10: the headline is not passed — headlines name companies, and the
+       note opens on the publication alone. */
+    ...(note.meta.newsSource?.publication ? { newsSource: { publication: note.meta.newsSource.publication } } : {}),
     preparedDuringSession: (() => { const et = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" }));
       const m = et.getHours() * 60 + et.getMinutes(), d = et.getDay(); return d >= 1 && d <= 5 && m >= 570 && m < 960; })(),
     /* No execute window and no hold window: the note names neither. */
     risks: note.risks,
-    themes: note.themes.map(t => ({
+    themes: note.themes.filter(t => t.inText !== false).map(t => ({
       /* STANCE, not direction (0.43.0). The drafter writes the words it is
          given; handed "bearish" it wrote "We are bearish on…". It now sees
          only "constructive" or "cautious". */
@@ -436,7 +463,7 @@ export function draftContext(note) {
          CONDITIONS the paragraph opens on. */
       subject: t.subject, evidence: t.evidence, rationale: t.rationale,
       catalyst: t.catalyst?.description || null, catalystDate: t.catalyst?.date || null,
-      ...(() => { const etfs = (t.legs || []).map(L => {
+      ...(() => { const etfs = (t.legs || []).filter(L => L.inText !== false).map(L => {
         /* WHAT THE DRAFTER IS GIVEN IS WHAT IT WILL WRITE (rule 6), so the
            model it sees contains no entry, no scale band, no weighted
            average, no stop and no risk figure. Until 0.37 it carried all

@@ -218,13 +218,21 @@ export default async (request) => {
          the session is a claim the market has not yet made. */
       let dctx = {}; try { dctx = JSON.parse(text); } catch {}
       const pub = dctx?.newsSource?.publication;
-      const pubRe = pub ? new RegExp(pub.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") : null;
+      const pubRe = pub ? new RegExp(pub.replace(/^the\s+/i, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") : null;
       const CLOSED = /\b(?:closed (?:the (?:week|session|day)|at|on|out)|finished the (?:day|session|week)|settled the (?:day|session))\b/i;
       for (const [k, v] of Object.entries(paras)) {
         const body = pubRe ? String(v || "").split(/(?<=\.)\s+/).filter(x => !pubRe.test(x)).join(" ") : v;
         const h = checkVoice(body);
         if (dctx?.preparedDuringSession) { const m = String(v || "").match(CLOSED); if (m) h.push({ id: "session", msg: "the market is still open — nothing has closed yet today", phrase: m[0] }); }
-        if (pub && k === "summary" && !pubRe.test(String(v || ""))) h.push({ id: "citation", msg: `the source is a news story — cite ${pub} once in the summary`, phrase: "summary" });
+        /* 0.46.10: the summary opens on the publication (its first sentence),
+           and names it once only. */
+        if (pub && k === "summary") {
+          const sv = String(v || ""), first = sv.split(/(?<=\.)\s+/)[0] || "";
+          if (!pubRe.test(first)) h.push({ id: "citation", msg: `the source is a news story — open the summary with "${pub} reported that …"`, phrase: first.slice(0, 60) });
+          else if ((sv.match(new RegExp(pubRe.source, "gi")) || []).length > 1) h.push({ id: "citation", msg: `name ${pub} once only`, phrase: pub });
+          if (/published a story|headlined/i.test(first)) h.push({ id: "citation", msg: "cite the publication, not the headline", phrase: (first.match(/published a story|headlined/i) || [""])[0] });
+        }
+        if (pub && k !== "summary" && pubRe.test(String(v || ""))) h.push({ id: "citation", msg: `${pub} is cited in the summary only`, phrase: pub });
         if (h.length) voice[k] = h;
       }
       /* Whether "scale" is a violation depends on the leg, so this check needs

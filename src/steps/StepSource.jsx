@@ -1,3 +1,4 @@
+import { publicationFromUrl } from "../lib/news.js";
 import { useState } from "react";
 import RunLog from "../lib/runlog.js";
 import LedgerPanel from "./LedgerPanel.jsx";
@@ -142,9 +143,11 @@ export default function StepSource({ parsed, setParsed, onNext }) {
       if (res.attributionFlags?.length)
         RunLog.warn("ui", "possible attribution in output", res.attributionFlags);
 
-      const newsSource = kind === "news" && (news.publication.trim() || news.url.trim())
-        ? { publication: news.publication.trim(), headline: news.headline.trim(), date: news.date.trim(),
-            url: /^https?:\/\//i.test(news.url.trim()) ? news.url.trim() : "" } : null;
+      /* 0.46.10: a blank Publication is filled from the link's domain. */
+      const nUrl = /^https?:\/\//i.test(news.url.trim()) ? news.url.trim() : "";
+      const nPub = news.publication.trim() || publicationFromUrl(nUrl);
+      const newsSource = kind === "news" && (nPub || nUrl)
+        ? { publication: nPub, headline: news.headline.trim(), date: news.date.trim(), url: nUrl } : null;
       if (newsSource) RunLog.info("ui", "source.news", newsSource);
       setParsed({ ...res.parsed, sourceText: text, analystNote: note, model: res.model, contra, newsSource,
                   attributionFlags: res.attributionFlags || [], quotedRejected: res.quotedEvidenceRejected || [] });
@@ -211,7 +214,8 @@ export default function StepSource({ parsed, setParsed, onNext }) {
             <input value={news.publication} onChange={e => setN("publication", e.target.value)} placeholder="Publication" style={{ width: 150 }} />
             <input value={news.headline} onChange={e => setN("headline", e.target.value)} placeholder="Headline (optional)" style={{ flex: "1 1 220px" }} />
             <input value={news.date} onChange={e => setN("date", e.target.value)} placeholder="Date (optional)" style={{ width: 120 }} />
-            <input value={news.url} onChange={e => setN("url", e.target.value)} placeholder="Link (optional)" style={{ flex: "1 1 260px" }} />
+            <input value={news.url} onChange={e => setN("url", e.target.value)} placeholder="Link (optional)" style={{ flex: "1 1 260px" }}
+                   onBlur={e => { if (!news.publication.trim()) { const p = publicationFromUrl(e.target.value); if (p) setN("publication", p); } }} />
           </>}
         </div>
         {kind === "news" && <p className="hint" style={{ marginTop: 4 }}>The note cites the story by publication and headline, and links it when a link is given.</p>}

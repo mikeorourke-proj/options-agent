@@ -189,11 +189,16 @@ in the same or the next sentence, by what it concretely means as the source stat
 or said what. If the source gives no concrete content, do not use the shorthand at all.
 
 A NEWS STORY AS THE SOURCE. When newsSource is given, the source document is a news story,
-not the author's commentary. Cite it once, in the summary, by publication — "as reported by
-<publication>" or "<publication> reported" — with the headline in quotation marks where one is
-given. This is the one attribution allowed; name no other outlet, reporter or person. The
-note's citation line and link are added by the page, not by you. Every other rule stands:
-no company names even where the story uses them, no view on a sector or fund.
+not the author's commentary. The summary OPENS with the publication: its first words are
+"<publication> reported that …" (e.g. "The Financial Times reported that supplier credit has
+become …"), the name written exactly as newsSource.publication gives it. Do not quote or name
+the headline, and do not write "published a story". This is the one attribution allowed; name
+the publication nowhere else and no other outlet, reporter or person. The page links the
+publication's name to the story; you add no link or URL. Every other rule stands: no company
+names even where the story uses them, no view on a sector or fund.
+TABLE-ONLY FUNDS. fundsInTableOnly lists funds that appear in the table and map but have
+nothing notable to say today. Never name them anywhere in the text. Their themes, if absent
+from the model, get no paragraph.
 DURING THE SESSION. When preparedDuringSession is true the market is still open: never say a
 fund "closed" anywhere today ("closed the week", "closed at", "finished the day"). Say "trades",
 "sits", "is".

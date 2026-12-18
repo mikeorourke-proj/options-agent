@@ -265,7 +265,7 @@ td.bar span{display:block;height:7px;background:var(--b);border-radius:2px;min-w
 @media print{body{padding:0}h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
 <h1>Ranking explainer — ${esc(meta.title)}</h1>
-${meta.newsSource ? `<div class="sub">Source: ${esc(meta.newsSource.publication || "")}${meta.newsSource.headline ? `, “${esc(meta.newsSource.headline)}”` : ""}${meta.newsSource.date ? `, ${esc(meta.newsSource.date)}` : ""}${meta.newsSource.url ? ` · <a href="${esc(meta.newsSource.url)}">${esc(meta.newsSource.url)}</a>` : ""}</div>` : ""}
+${meta.newsSource ? `<div class="sub">Source: ${meta.newsSource.url ? `<a href="${esc(meta.newsSource.url)}"><i>${esc(meta.newsSource.publication || "the story")}</i></a>` : `<i>${esc(meta.newsSource.publication || "")}</i>`}${meta.newsSource.headline ? `, “${esc(meta.newsSource.headline)}”` : ""}${meta.newsSource.date ? `, ${esc(meta.newsSource.date)}` : ""}</div>` : ""}
 <div class="sub">${esc(meta.date)} · internal, not for distribution · drafted by ${esc(meta.model || "—")} · generated ${new Date().toLocaleString()}</div>
 
 ${(() => { const ord = etfOrder.map(r => r.themeId); const ts = ord.map(id => themes.find(t => t.id === id)).filter(Boolean);

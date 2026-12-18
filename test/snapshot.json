@@ -2771,7 +2771,7 @@
    "Ways to express the view include HYG and JNK."
   ],
   "drafterFunds": [
-   "HYG,JNK"
+   "HYG"
   ],
   "leadFund": [
    "HYG"
@@ -2824,7 +2824,7 @@
    "Ways to express the view include HYG and JNK."
   ],
   "drafterFunds": [
-   "HYG,JNK"
+   "HYG"
   ],
   "leadFund": [
    "HYG"
@@ -2877,7 +2877,7 @@
    "Ways to express the view include HYG and JNK."
   ],
   "drafterFunds": [
-   "HYG,JNK"
+   "HYG"
   ],
   "leadFund": [
    "HYG"
@@ -2930,7 +2930,7 @@
    "Ways to express the view include HYG and JNK."
   ],
   "drafterFunds": [
-   "HYG,JNK"
+   "HYG"
   ],
   "leadFund": [
    "HYG"
@@ -2983,7 +2983,7 @@
    "Ways to express the view include JNK and HYG."
   ],
   "drafterFunds": [
-   "JNK,HYG"
+   "HYG"
   ],
   "leadFund": [
    "HYG"
@@ -2995,10 +2995,14 @@
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMove",
+   "impliedVersusRealised",
+   "impliedVol",
    "noChain",
+   "oneMonthRange",
    "optionsInText",
    "positionInThreeMonthRange",
    "positioningSentence",
+   "rangeBasis",
    "realisedVol",
    "standoutFacts",
    "threeMonthCloseRange",

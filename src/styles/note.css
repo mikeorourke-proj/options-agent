@@ -301,5 +301,4 @@ table.x th.c { text-align: center; }
 .pm .lab.none { color: #9AA3AE; font-style: italic; font-size: 5.3pt; white-space: nowrap; }
 
 /* 0.46.9: cited news story under the summary. */
-.np .srcline { font-size: 7pt; color: #5A6472; margin: -0.6mm 0 1.6mm; }
-.np .srcline a { color: #0079C1; text-decoration: underline; word-break: break-all; }
+.np .para a.pub { color: #0079C1; text-decoration: underline; font-style: italic; }

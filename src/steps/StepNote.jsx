@@ -75,7 +75,7 @@ export default function StepNote({ parsed, picks, menus, noteState, setNoteState
   };
   /* No "execution" key since 0.38.0 — the note has no such paragraph, and
      leaving it here would make "all accepted" unreachable. */
-  const sectionKeys = ["summary", ...note.themes.map(t => t.id)];
+  const sectionKeys = ["summary", ...note.themes.filter(t => t.inText !== false).map(t => t.id)];
   const acceptedCount = sectionKeys.filter(k => s.accepted?.[k]).length;
   const allAccepted = acceptedCount === sectionKeys.length && sectionKeys.length > 0;
 
@@ -113,7 +113,7 @@ export default function StepNote({ parsed, picks, menus, noteState, setNoteState
       const bySubj = Object.fromEntries(Object.entries(p.themes || {}).map(([k, v]) => [norm(k), v]));
       const themes = {};
       const unmatched = [];
-      for (const th of note.themes) {
+      for (const th of note.themes.filter(t => t.inText !== false)) {
         const hit = bySubj[norm(th.subject)] || bySubj[norm(th.id)]
           || Object.entries(bySubj).find(([k]) => k.includes(norm(th.subject)) || norm(th.subject).includes(k))?.[1];
         /* Belt and braces for the prompt rule (0.42.1): 16 Dec printed "a
