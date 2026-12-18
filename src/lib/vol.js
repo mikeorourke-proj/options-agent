@@ -111,6 +111,16 @@ export function analyzeChain(ticker, contracts = [], spot = 0, now = new Date())
     putWall: null, putWallOI: 0, putWallConc: 0,
     maxPain: null, expiries: [], contracts: 0, note: null,
   };
+  /* TODAY'S OPTIONS VOLUME (0.46.4), across the contracts fetched — strikes
+     inside the chain window, expiries 2 to 100 days out. Same-day and
+     next-day expiries are not fetched, so on SPY and QQQ this misses most
+     of the session's volume; it is recorded to build history, not printed. */
+  let pv = 0, cvv = 0, poi = 0, coi = 0;
+  for (const c of contracts) {
+    const t = c.details?.contract_type, v = c.day?.volume || 0, oi = c.open_interest || 0;
+    if (t === "put") { pv += v; poi += oi; } else if (t === "call") { cvv += v; coi += oi; }
+  }
+  out.putVolToday = pv; out.callVolToday = cvv; out.putOI = poi; out.callOI = coi;
   const list = usable(contracts, now);
   out.contracts = list.length;
   if (!spot || list.length < 30) { out.note = `only ${list.length} usable contracts`; return withDisplay(out, contracts, spot, now); }

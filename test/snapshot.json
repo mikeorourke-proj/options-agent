@@ -994,6 +994,40 @@
   ],
   "correct": true
  },
+ "voice:ms.reported-condition": {
+  "expect": "clean",
+  "flagged": false,
+  "hits": [],
+  "correct": true
+ },
+ "voice:ms.skew-with-plain": {
+  "expect": "clean",
+  "flagged": false,
+  "hits": [],
+  "correct": true
+ },
+ "voice:ms.skew-without-plain": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "positioning:Skew here is steep: 25-delta puts are priced at 36.1% and 25-delta calls at 26.2%."
+  ],
+  "correct": true
+ },
+ "voice:ms.thin-price-only": {
+  "expect": "clean",
+  "flagged": false,
+  "hits": [],
+  "correct": true
+ },
+ "voice:ms.thin-talks-options": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "positioning:Implied volatility of 38.2% sits below realised volatility of 45.0%."
+  ],
+  "correct": true
+ },
  "voice:near.bearish-house": {
   "expect": "flag",
   "flagged": true,
@@ -2577,6 +2611,7 @@
    "impliedVol",
    "noChain",
    "oneMonthRange",
+   "optionsInText",
    "positionInThreeMonthRange",
    "positioningSentence",
    "rangeBasis",
@@ -2655,6 +2690,7 @@
    "impliedVol",
    "noChain",
    "oneMonthRange",
+   "optionsInText",
    "positionInThreeMonthRange",
    "positioningSentence",
    "rangeBasis",
@@ -2707,6 +2743,7 @@
    "impliedVol",
    "noChain",
    "oneMonthRange",
+   "optionsInText",
    "positionInThreeMonthRange",
    "positioningSentence",
    "rangeBasis",
@@ -2759,6 +2796,7 @@
    "impliedVol",
    "noChain",
    "oneMonthRange",
+   "optionsInText",
    "positionInThreeMonthRange",
    "positioningSentence",
    "rangeBasis",
@@ -2811,6 +2849,7 @@
    "impliedVol",
    "noChain",
    "oneMonthRange",
+   "optionsInText",
    "positionInThreeMonthRange",
    "positioningSentence",
    "rangeBasis",
@@ -2863,6 +2902,7 @@
    "impliedVol",
    "noChain",
    "oneMonthRange",
+   "optionsInText",
    "positionInThreeMonthRange",
    "positioningSentence",
    "rangeBasis",
@@ -2913,15 +2953,11 @@
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMove",
-   "impliedVersusRealised",
-   "impliedVol",
    "noChain",
-   "oneMonthRange",
+   "optionsInText",
    "positionInThreeMonthRange",
    "positioningSentence",
-   "rangeBasis",
    "realisedVol",
-   "riskReversal25Delta",
    "standoutFacts",
    "threeMonthCloseRange",
    "ticker",
@@ -2972,6 +3008,7 @@
    "impliedVol",
    "noChain",
    "oneMonthRange",
+   "optionsInText",
    "positionInThreeMonthRange",
    "positioningSentence",
    "rangeBasis",
@@ -3027,6 +3064,7 @@
    "impliedVol",
    "noChain",
    "oneMonthRange",
+   "optionsInText",
    "positionInThreeMonthRange",
    "positioningSentence",
    "rangeBasis",
@@ -3081,6 +3119,7 @@
    "impliedVol",
    "noChain",
    "oneMonthRange",
+   "optionsInText",
    "positionInThreeMonthRange",
    "positioningSentence",
    "rangeBasis",
@@ -3153,15 +3192,11 @@
   "drafterOptions": [],
   "drafterEtfKeys": [
    "averageDailyMove",
-   "impliedVersusRealised",
-   "impliedVol",
    "noChain",
-   "oneMonthRange",
+   "optionsInText",
    "positionInThreeMonthRange",
    "positioningSentence",
-   "rangeBasis",
    "realisedVol",
-   "riskReversal25Delta",
    "standoutFacts",
    "threeMonthCloseRange",
    "ticker",
@@ -3211,6 +3246,7 @@
    "impliedVol",
    "noChain",
    "oneMonthRange",
+   "optionsInText",
    "positionInThreeMonthRange",
    "positioningSentence",
    "rangeBasis",

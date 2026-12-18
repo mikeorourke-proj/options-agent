@@ -330,6 +330,12 @@ export const VOICE_CTX = { themes: [
               positioningSentence: "HYG's put wall sits at 76, 1.2% below the last price, and its call wall at 79, 2.7% above." },
            { ticker: "JNK", wall: { noWall: true, noChain: true }, noChain: true, wallSentence: "JNK has no listed-options market deep enough to show open-interest walls, so there is no wall to frame an entry against.",
              positioningSentence: "JNK has no listed-options market deep enough to show open-interest walls." }] },
+  /* 0.46.3 — a grade A fund with skew, and a grade C fund. */
+  { subject: "Skew", direction: "bearish", etf: { ticker: "AIQ", optionsInText: true, skewBand: "steep",
+      skewPlainSentence: "In plain terms, options that pay off on a sizeable fall in AIQ are priced about 38% higher, measured by implied volatility, than options with a similar chance of paying off on a sizeable rise: the options market is charging a steep premium for protection against a decline.",
+      positioningSentence: "AIQ's put wall sits at 50, 14.5% below the last price; call open interest above it is too thin to form a wall." } },
+  { subject: "Thin", direction: "bearish", etf: { ticker: "CIBR", optionsInText: false,
+      positioningSentence: "CIBR's listed-options market is too thin to read with confidence." } },
 ]};
 
 export const VOICE_CASES = [
@@ -372,6 +378,18 @@ export const VOICE_CASES = [
     body: "Real yields have risen and holders have reduced exposure. GLD's put wall sits at 380, 5.1% below the last price, and its call wall at 405, 1.7% above." },
   { id: "ms.flow-claim-pared", subject: "Grid", expect: "flag",
     body: "Risk appetite has faded, and positions have been pared as demand for the group's shares has thinned. GRID has no listed-options market deep enough to show open-interest walls." },
+  /* 0.46.3 — widely reported industry conditions may be stated plainly. */
+  { id: "ms.reported-condition", subject: "Grid", expect: "clean",
+    body: "Credit strains among neocloud operators have widened, and funding conditions for the group have tightened. GRID has no listed-options market deep enough to show open-interest walls." },
+  /* 0.46.3 — skew must be followed by its plain-English sentence; thin chains are not discussed. */
+  { id: "ms.skew-with-plain", subject: "Skew", expect: "clean",
+    body: "Risk appetite has faded. AIQ's put wall sits at 50, 14.5% below the last price; call open interest above it is too thin to form a wall. Its 25-delta puts are priced at 36.1% and its 25-delta calls at 26.2%. In plain terms, options that pay off on a sizeable fall in AIQ are priced about 38% higher, measured by implied volatility, than options with a similar chance of paying off on a sizeable rise: the options market is charging a steep premium for protection against a decline." },
+  { id: "ms.skew-without-plain", subject: "Skew", expect: "flag",
+    body: "Risk appetite has faded. AIQ's put wall sits at 50, 14.5% below the last price; call open interest above it is too thin to form a wall. Skew here is steep: 25-delta puts are priced at 36.1% and 25-delta calls at 26.2%." },
+  { id: "ms.thin-price-only", subject: "Thin", expect: "clean",
+    body: "Risk appetite has faded. CIBR's listed-options market is too thin to read with confidence. The fund trades 4.2% below its 50-day average." },
+  { id: "ms.thin-talks-options", subject: "Thin", expect: "flag",
+    body: "Risk appetite has faded. CIBR's listed-options market is too thin to read with confidence. Implied volatility of 38.2% sits below realised volatility of 45.0%." },
   /* 0.38.0 — SEED, INSTRUMENT, ENVIRONMENT. The paragraph is: market
      conditions, the view on the market, "One way to express the view is
      <TK>.", the wall sentence copied verbatim, then facts. No entry, no

@@ -10,7 +10,7 @@ import { sanitize, stanceOf } from "./lexicon.js";
 import { SHOW_PAYOFF_FIGURES, PUBLISH_OPTIONS } from "../note/disclosures.js";
 import { orderByExpectancy, TIE_ETF, TIE_OPT, MIN_EV_ON_RISK } from "./ordering.js";
 import { analyzeCorrelation, correlationNote } from "./correlation.js";
-import { wallContext, wallSentence, positioningSentence, expressionSentence, environment, consequentialWalls, orderByWallProximity } from "./environment.js";
+import { wallContext, wallSentence, positioningSentence, expressionSentence, environment, consequentialWalls, orderByWallProximity, skewPlain, skewBand, thinSentence, PLAIN_OPENERS } from "./environment.js";
 import { longExpiry, strikesText } from "./dates.js";
 import { ETF_UNIVERSE } from "../data/etf-universe.js";
 import { issuerFreeSubject } from "./issuers.js";
@@ -186,7 +186,13 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
                vol: v, wall: w, env: environment({ spot: x.price, vol: v, closes: x.closes }),
                wallSentence: wallSentence(x.t, w, { named }),
                /* What the note prints (0.46.0): both walls, no reader action. */
-               positioningSentence: positioningSentence(x.t, x.price, v) };
+               /* Grades A and B are written about; anything thinner gets one
+                  fixed sentence and no options facts (0.46.3). */
+               readable: /^[AB]$/.test((isPrimary ? x.liq : (x.chainLiq || "X")) || ""),
+               positioningSentence: /^[AB]$/.test((isPrimary ? x.liq : (x.chainLiq || "X")) || "")
+                 ? positioningSentence(x.t, x.price, v)
+                 : (v?.iv30 != null || v?.putWall != null || v?.callWall != null) ? thinSentence(x.t)
+                 : positioningSentence(x.t, x.price, v) };
     });
     /* Print order: nearest its wall first (environment.js). The theme's own
        vol/wall/env stay with the LEAD fund — the primary where it is
@@ -379,6 +385,7 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
    rather than recomputing. */
 export function draftContext(note) {
   const usedShared = new Set();
+  let opener = 0;
   return {
     /* The draft has to know it is a fade. Without this the extractor returned
        bearish themes and the drafter wrote them up as ordinary bearish views,
@@ -408,44 +415,51 @@ export function draftContext(note) {
            The last sale is still withheld — it is stale by the time the
            note is read — so distances are sent as percentages and the wall
            as a level. */
-        const w = L.wall, e = L.env || {};
+        const w = L.wall, e0 = L.env || {};
+        /* GRADES A AND B ONLY ARE WRITTEN ABOUT (0.46.3). For a thinner
+           chain the drafter gets no wall, implied volatility, skew or
+           option-implied range — what it is not given it cannot write. The
+           table and map still carry the data. */
+        const ok = L.readable ?? /^[AB]$/.test(L.liq || "");
+        const e = ok ? e0 : { ...e0, iv30: null, ivOverRv: null,
+          ...(e0.rangeBasis === "realised" ? {} : { rangeLo: null, rangeHi: null }) };
+        const v = ok ? (L.vol || {}) : { ...(L.vol || {}), rr25: null, put25: null, call25: null };
         const range = e.rangeLo != null ? `${fmt(e.rangeLo, 0)} to ${fmt(e.rangeHi, 0)}` : null;
+        const sp = ok && v.put25 != null && v.call25 != null
+          ? skewPlain(L.tk, v.put25, v.call25, PLAIN_OPENERS[opener++ % PLAIN_OPENERS.length]) : null;
         return {
           ticker: L.tk,
-          /* Both walls and their distances, verbatim (0.46.0). Built in
-             environment.js; no reader action, whichever way the theme runs. */
+          /* Both walls and their distances, verbatim (0.46.0); for a grade C
+             or X chain, the fixed "too thin to read" sentence (0.46.3). */
           positioningSentence: L.positioningSentence,
           noChain: !(L.vol?.iv30 != null || L.vol?.putWall != null || L.vol?.callWall != null),
-          /* UNITS AND DECIMALS (0.46.1). `fmt` drops trailing zeros, which
-             is right for a level and wrong for a volatility: 17 Dec printed
-             "implied volatility of 48" and "a risk reversal of -10". Every
-             figure now travels as the string it should read as — fixed
-             decimal, unit attached — and rule 6 has the drafter copy it. */
+          optionsInText: ok,
+          /* UNITS AND DECIMALS (0.46.1). Every figure travels as the string
+             it should read as — fixed decimal, unit attached. */
           ...(e.vsMa50Pct != null ? { versusFiftyDayAverage: rel(e.vsMa50Pct) } : {}),
           ...(e.ma200 != null ? { twoHundredDayAverage: fmt(e.ma200), versusTwoHundredDayAverage: rel(e.vsMa200Pct) } : {}),
-          ...(L.vol?.rr25 != null ? { riskReversal25Delta: `${fx(L.vol.rr25, 2)} vol points` } : {}),
-          ...(L.vol?.put25 != null && L.vol?.call25 != null ? { put25DeltaVol: `${fx(L.vol.put25)}%`, call25DeltaVol: `${fx(L.vol.call25)}%` } : {}),
-          oneMonthRange: range,
-          rangeBasis: e.rangeBasis === "realised"
+          ...(v.rr25 != null ? { riskReversal25Delta: `${fx(v.rr25, 2)} vol points` } : {}),
+          ...(v.put25 != null && v.call25 != null ? { put25DeltaVol: `${fx(v.put25)}%`, call25DeltaVol: `${fx(v.call25)}%` } : {}),
+          /* Skew in plain English (0.46.3): copied verbatim right after any
+             mention of the risk reversal or the 25-delta volatilities. The
+             band word is the only way the drafter may characterise skew. */
+          ...(sp ? { skewBand: skewBand(v.put25, v.call25), skewPlainSentence: sp } : {}),
+          ...(range ? { oneMonthRange: range, rangeBasis: e.rangeBasis === "realised"
             ? `realised volatility over ${e.rangeWindow} sessions${e.rangeWindow < 30 ? " — all the history this fund has" : ""}`
-            : "option-implied",
+            : "option-implied" } : {}),
           ...(e.ivOverRv != null ? {
             impliedVol: `${fx(e.iv30)}%`, realisedVol: `${fx(e.rv30)}%`,
             impliedVersusRealised: e.ivOverRv >= 1.1 ? "implied above realised — options are pricing more movement than the tape has delivered"
               : e.ivOverRv <= 0.9 ? "implied below realised — options are pricing less movement than the tape has delivered"
-              : "implied in line with realised" } : {}),
+              : "implied in line with realised" } : e0.rv30 != null ? { realisedVol: `${fx(e0.rv30)}%` } : {}),
           ...(e.avgDailyMovePct != null ? { averageDailyMove: `${fx(e.avgDailyMovePct)}%` } : {}),
-          /* The actual position, not a 20/80 bucket (0.46.1): 17 Dec called
-             SPY at 26% of its range "mid-range". */
+          /* The actual position, not a 20/80 bucket (0.46.1). */
           ...(e.rangePosition != null ? {
             threeMonthCloseRange: `${fmt(e.closeLo)} to ${fmt(e.closeHi)}`,
             positionInThreeMonthRange: `${Math.round(e.rangePosition)}% of the way up from the low (${rangeWords(e.rangePosition)})` } : {}),
-          /* WHAT STANDS OUT (0.46.1). Every paragraph on 17 Dec walked the
-             whole of Exhibit 2 in the same order and the same words. The
-             table carries every figure; the paragraph now carries only the
-             one or two that are unusual for THIS fund, picked here so the
-             choice is the data's and not the drafter's. */
-          standoutFacts: pickStandout(standout(e, L.vol), usedShared),
+          /* WHAT STANDS OUT (0.46.1): only the one or two unusual facts,
+             picked here; options facts only for grades A and B. */
+          standoutFacts: pickStandout(standout(e, v), usedShared),
         };
       });
         /* `etf` stays as the first fund so anything reading the old shape
@@ -453,7 +467,7 @@ export function draftContext(note) {
            sentence names them all. */
         return { etf: etfs[0] || null, etfs };
       })(),
-      vol: t.vol && { rr25: t.vol.rr25, term: t.vol.termSlope },
+      vol: t.vol && (t.legs?.[0]?.readable ?? true) && { rr25: t.vol.rr25, term: t.vol.termSlope },
       /* No option reaches the drafter while options are out of the note
          (PUBLISH_OPTIONS): what it is not given it cannot write. */
       options: (PUBLISH_OPTIONS ? t.options : []).map(o => ({

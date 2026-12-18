@@ -167,3 +167,23 @@ export function toCsv(records) {
       rows.push(cols.map(c => esc(c in l ? l[c] : r[c])).join(","));
   return rows.join("\n");
 }
+
+
+/* DAILY SERIES (0.46.4). Fire-and-forget after every chain read: the
+   25-delta put/call ratio and today's options volume for the fund, keyed by
+   the New York date. Never blocks the screen; a failure is logged only. */
+export function recordSeries(tk, liq, v) {
+  if (!tk || !v) return;
+  const date = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const row = {
+    asOf: new Date().toISOString(), grade: liq || null,
+    put25: v.put25 ?? null, call25: v.call25 ?? null,
+    skewRatio: v.put25 > 0 && v.call25 > 0 ? +(v.put25 / v.call25).toFixed(3) : null,
+    iv30: v.iv30 ?? null, rr25: v.rr25 ?? null,
+    putVol: v.putVolToday ?? null, callVol: v.callVolToday ?? null,
+    putOI: v.putOI ?? null, callOI: v.callOI ?? null,
+  };
+  fetch(`${API}?series=${encodeURIComponent(tk)}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date, ...row }) })
+    .then(r => RunLog.info("api", "series.recorded", { tk, date, ok: r.ok, skewRatio: row.skewRatio, putVol: row.putVol, callVol: row.callVol }))
+    .catch(e => RunLog.info("api", "series.failed", { tk, error: String(e?.message || e) }));
+}

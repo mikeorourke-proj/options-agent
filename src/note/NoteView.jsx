@@ -110,8 +110,12 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
      stay in the ranking explainer. */
   const optRows = (PUBLISH_OPTIONS ? optOrder : []).map(r => ({ t: T[r.themeId], o: T[r.themeId]?.options.find(x => x.id === r.structId) }))
                           .filter(x => x.t && x.o);
-  const mapRows = legRows.filter(l => l.vol?.putWall && l.vol?.callWall && l.price);
-  const unplotted = legRows.filter(l => !(l.vol?.putWall && l.vol?.callWall)).map(l => l.tk);
+  /* ONE-SIDED WALLS PLOT (0.46.3). 18 Dec left AIQ off the map although it
+     had a put wall at 50 — only the call side was too thin. A fund with
+     either wall is plotted; the missing side is marked "no call wall" /
+     "no put wall" where a mirror of the other side would put it. */
+  const mapRows = legRows.filter(l => (l.vol?.putWall || l.vol?.callWall) && l.price);
+  const unplotted = legRows.filter(l => !(l.vol?.putWall || l.vol?.callWall)).map(l => l.tk);
   /* ONLY LEVERED FUNDS THE ANALYST SELECTED (0.40.2). The tool also finds
      levered funds it does not carry (t.levered) and used to print them "for
      reference" — SOXS appeared on 5 Oct beside a theme that had not chosen
@@ -263,7 +267,9 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
       <div className="exh first">Exhibit {exNo("map")}: Positioning Map — {anyMa ? "Price, Walls and 200-Day Average" : "Last Price and Open-Interest Walls"}</div>
       <div className="pm">
         {mapRows.map(l => {
-          const lo = l.vol.putWall, hi = l.vol.callWall, span = hi - lo, pad = span * 0.42;
+          const pw = l.vol.putWall || null, cw = l.vol.callWall || null;
+          const lo = pw ?? +(l.price - (cw - l.price)).toFixed(2), hi = cw ?? +(l.price + (l.price - pw)).toFixed(2);
+          const span = hi - lo, pad = span * 0.42;
           const ma = l.env?.ma200 ?? null;
           const maIn = ma != null ? Math.min(Math.max(ma, lo - span * MA_REACH), hi + span * MA_REACH) : null;
           const off = ma != null && maIn !== ma ? (ma < maIn ? "l" : "r") : null;
@@ -286,8 +292,10 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
             ? (dC < dP ? " lean-r" : " lean-l") : "";
           return <div className={`row${crowded || ma != null ? " crowded" : ""}`} key={l.tk}>
             <span className="tk">{l.tk}</span><div className="ax" />
-            <div className="wall p" style={{ left: X(lo) }} /><span className="lab p" style={{ left: X(lo) }}>{lo}</span>
-            <div className="wall c" style={{ left: X(hi) }} /><span className="lab c" style={{ left: X(hi) }}>{hi}</span>
+            {pw != null ? <><div className="wall p" style={{ left: X(lo) }} /><span className="lab p" style={{ left: X(lo) }}>{lo}</span></>
+              : <span className="lab none" style={{ left: X(lo) }}>no put wall</span>}
+            {cw != null ? <><div className="wall c" style={{ left: X(hi) }} /><span className="lab c" style={{ left: X(hi) }}>{hi}</span></>
+              : <span className="lab none" style={{ left: X(hi) }}>no call wall</span>}
             {ma != null && <>
               <div className="ma" style={{ left: X(maIn) }} />
               <span className={`lab m${maLean}`} style={{ left: X(maIn) }}>
@@ -299,7 +307,7 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
         })}
       </div>
       <div className="src">Put wall green, call wall red, last price ringed{anyMa ? ", 200-day average of closes grey (\u25C2 \u25B8 beyond the scale shown)" : ""}. A wall is the strike holding the most open interest on that side, not a level price is expected to reach or hold.
-        {unplotted.length > 0 && <> {unplotted.join(", ")} {unplotted.length > 1 ? "have" : "has"} no two-sided walls to plot.</>}</div>
+        {unplotted.length > 0 && <> {unplotted.join(", ")} {unplotted.length > 1 ? "have" : "has"} no open-interest walls to plot.</>}</div>
     </div>
   );
 
@@ -342,10 +350,9 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
           <td className="c">{e.vsMa50Pct != null ? pct(e.vsMa50Pct) : "—"}</td>
           <td className="c">{e.iv30 != null || e.rv30 != null ? `${e.iv30 != null ? f(e.iv30, 1) : "—"} / ${e.rv30 != null ? f(e.rv30, 1) : "—"}` : "—"}</td>
           <td className="c">{e.avgDailyMovePct != null ? f(e.avgDailyMovePct, 1) + "%" : "—"}</td>
-          {/* 0.46.0: the two legs of the risk reversal, grades A and B only —
-              on a thin chain the strikes that bracket 25 delta can be far
-              apart and the interpolated levels mean little. */}
-          <td className="c">{v.put25 != null && v.call25 != null && /^[AB]$/.test(l.liq || "") ? `${f(v.put25, 1)} / ${f(v.call25, 1)}` : "—"}</td>
+          {/* 0.46.3: every grade — "the data can be included in the table";
+              the text writes only about grades A and B. */}
+          <td className="c">{v.put25 != null && v.call25 != null ? `${f(v.put25, 1)} / ${f(v.call25, 1)}` : "—"}</td>
           <td className="c">{v.rr25 != null ? (v.rr25 > 0 ? "+" : "") + f(v.rr25) : "—"}</td>
           <td className="c">{l.liq ? `grade ${l.liq}` : "—"}</td></tr>; })}
       </tbody></table>
@@ -490,9 +497,9 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
           <div><b>vs 50-day</b>the last price relative to its 50-day average closing price</div>
           <div><b>IV30 / RV30</b>30-day implied volatility against the volatility realised over the last 30 sessions, annualised</div>
           <div><b>Avg day</b>the average daily close-to-close move over the last 20 sessions</div>
-          <div><b>25Δ Put / Call</b>the implied volatility of the 25-delta put and of the 25-delta call on the first expiry at least 20 days out, interpolated between listed strikes; shown for options grades A and B only</div>
-          <div><b>25ΔRR</b>the 25-delta call's implied volatility less the 25-delta put's, in volatility points; positive means calls are bid</div>
-          <div><b>Options</b>the options liquidity grade, A to X, defined above</div>
+          <div><b>25Δ Put / Call</b>the implied volatility of the 25-delta put and of the 25-delta call on the first expiry at least 20 days out, interpolated between listed strikes; on a grade C chain the strikes either side can be far apart and the figures rest on few trades</div>
+          <div><b>25ΔRR</b>the 25-delta call's implied volatility less the 25-delta put's, in volatility points; positive means calls are bid. Skew in the text is described by the put-to-call ratio of the 25-delta volatilities: flat below 1.10, moderate 1.10 to 1.30, steep above 1.30; below 0.95 calls are priced over puts</div>
+          <div><b>Options</b>the options liquidity grade, A to X, defined above; the commentary does not discuss the options market of a fund graded C or X, whose figures appear in this table as data only</div>
         </div>
         <div className="key wide"><b className="h">Key — Walls in the Text</b>
           <div><b>Nearby</b>a wall within {NEAR_WALL_PCT}% of the last price; beyond that the note describes it by its distance</div>

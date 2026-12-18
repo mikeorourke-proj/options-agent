@@ -249,3 +249,40 @@ export function orderByWallProximity(legs) {
   }
   return [...out, ...none].map(x => x.l);
 }
+
+
+/* SKEW IN PLAIN ENGLISH (0.46.3). Whenever the note quotes the 25-delta put
+   and call volatilities it follows them with what they mean, in words the
+   code writes, so Compliance reviews the wording once and the ratio is
+   computed rather than written by the drafter. The band words are fixed in
+   the Exhibit 2 key: flat under 1.10, moderate 1.10-1.30, steep above 1.30 (0.46.4; was 1.25,
+   which called SPY's ordinary index skew steep)
+   (put-to-call ratio of 25-delta implied volatilities). The opening phrase
+   rotates through the note so two funds never read alike. */
+export const PLAIN_OPENERS = ["In plain terms,", "In other words,", "This means", "Put simply,", "Read plainly,"];
+export function skewBand(put25, call25) {
+  if (!(put25 > 0 && call25 > 0)) return null;
+  const r = put25 / call25;
+  return r > 1.30 ? "steep" : r >= 1.10 ? "moderate" : r > 0.95 ? "flat" : "calls over puts";
+}
+export function skewPlain(tk, put25, call25, opener = PLAIN_OPENERS[0]) {
+  const band = skewBand(put25, call25);
+  if (!band) return null;
+  const r = put25 / call25;
+  const more = Math.round(Math.abs(r - 1) * 100);
+  const o = opener;
+  /* Wording (0.46.4): 25-delta options share a CHANCE of paying off, not a
+     distance — the richer put sits further out — and the comparison is of
+     implied volatility, not dollars. Both now said. */
+  if (band === "steep")
+    return `${o} options that pay off on a sizeable fall in ${tk} are priced about ${more}% higher, measured by implied volatility, than options with a similar chance of paying off on a sizeable rise: the options market is charging a steep premium for protection against a decline.`;
+  if (band === "moderate")
+    return `${o} protection against a sizeable fall in ${tk} is priced about ${more}% higher, measured by implied volatility, than exposure to a rise with a similar chance of paying off, a moderate premium for downside protection.`;
+  if (band === "flat")
+    return `${o} the options market is pricing protection against a decline in ${tk} at about the same implied volatility as exposure to a rise with a similar chance of paying off.`;
+  const up = Math.round((call25 / put25 - 1) * 100);
+  return `${o} options that pay off on a sizeable rise in ${tk} are priced about ${up}% higher, measured by implied volatility, than options with a similar chance of paying off on a sizeable fall: the market is charging a premium for upside exposure.`;
+}
+/* Grades C and X (0.46.3): "Any options chains that come back that are not
+   grade A or B we won't write about." The table and map keep the data. */
+export const thinSentence = tk => `${tk}'s listed-options market is too thin to read with confidence.`;

@@ -296,3 +296,6 @@ table.x th.c { text-align: center; }
 .np.tight .src { margin-top: .5mm; }
 .np.tight .rail .risk { margin-bottom: .7mm; }
 .np.tight .sig { margin-top: 1mm; padding-top: 1mm; }
+
+/* 0.46.3: the missing side of a one-sided fund. */
+.pm .lab.none { color: #9AA3AE; font-style: italic; font-size: 5.3pt; white-space: nowrap; }

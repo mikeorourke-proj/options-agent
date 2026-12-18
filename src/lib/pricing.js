@@ -338,6 +338,9 @@ export function scoreEconomics(pr, legs, spot, v, {
     evRaw: +evRaw.toFixed(2), confidence: +conf.toFixed(3),
     impliedMove: +(mu / sd || 0).toFixed(2), sdPct: +(sd * 100).toFixed(1),
     riskDef, undated, carryDays: Math.round(dToCat),
+    /* 0.46.3: a debit spread whose short leg decays at least as fast as
+       its long leg carries nothing — say so rather than warn. */
+    thetaNonNeg: pr.debit > 0 && pr.theta >= 0,
     /* The clock actually used, reported rather than assumed. The harness
        reads these instead of re-deriving them, so a regression back to
        expiry-based valuation shows up as valuedAtDays jumping to the

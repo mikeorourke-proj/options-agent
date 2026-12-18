@@ -183,6 +183,15 @@ RULES — every one is checked mechanically after you write:
    management, or any event at a single company (an inquiry, a failure, a contract). Where the
    evidence is fundamental, carry only its MARKET consequence in plain terms — "risk appetite
    for the group has faded", "funding conditions have tightened" — or leave it out.
+   REPORTING IS NOT ANALYSIS. Conditions the source states about an industry or group that
+   are widely reported in the financial press — credit strain, funding conditions, export or
+   regulatory action, policy changes — may be STATED as conditions, in one plain sentence:
+   "credit strains among neocloud operators have widened", "export-control uncertainty hangs
+   over the chip group". Repeating widely disseminated news is commentary on market
+   conditions, not research. What turns it into analysis is explaining it: why it is
+   happening, which companies are affected or how badly, what it means for their results,
+   or what it means for prices. Never do any of those. State the condition and move on to
+   the trading data.
 3. FOUR WORDS NEVER APPEAR, in any form, anywhere: bearish, bullish, buy, sell — so also
    buying, selling, buyers, sellers, sell-off. Write "a decline", "pressure", "prices have
    weakened", "risk appetite has faded".
@@ -213,6 +222,14 @@ RULES — every one is checked mechanically after you write:
          given, say whether option-implied or from realised volatility, as rangeBasis
          labels it. With several funds, say which fund each fact belongs to. State facts;
          draw no conclusion about direction and no instruction from them.
+     SKEW IN PLAIN ENGLISH. Wherever you cite a fund's 25-delta risk reversal or its 25-delta
+         put and call volatilities, the very next sentence is that fund's skewPlainSentence,
+         copied EXACTLY. Characterise skew only with the fund's skewBand word (steep,
+         moderate, flat, calls over puts); never call skew "steep" unless skewBand says so.
+   THIN OPTIONS MARKETS. A fund with optionsInText false has an options market too thin to
+   write about: never mention its walls, open interest, implied volatility, skew, risk
+   reversal or option-implied range. Its positioning sentence already says why; give only
+   price facts (averages, range position, realised volatility, average daily move).
    A fund with noChain has no walls and no implied volatility: never give either for it.
 8. THE SUMMARY describes market conditions across the themes. It names no ticker and no level
    and states no view on direction.
@@ -221,7 +238,8 @@ RULES — every one is checked mechanically after you write:
 10. NO REPETITION. A fact common to several themes (implied below realised, a policy backstop
    withdrawn) is stated in full ONCE; elsewhere refer to it briefly or leave it out. The
    summary never repeats a phrase of five words or more from a theme paragraph, or the
-   reverse. The positioning sentences are exempt: they are required verbatim.`;
+   reverse. The positioning sentences and the plain-English skew sentences are exempt: they are
+   required verbatim.`;
 
 /* Transcription exists so that a PDF still produces a SOURCE TEXT the rest of
    the pipeline can police. Handing the PDF straight to the extractor as a
@@ -814,6 +832,8 @@ const REQUIRED = [
   /\b[A-Z]{2,6}(?:'s largest (?:put|call) strike| shows no concentration| has no listed-options market)[\s\S]*?\.(?=\s|$)/g,
   /\bInvestors who prefer a defined-risk expression[\s\S]*?\.(?=\s|$)/g,
   /\bWe are (?:constructive|cautious) on[\s\S]*?\.(?=\s|$)/g,
+  /\b(?:In plain terms,|In other words,|This means|Put simply,|Read plainly,) (?:options that pay off|protection against|the options market is (?:charging|pricing))[\s\S]*?\.(?=\s|$)/g,
+  /\b[A-Z]{2,6}'s listed-options market is too thin to read with confidence\./g,
 ];
 const words = t => String(t || "").toLowerCase().replace(/[^a-z0-9%.\- ]+/g, " ").replace(/\.(?=\s|$)/g, " ").split(/\s+/).filter(Boolean);
 export function checkRepetition(paras) {
@@ -893,6 +913,21 @@ export function checkPositioning(paras, ctx) {
       if (want && !norm(body).includes(norm(want)))
         add(`${f.ticker}: positioning sentence reworded or missing — the paragraph must carry: "${want}"`,
             (body.match(new RegExp(`[^.]*\\b${f.ticker}\\b[^.]*\\b(?:wall|open interest)[^.]*\\.`)) || [f.ticker])[0].trim());
+      /* 0.46.3: skew is followed by its plain-English sentence; "steep"
+         only where the band says so; nothing about a thin chain's options. */
+      const sents = body.split(/(?<=\.)\s+/);
+      const mine = funds.length > 1 ? sents.filter(x => tkRe(f.ticker).test(x)) : sents;
+      const SKEW = /\b(?:25-delta|risk reversal|skew)\b/i;
+      if (f.skewPlainSentence && mine.some(x => SKEW.test(x)) && !norm(body).includes(norm(f.skewPlainSentence)))
+        add(`${f.ticker}: skew is cited without its plain-English sentence — follow it with: "${f.skewPlainSentence}"`,
+            mine.find(x => SKEW.test(x)).trim());
+      if (/\bsteep(?:er|ly)?\b/i.test(mine.join(" ").replace(f.skewPlainSentence || "\u0000", "")) && f.skewBand !== "steep")
+        add(`${f.ticker}: skew described as steep, but its band is ${f.skewBand || "not available"}`, "steep");
+      if (f.optionsInText === false) {
+        const OPT = /\b(?:put wall|call wall|open interest|implied volatility|implied vol|skew|risk reversal|25-delta|option-implied|options are pricing)\b/i;
+        const hit = mine.find(x => OPT.test(x) && !/too thin to read with confidence|has no listed-options market/.test(x));
+        if (hit) add(`${f.ticker}: its options market is grade C or X — the note does not write about it`, hit.trim());
+      }
       if (f.noChain) {
         const lvl = body.match(new RegExp(`\\b${f.ticker}\\b[^.]*\\b(?:put|call)[- ]wall (?:sits )?at \\d[^.]*`, "i"));
         if (lvl) add(`${f.ticker} has no options chain — there is no wall to cite`, lvl[0].trim());

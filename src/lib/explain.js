@@ -85,6 +85,22 @@ export function buildExplainer({ note, menus }) {
       }).join("")}</tbody></table>`;
   };
 
+  /* ETF ORDER ON THE COMPOSITE SCORE (0.46.3). Since 0.46.0 the note orders
+     its funds on score alone (compose.js byGroup), with no tie band. 18 Dec's
+     explainer still said "Sorted on expectancy" and showed SPY (2.27%) above
+     NCLD (4.63%) as a "tie" with a negative gap. Expectancy stays as a
+     column for reference; it no longer sets the order. */
+  const etfOrderBlock = !etfOrder.length ? "" : `<h3>Order — ETF Expression</h3>
+      <p class="lead">Sorted on the composite score (0–1, the weighted components shown under each fund below).
+      Expectancy is one input to that score and is shown for reference; it does not set the order on its own.</p>
+      <table class="k"><thead><tr><th>#</th><th>Fund</th><th>Composite</th><th>Gap to next</th><th>Expectancy</th></tr></thead><tbody>
+      ${etfOrder.map((r, i) => {
+        const nx = etfOrder[i + 1];
+        return `<tr><td class="c">${i + 1}</td><td><b>${esc(r.label)}</b></td><td class="c">${r.score != null ? Number(r.score).toFixed(3) : "—"}</td>
+          <td class="c">${nx && r.score != null && nx.score != null ? (r.score - nx.score).toFixed(3) : "—"}</td>
+          <td class="c">${r.ev != null ? f(r.ev) + "%" : "—"}</td></tr>`;
+      }).join("")}</tbody></table>`;
+
   const themeBlocks = themes.map(t => {
     const m = byId[t.id] || {};
     /* EVERY CARRIED FUND, not just the first (0.42.0). On 1 Dec the note
@@ -140,7 +156,9 @@ export function buildExplainer({ note, menus }) {
         <tr><td>Net</td><td>${o.pricing.net > 0 ? "debit" : "credit"} $${f(Math.abs(o.pricing.net) / 100)} · marks from <b>${esc(o.pricing.priceSource)}</b>${o.pricing.priceSource !== "quote" ? ' <span class="warn">(no bid/ask returned — the economics are indicative)</span>' : ""}</td></tr>
         <tr><td>Max gain / loss</td><td>${o.pricing.uncapped ? "uncapped" : "$" + f(o.pricing.maxGain / 100)} against $${f(o.pricing.risk / 100)}${o.pricing.rr ? ` = <b>${o.pricing.rr}</b> : 1` : ""}</td></tr>
         <tr><td>Breakeven</td><td>${o.pricing.breakevens.join(" / ") || "—"} · POP <b>${f(o.econ.pop, 1)}%</b></td></tr>
-        <tr><td>Carry</td><td>${o.econ.carryPct}% of outlay over ${o.econ.carryDays} days${o.econ.undated ? ' — <span class="warn">no catalyst date, so theta is charged across the whole hold. This is the mechanical reason an undated thesis favours the underlying.</span>' : ""}</td></tr>
+        <tr><td>Carry</td><td>${o.econ.carryPct}% of outlay over ${o.econ.carryDays} days${o.econ.thetaNonNeg
+          ? ' — net time decay is zero or in the position\'s favour at current marks: the short leg sits on steeper skew and decays at least as fast as the long leg'
+          : o.econ.undated ? ' — <span class="warn">no catalyst date, so theta is charged across the whole hold. This is the mechanical reason an undated thesis favours the underlying.</span>' : ""}</td></tr>
         <tr><td>Convexity kept</td><td>${o.econ.convexity} of the modelled move${o.econ.convexity < 0.3 ? " — the structure caps well inside the distribution" : ""}</td></tr>
         <tr><td>Expectancy</td><td class="${o.econ.ev >= 0 ? "ok" : "warn"}"><b>$${f(o.econ.ev / 100)}</b> per contract</td></tr>
         <tr><td>Why this shape</td><td>${esc(o.why)}</td></tr>
@@ -204,7 +222,7 @@ structures are not published — they appear only below), because an implicit or
 carries more weight than an explicit score and the client's judgement is the point. This document is the other
 half of that: everything behind the order, so the desk can argue with it.</p>
 
-${orderBlock("Order — ETF Expression", etfOrder.map(r => ({ label: r.label, v: r.ev })), TIE_ETF, "%")}
+${etfOrderBlock}
 ${derivTable}
 ${orderBlock("Order — Derivatives Expression", optOrder.map(r => ({ label: r.label, v: r.evPerRisk })), TIE_OPT, "")}
 
@@ -222,7 +240,7 @@ ${themeBlocks}
   economics are indicative. The 1σ figure uses 30-day implied volatility, not the traded expiry's.
   <br><br>
   <b>Thresholds are judgement.</b> The weights, the normalisation bands, the tie bands
-  (${TIE_ETF}% and ${TIE_OPT}), the conviction drifts and the per-leg open-interest floor are all set by hand
+  (${TIE_OPT} for the derivatives order), the conviction drifts and the per-leg open-interest floor are all set by hand
   and have not been validated against outcomes. Changing them changes the order.
 </div>
 </body></html>`;

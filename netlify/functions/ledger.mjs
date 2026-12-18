@@ -35,6 +35,30 @@ export default async (request) => {
 
   const url = new URL(request.url);
 
+  /* DAILY SERIES PER FUND (0.46.4). One small document per ticker, one row
+     per date, rewritten on every chain fetch so the last fetch of the day
+     wins. It records the 25-delta put/call ratio and the session's options
+     volume so that skew can later be judged against the fund's own history
+     and volume against its recent average. Internal; never printed. */
+  const seriesTk = url.searchParams.get("series");
+  if (seriesTk) {
+    const tk = seriesTk.toUpperCase().replace(/[^A-Z0-9.]/g, "").slice(0, 10);
+    if (!tk) return json({ error: "bad ticker" }, 400);
+    const k = `series/${tk}`;
+    const doc = (await store.get(k, { type: "json" })) || { ticker: tk, days: {} };
+    if (request.method === "GET") return json(doc);
+    if (request.method === "POST") {
+      let row; try { row = await request.json(); } catch { return json({ error: "body is not JSON" }, 400); }
+      const date = String(row?.date || "").slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: "date is required" }, 400);
+      doc.days[date] = { ...row, date };
+      const keep = Object.keys(doc.days).sort().slice(-400);
+      doc.days = Object.fromEntries(keep.map(d => [d, doc.days[d]]));
+      await store.setJSON(k, doc);
+      return json({ ok: true, ticker: tk, days: keep.length });
+    }
+  }
+
   if (request.method === "GET") {
     /* One entry by key, or the index. The index is stored as a single
        document rather than derived from a list() so the viewer opens in one
