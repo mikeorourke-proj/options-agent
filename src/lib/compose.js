@@ -300,6 +300,30 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
      structure behind them: NCLD (options grade X, "analyst set immediate")
      led every 16 Dec note and named its PDF ahead of a higher-scoring SMH. */
   const byGroup = [...etfOrder].sort((a, b) => b.score - a.score);
+  /* WHO MAY LEAD (0.46.7). The first fund heads the note and names the PDF.
+     On 18 Dec NCLD led again — options grade X, 95 sessions of history, and
+     a score inflated by volatility so extreme that expectancy on risk maxed
+     out. A market-structure note should not open on a fund it can say
+     nothing about the options of. The lead needs options graded A or B or at
+     least six months (126 sessions) of price history; otherwise the
+     highest-scoring fund that qualifies moves to the front and the rest keep
+     score order. */
+  const LEAD_MIN_SESSIONS = 126;
+  const canLead = r => {
+    const t = themes.find(x => x.id === r.themeId);
+    const L = t?.legs?.find(l => l.tk === r.label) || t?.legs?.[0];
+    const n = (menus.find(m => m.id === r.themeId)?.primary?.closes || []).length;
+    return /^[AB]$/.test(L?.liq || "") || n >= LEAD_MIN_SESSIONS;
+  };
+  if (byGroup.length > 1 && !canLead(byGroup[0])) {
+    const i = byGroup.findIndex(canLead);
+    if (i > 0) {
+      const [lead] = byGroup.splice(i, 1);
+      RunLog.info("calc", "note.lead.moved", { from: byGroup[0].label, to: lead.label,
+        why: `needs options grade A/B or ${LEAD_MIN_SESSIONS} sessions of history` });
+      byGroup.unshift(lead);
+    }
+  }
   RunLog.info("calc", "note.order.etf.grouped", {
     order: byGroup.map(r => `${r.label}:${r.score}`),
     excluded: weak.map(w => w.tk) });
@@ -337,6 +361,8 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
 
   const dirs = [...new Set((orderedThemes.length ? orderedThemes : themes).map(t => t.direction))];
   const meta = {
+    /* 0.46.7: themes the gate dropped, so the summary leaves them out. */
+    notCarried: dropped.map(t => t.subject),
     date: settings.date || new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
     ...analystMeta(settings, parsed),
     direction: dirs.length === 1 ? dirs[0] : "mixed",
@@ -391,6 +417,7 @@ export function draftContext(note) {
        whole point of a contra note. */
     contra: Boolean(note.contra),
     title: note.meta.title, subtitle: note.meta.subtitle, date: note.meta.date,
+    themesNotInNote: note.meta.notCarried || [],
     /* No execute window and no hold window: the note names neither. */
     risks: note.risks,
     themes: note.themes.map(t => ({

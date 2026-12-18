@@ -1050,6 +1050,28 @@
   ],
   "correct": true
  },
+ "voice:ms.oblique-company": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "oblique:the latest example"
+  ],
+  "correct": true
+ },
+ "voice:ms.restate-filler": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "restate:a gap that measures"
+  ],
+  "correct": true
+ },
+ "voice:ms.obvious-condition": {
+  "expect": "clean",
+  "flagged": false,
+  "hits": [],
+  "correct": true
+ },
  "voice:near.bearish-house": {
   "expect": "flag",
   "flagged": true,

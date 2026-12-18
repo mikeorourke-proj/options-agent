@@ -43,6 +43,54 @@ function partsTable(parts, score) {
     <tbody>${rows}<tr class="tot"><td colspan="4">Composite</td><td class="c b">${f(score, 3)}</td><td></td></tr></tbody></table>`;
 }
 
+
+/* TLDR (0.46.7): "approximately 120 word TLDR explainers in simple clear
+   vernacular — the idea (not for publication) and the supporting data from
+   options data and ranking methodology." One per carried fund, at the very
+   top. Written by code from the same figures as the tables below, so the
+   summary cannot disagree with the detail. Internal: the idea is stated as
+   the direction it is, which the published note never does. */
+const PLAIN_PART = {
+  evOnRisk: ["the expected gain is large against the most it can lose", "the expected gain is small against the risk"],
+  pop: ["the odds of finishing in profit are high", "the odds of finishing in profit are modest"],
+  convexity: ["it keeps the full move", "it caps the move"],
+  carry: ["it costs little to hold", "time decay eats into it"],
+  exec: ["it is cheap to trade", "trading costs bite"],
+  riskDef: ["the loss is fixed in advance", "the loss rests on a stop, not a fixed debit"],
+};
+export function tldr(t, rank, total, leadScore = null) {
+  const L = (t.legs || [])[0] || {};
+  const tk = L.tk || t.etf?.tk; if (!tk) return "";
+  const sh = t.etf?.share || {}, v = L.vol || {}, e = L.env || {};
+  const grade = L.liq || "?";
+  const dir = t.direction === "bullish" ? "Bullish" : t.direction === "bearish" ? "Bearish" : "Neutral";
+  const why = (t.rationale || t.evidence || "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+  const idea = `<b>The idea.</b> ${dir} on ${esc(t.subject)} through ${esc(tk)}${why ? `: ${esc(why)}` : ""}.`;
+  let opt = "";
+  if (/^[AB]$/.test(grade)) {
+    const bits = [];
+    const px = L.price;
+    if (v.putWall != null && px) bits.push(`the biggest put open interest sits at ${+v.putWall} (${f(Math.abs(v.putWall / px - 1) * 100, 1)}% below)`);
+    if (v.callWall != null && px) bits.push(`the biggest call open interest at ${+v.callWall} (${f(Math.abs(v.callWall / px - 1) * 100, 1)}% above)`);
+    if (e.iv30 != null && e.rv30 != null) bits.push(e.iv30 < e.rv30 * 0.9 ? `options price ${f(e.iv30, 1)}% volatility while the fund has been moving at ${f(e.rv30, 1)}%, so protection is cheap relative to the tape`
+      : e.iv30 > e.rv30 * 1.1 ? `options price ${f(e.iv30, 1)}% volatility against ${f(e.rv30, 1)}% realised, so protection is dear` : `implied and realised volatility are close (${f(e.iv30, 1)}% / ${f(e.rv30, 1)}%)`);
+    if (v.put25 > 0 && v.call25 > 0) { const r = v.put25 / v.call25; bits.push(r > 0.95 ? `puts cost about ${Math.round((r - 1) * 100)}% more than calls` : `calls cost more than puts`); }
+    opt = `<b>What the options say.</b> Grade ${grade} chain: ${bits.join("; ") || "no clear concentration"}.`;
+  } else {
+    /* 0.46.8: a C/X chain says nothing, so its TLDR says nothing about it. */
+    opt = "";
+  }
+
+  const parts = Object.entries(sh.parts || {}).filter(([k]) => PLAIN_PART[k]).map(([k, p]) => ({ k, p, c: p * (WEIGHTS_SCORE[k] || 0) }));
+  const best = [...parts].sort((a, b) => b.c - a.c).slice(0, 2).map(x => PLAIN_PART[x.k][0]);
+  const worst = [...parts].sort((a, b) => a.p - b.p)[0];
+  const odds = sh.pop != null ? ` About ${Math.round(sh.pop)}% odds of profit` + (sh.pStopped != null ? `, ${Math.round(sh.pStopped)}% odds of the stop being hit` : "") + "." : "";
+  const warn = sh.pStopped > 50 ? ` <span class="warn">The stop is more likely hit than not: the fund moves too much for a 5% stop.</span>` : "";
+  const struct = (t.options || []).slice().sort((a, b) => (b.econ?.score ?? 0) - (a.econ?.score ?? 0))[0];
+  const rankTxt = `<b>Why it ranks ${rank} of ${total}.</b> Composite ${sh.score != null ? f(sh.score, 3) : "—"}: ${best.join(" and ") || "no score"}${worst && worst.p < 0.5 ? `, but ${PLAIN_PART[worst.k][1]}` : ""}.${odds}${warn}${rank > 1 && leadScore != null && sh.score > leadScore ? ` It scores above the fund that leads, but a fund needs options graded A or B or six months of history to lead the note.` : ""}${struct ? ` Best structure in the explainer: ${esc(struct.name.toLowerCase())}, ${esc(longExpiry(struct.expiry))}.` : ""}`;
+  return `<div class="tldr"><h4>${esc(tk)} — ${esc(t.subject)}</h4><p>${[idea, opt, rankTxt].filter(Boolean).join(" ")}</p></div>`;
+}
+
 export function buildExplainer({ note, menus }) {
   const byId = Object.fromEntries(menus.map(m => [m.id, m]));
   const { meta, themes, etfOrder, optOrder } = note;
@@ -212,11 +260,14 @@ td.bar span{display:block;height:7px;background:var(--b);border-radius:2px;min-w
 .ok{color:var(--g)}.warn{color:var(--r)}
 .method{background:#F7F9FC;border:1px solid var(--l);border-radius:6px;padding:14px 16px;margin-top:26px;font-size:12px;color:var(--m)}
 .method b{color:#14181F}
+.tldr{border-left:3px solid var(--b);background:#F7F9FC;padding:8px 12px;margin:8px 0 10px}.tldr h4{margin:0 0 4px}.tldr p{margin:0;font-size:12.5px}
 @media print{body{padding:0}h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
 <h1>Ranking explainer — ${esc(meta.title)}</h1>
 <div class="sub">${esc(meta.date)} · internal, not for distribution · drafted by ${esc(meta.model || "—")} · generated ${new Date().toLocaleString()}</div>
 
+${(() => { const ord = etfOrder.map(r => r.themeId); const ts = ord.map(id => themes.find(t => t.id === id)).filter(Boolean);
+  return ts.length ? `<h2>TLDR — the ideas in plain terms (not for publication)</h2>${ts.map((t, i) => tldr(t, i + 1, ts.length, ts[0]?.etf?.share?.score ?? null)).join("")}` : ""; })()}
 <p class="lead">The note itself lists its funds in order and states no criterion (since 0.45.0 the option
 structures are not published — they appear only below), because an implicit order
 carries more weight than an explicit score and the client's judgement is the point. This document is the other

@@ -188,6 +188,18 @@ withdrawn", "the policy put", "the backdrop", "the regime", "the cushion" — mu
 in the same or the next sentence, by what it concretely means as the source states it: who did
 or said what. If the source gives no concrete content, do not use the shorthand at all.
 
+FORECASTS. An outlook may be stated only about broad markets and policy — the equity market as
+a whole, rates, the central bank, a hearing or a regulator ("a retest of the November 20th low
+appears to be developing", "January will bring a new level of scrutiny"). Never forecast a
+sector, a group or a fund.
+NO OBLIQUE COMPANY EVENTS. Never allude to an unnamed company's event — "the latest example",
+"the highest-profile case so far", "one operator", "a major customer". Either the condition
+stands without it or leave it out.
+ONLY WHAT IS IN THE NOTE. The summary covers the themes that have paragraphs. A theme listed in
+themesNotInNote was dropped: never mention its subject or its conditions anywhere.
+NO FILLER. Never follow a figure with a clause that restates what the figure is ("a gap that
+measures how far the price has slipped beneath its trend"). The key defines every figure.
+
 RULES — every one is checked mechanically after you write:
 1. NO VIEW AND NO ACTION. Never state a view on a sector, industry, fund or market's direction:
    no "we are cautious on", "we are constructive on", "we expect", "we see downside", "likely
@@ -525,6 +537,11 @@ export const VOICE_CHECKS = [
      demand for the group's shares has thinned" — nothing in the data says so. */
   { id: "flows", re: /\b(?:holders (?:have )?(?:reduced|trimmed|cut|added|increased)|(?:reduced|trimmed|cut) (?:their )?exposure|positions? (?:have been|has been|were|was) (?:pared|trimmed|cut|reduced|added)|pared (?:back )?(?:positions|exposure)|outflows?|inflows?|demand for (?:the (?:group's |fund's )?|its )?shares)\b/i,
     msg: "a claim about flows or who traded — the note has no flow data; describe prices, ranges and options" },
+  /* 0.46.7: unnamed single-company events, and filler that restates a figure. */
+  { id: "oblique", re: /\b(?:the latest example|(?:the )?highest-profile (?:one|case|example)|one (?:operator|issuer|company|name|lender)|a major customer|a (?:large|major|prominent) (?:operator|issuer|company|name|lender))\b/i,
+    msg: "alludes to an unnamed company's event — state the condition without it or leave it out" },
+  { id: "restate", re: /\b(?:a gap that (?:measures|shows|reflects)|a figure that (?:measures|shows)|which measures how far|a measure of how far)\b/i,
+    msg: "restates what a figure means — the key defines it; cut the clause" },
   { id: "filler", re: /\b(it is worth noting|needless to say|importantly|interestingly)\b/i,
     msg: "filler" },
 ];

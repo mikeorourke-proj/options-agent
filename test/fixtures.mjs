@@ -399,6 +399,13 @@ export const VOICE_CASES = [
     body: "Export-control uncertainty hangs over the chip group. SMH's put wall sits at 400, 14.6% below the last price, and its call wall at 500, 6.8% above. Put volume in SMH has reached 18,154 contracts today, 2.0 times its 20-session average." },
   { id: "ms.volume-missing", subject: "Volume", expect: "flag",
     body: "Export-control uncertainty hangs over the chip group. SMH's put wall sits at 400, 14.6% below the last price, and its call wall at 500, 6.8% above. The fund trades 11.3% below its 200-day average." },
+  /* 0.46.7 — oblique company events and filler are flagged; stated industry conditions are not. */
+  { id: "ms.oblique-company", subject: "Grid", expect: "flag",
+    body: "Funding stress among operators has widened, and the latest example was also the highest-profile one so far. GRID trades near the low of its range." },
+  { id: "ms.restate-filler", subject: "Grid", expect: "flag",
+    body: "Funding stress among operators has widened. GRID trades 9.9% below its 50-day average, a gap that measures how far the price has slipped beneath its trend." },
+  { id: "ms.obvious-condition", subject: "Grid", expect: "clean",
+    body: "The neoclouds are financially floundering, and funding stress across the group has widened. GRID trades near the low of its range." },
   /* 0.38.0 — SEED, INSTRUMENT, ENVIRONMENT. The paragraph is: market
      conditions, the view on the market, "One way to express the view is
      <TK>.", the wall sentence copied verbatim, then facts. No entry, no
