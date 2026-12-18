@@ -1058,6 +1058,20 @@
   ],
   "correct": true
  },
+ "voice:ms.oblique-dominant-supplier": {
+  "expect": "flag",
+  "flagged": true,
+  "hits": [
+   "oblique:the dominant chip supplier"
+  ],
+  "correct": true
+ },
+ "voice:ms.plural-buyers-group-ok-for-oblique": {
+  "expect": "pass",
+  "flagged": false,
+  "hits": [],
+  "correct": true
+ },
  "voice:ms.restate-filler": {
   "expect": "flag",
   "flagged": true,
@@ -1127,7 +1141,6 @@
   "flagged": true,
   "hits": [
    "action:One way to express",
-   "lexicon:sellers",
    "positioning:GLD",
    "view:We are cautious on"
   ],
@@ -1348,7 +1361,6 @@
   "hits": [
    "action:One way to express",
    "instruction:look to sell",
-   "lexicon:sell",
    "positioning:One way to express the view is GLD; the wall leaves no room to scale, so look to sell at current levels.",
    "view:We are cautious on"
   ],
@@ -1432,19 +1444,15 @@
   "correct": true
  },
  "voice:lexicon.sell-off": {
-  "expect": "flag",
-  "flagged": true,
-  "hits": [
-   "lexicon:sell"
-  ],
+  "expect": "clean",
+  "flagged": false,
+  "hits": [],
   "correct": true
  },
  "voice:lexicon.buyers": {
-  "expect": "flag",
-  "flagged": true,
-  "hits": [
-   "lexicon:buyers"
-  ],
+  "expect": "clean",
+  "flagged": false,
+  "hits": [],
   "correct": true
  },
  "voice:lexicon.sold-is-fact": {
@@ -1533,7 +1541,6 @@
   "flagged": true,
   "hits": [
    "instruction:investors should",
-   "lexicon:sell",
    "management:stop-loss"
   ],
   "correct": true

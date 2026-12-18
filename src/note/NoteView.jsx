@@ -78,7 +78,7 @@ function Para({ lead, text, onChange, k, accepted, onAccept, link }) {
 export default function NoteView({ note, layout = "auto", onProse, accepted = {}, onAccept }) {
   const { meta, themes, etfOrder, optOrder, risks, prose } = note;
 
-  /* THE FOUR WORDS, CHECKED ON THE PAGE (0.43.0). The draft is translated
+  /* BEARISH AND BULLISH, CHECKED ON THE PAGE (0.43.0; buy and sell unbanned 0.46.14). The draft is translated
      and the drafter is told, but the analyst edits after both, and risks
      and structure notes arrive by other routes. Everything that prints —
      except the approved disclosures — is checked here, and anything found

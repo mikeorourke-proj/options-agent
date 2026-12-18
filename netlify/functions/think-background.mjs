@@ -221,8 +221,16 @@ export default async (request) => {
       const pubRe = pub ? new RegExp(pub.replace(/^the\s+/i, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") : null;
       const CLOSED = /\b(?:closed (?:the (?:week|session|day)|at|on|out)|finished the (?:day|session|week)|settled the (?:day|session))\b/i;
       for (const [k, v] of Object.entries(paras)) {
-        const body = pubRe ? String(v || "").split(/(?<=\.)\s+/).filter(x => !pubRe.test(x)).join(" ") : v;
-        const h = checkVoice(body);
+        /* 0.46.12: the cited sentence is exempt from the ATTRIBUTION check
+           only. Until now the whole sentence skipped every check, so 18 Dec's
+           "The Financial Times reported that the largest buyers of AI chips…"
+           passed the lexicon check that flagged "buyers" two paragraphs on. */
+        const h = checkVoice(v);
+        if (pubRe) {
+          const rest = String(v || "").split(/(?<=\.)\s+/).filter(x => !pubRe.test(x)).join(" ");
+          const restAttr = checkVoice(rest).some(x => x.id === "attribution");
+          for (let i = h.length - 1; i >= 0; i--) if (h[i].id === "attribution" && !restAttr) h.splice(i, 1);
+        }
         if (dctx?.preparedDuringSession) { const m = String(v || "").match(CLOSED); if (m) h.push({ id: "session", msg: "the market is still open — nothing has closed yet today", phrase: m[0] }); }
         /* 0.46.10: the summary opens on the publication (its first sentence),
            and names it once only. */

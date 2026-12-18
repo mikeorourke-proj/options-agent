@@ -58,7 +58,7 @@ Return ONLY a JSON object, no preamble, no markdown fences:
     }
   ],
   "primaryThemeId": "<id of the theme carrying the piece's main argument>",
-  "risks": ["<2-4 short phrases naming market conditions or events that would shift positioning. Printed on the note under 'What Could Shift Positioning' (0.46.0), so: market-level only — policy, liquidity, volatility, flows, a level reclaimed or lost — never an event at a single company (an inquiry, a failure, a contract, a product) and never earnings, demand, margins or valuation; and never the words bearish, bullish, buy or sell in any form (no sell-off, no buyers); and never a word that is also a fund ticker — 16 Dec printed 'Spy scandal resolved quickly' beside SPY; write 'the chip-smuggling inquiry' or similar; and name the concrete thing, not a shorthand for it — 'the central bank cutting rates in response to equity weakness', not 'Fed easing that restores the policy put'>"]
+  "risks": ["<2-4 short phrases naming market conditions or events that would shift positioning. Printed on the note under 'What Could Shift Positioning' (0.46.0), so: market-level only — policy, liquidity, volatility, flows, a level reclaimed or lost — never an event at a single company (an inquiry, a failure, a contract, a product) and never earnings, demand, margins or valuation; and never the words bearish or bullish in any form; and never a word that is also a fund ticker — 16 Dec printed 'Spy scandal resolved quickly' beside SPY; write 'the chip-smuggling inquiry' or similar; and name the concrete thing, not a shorthand for it — 'the central bank cutting rates in response to equity weakness', not 'Fed easing that restores the policy put'>"]
 }
 
 CRITICAL RULES
@@ -207,7 +207,9 @@ a whole, rates, the central bank, a hearing or a regulator ("a retest of the Nov
 appears to be developing", "January will bring a new level of scrutiny"). Never forecast a
 sector, a group or a fund.
 NO OBLIQUE COMPANY EVENTS. Never allude to an unnamed company's event — "the latest example",
-"the highest-profile case so far", "one operator", "a major customer". Either the condition
+"the highest-profile case so far", "one operator", "a major customer" — and never describe one
+company in place of its name: "the dominant chip supplier", "the leading GPU maker", "its largest
+customer". Describe the group instead: "chip suppliers", "the largest buyers of AI chips". Either the condition
 stands without it or leave it out.
 ONLY WHAT IS IN THE NOTE. The summary covers the themes that have paragraphs. A theme listed in
 themesNotInNote was dropped: never mention its subject or its conditions anywhere.
@@ -234,9 +236,8 @@ RULES — every one is checked mechanically after you write:
    happening, which companies are affected or how badly, what it means for their results,
    or what it means for prices. Never do any of those. State the condition and move on to
    the trading data.
-3. FOUR WORDS NEVER APPEAR, in any form, anywhere: bearish, bullish, buy, sell — so also
-   buying, selling, buyers, sellers, sell-off. Write "a decline", "pressure", "prices have
-   weakened", "risk appetite has faded".
+3. TWO WORDS NEVER APPEAR, in any form, anywhere: bearish, bullish. (Buy, sell, buyers, sellers
+   and sell-off are allowed since 0.46.14 — as description, never as an instruction.)
    NO FLOW CLAIMS. The model holds no flow, volume-by-holder or positioning-change data, so never
    say who traded or that money moved: no "holders reduced exposure", "positions were pared",
    "outflows", "inflows", "demand for the shares thinned". Describe prices, ranges and options
@@ -528,11 +529,11 @@ export const VOICE_CHECKS = [
      are leg mechanics rather than a statement of the view. */
   { id: "position", re: /\bwe would\s+(?:be\s+|go\s+)?(short|long)\b/i,
     msg: "state the view as constructive or cautious, not short or long" },
-  /* THE FOUR WORDS (0.43.0): "Bearish, Bullish, Buy, Sell should never
-     appear." Every form, and "sell-off". Kept in step with BANNED in
+  /* THE TWO WORDS (0.43.0; narrowed 0.46.14): bearish and bullish never
+     appear. Buy, sell and sell-off were unbanned by the author on 18 Dec. Kept in step with BANNED in
      src/lib/lexicon.js, which the page itself checks before printing. */
-  { id: "lexicon", re: /\b(?:bear(?:ish(?:ly|ness)?)|bull(?:ish(?:ly|ness)?)|buy(?:s|ing|ers?)?|sell(?:s|ing|ers?)?|sell-?offs?)\b/i,
-    msg: "bearish, bullish, buy and sell never appear — say constructive or cautious, or describe the market action" },
+  { id: "lexicon", re: /\b(?:bear(?:ish(?:ly|ness)?)|bull(?:ish(?:ly|ness)?))\b/i,
+    msg: "bearish and bullish never appear — describe the market action" },
   /* MARKET STRUCTURE (0.46.0). The note may not state a view on direction
      or offer a way to act — that combination with an industry is what the
      research definition captures. */
@@ -553,7 +554,7 @@ export const VOICE_CHECKS = [
   { id: "flows", re: /\b(?:holders (?:have )?(?:reduced|trimmed|cut|added|increased)|(?:reduced|trimmed|cut) (?:their )?exposure|positions? (?:have been|has been|were|was) (?:pared|trimmed|cut|reduced|added)|pared (?:back )?(?:positions|exposure)|outflows?|inflows?|demand for (?:the (?:group's |fund's )?|its )?shares)\b/i,
     msg: "a claim about flows or who traded — the note has no flow data; describe prices, ranges and options" },
   /* 0.46.7: unnamed single-company events, and filler that restates a figure. */
-  { id: "oblique", re: /\b(?:the latest example|(?:the )?highest-profile (?:one|case|example)|one (?:operator|issuer|company|name|lender)|a major customer|a (?:large|major|prominent) (?:operator|issuer|company|name|lender))\b/i,
+  { id: "oblique", re: /\b(?:the latest example|(?:the )?highest-profile (?:one|case|example)|one (?:operator|issuer|company|name|lender)|a major customer|a (?:large|major|prominent) (?:operator|issuer|company|name|lender)|the (?:dominant|leading|largest|biggest|top|main|key) (?:[a-z-]+ ){0,2}(?:supplier|maker|vendor|producer|manufacturer|customer|buyer|lender|provider|operator|company)(?!s)|(?:its|their) (?:main|key|largest|biggest|dominant) (?:supplier|customer|buyer|lender))\b/i,
     msg: "alludes to an unnamed company's event — state the condition without it or leave it out" },
   { id: "restate", re: /\b(?:a gap that (?:measures|shows|reflects)|a figure that (?:measures|shows)|which measures how far|a measure of how far)\b/i,
     msg: "restates what a figure means — the key defines it; cut the clause" },

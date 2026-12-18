@@ -20,18 +20,19 @@
 export const STANCE = { bullish: "constructive", bearish: "cautious", neutral: "neutral", mixed: "mixed" };
 export const stanceOf = d => STANCE[String(d || "").toLowerCase()] || String(d || "");
 
-/* Every form of the four words, and "sell-off", which carries one of them.
-   "Sold" and "bought" are past facts about the market ("foreign holders
-   sold Treasuries"), not a view or an instruction, and are let through. */
-export const BANNED = /\b(?:bear(?:ish(?:ly|ness)?)|bull(?:ish(?:ly|ness)?)|buy(?:s|ing|ers?)?|sell(?:s|ing|ers?)?|sell-?offs?)\b/gi;
+/* BEARISH AND BULLISH ONLY (0.46.14). Buy, sell, buyers, sellers and
+   sell-off were banned from 0.43.0; the author unbanned them on 18 Dec —
+   the note makes no recommendation, so the words describe the market, not
+   an instruction. Bearish and bullish still read as a rating and stay out.
+   Instructions ("look to buy") are still caught by the separate
+   instruction and action checks. */
+export const BANNED = /\b(?:bear(?:ish(?:ly|ness)?)|bull(?:ish(?:ly|ness)?))\b/gi;
 
 export function bannedIn(text) {
   return [...new Set((String(text || "").match(BANNED) || []).map(w => w.toLowerCase()))];
 }
 
-/* What can be translated safely is translated; buy and sell cannot be —
-   "buy" has no neutral synonym that keeps the sentence true — so they are
-   left for the analyst, who is shown them before printing. */
+/* Bearish and bullish are translated to cautious and constructive. */
 export function sanitize(text) {
   if (!text) return text;
   return String(text)
@@ -39,8 +40,6 @@ export function sanitize(text) {
     .replace(/\bWe are bullish on\b/g, "We are constructive on")
     .replace(/\bbearish\b/g, "cautious").replace(/\bBearish\b/g, "Cautious")
     .replace(/\bbullish\b/g, "constructive").replace(/\bBullish\b/g, "Constructive")
-    .replace(/\bsell-?offs\b/g, "declines").replace(/\bSell-?offs\b/g, "Declines")
-    .replace(/\bsell-?off\b/g, "decline").replace(/\bSell-?off\b/g, "Decline")
     .replace(/\ba maximum gain of uncapped/gi, "an uncapped maximum gain");
 }
 

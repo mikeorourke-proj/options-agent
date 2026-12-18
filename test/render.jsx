@@ -83,10 +83,10 @@ for (const [label, o, l] of [["options + levered", true, true], ["shares only, l
      risks are on page 2; on one page both are on page 1. */
   const pageHtml = html.split(/class="page[ "]/).slice(1);
   const onPage = (re, n) => re.test(pageHtml[n - 1] || "");
-  /* 0.43.0: the four words never print outside the approved disclosures. */
+  /* 0.43.0, narrowed 0.46.14: bearish and bullish never print outside the approved disclosures. */
   const body = text.split("IMPORTANT DISCLOSURES APPENDIX")[0];
-  need("no bearish/bullish/buy/sell before the disclosures",
-       !/\b(?:bear(?:ish)?|bull(?:ish)?|buy(?:s|ing|ers?)?|sell(?:s|ing|ers?)?|sell-?offs?)\b/i.test(body));
+  need("no bearish/bullish before the disclosures",
+       !/\b(?:bearish|bullish)\b/i.test(body));
   /* 0.46.0: market structure — the header carries no stance at all. */
   need("market-structure label in the header", /MARKET STRUCTURE/.test(text) && !/CAUTIOUS|CONSTRUCTIVE|BEARISH|BULLISH/.test(text));
   need("disclosure describes market-structure commentary", text.includes("does not analyse the business or prospects of any company or industry"));

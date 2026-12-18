@@ -402,6 +402,11 @@ export const VOICE_CASES = [
   /* 0.46.7 — oblique company events and filler are flagged; stated industry conditions are not. */
   { id: "ms.oblique-company", subject: "Grid", expect: "flag",
     body: "Funding stress among operators has widened, and the latest example was also the highest-profile one so far. GRID trades near the low of its range." },
+  /* 0.46.12: a company described instead of named (18 Dec, FT note). */
+  { id: "ms.oblique-dominant-supplier", subject: "Grid", expect: "flag",
+    body: "Smaller operators have relied on supplier financing, with the dominant chip supplier effectively acting as their financier. GRID trades near the low of its range." },
+  { id: "ms.plural-buyers-group-ok-for-oblique", subject: "Grid", expect: "pass",
+    body: "Payment windows for the largest chip purchasers now stretch up to a year. GRID trades near the low of its range." },
   { id: "ms.restate-filler", subject: "Grid", expect: "flag",
     body: "Funding stress among operators has widened. GRID trades 9.9% below its 50-day average, a gap that measures how far the price has slipped beneath its trend." },
   { id: "ms.obvious-condition", subject: "Grid", expect: "clean",
@@ -499,9 +504,11 @@ export const VOICE_CASES = [
   /* 0.43.0: bearish, bullish, buy and sell never appear. */
   { id: "lexicon.bearish-view", subject: "Gold", expect: "flag",
     body: "Real yields are rising and haven demand is fading. We are bearish on gold. One way to express the view is GLD. Investors looking to trade the idea have call-wall resistance nearby at 405." },
-  { id: "lexicon.sell-off", section: "summary", expect: "flag",
+  /* 0.46.14: buy, sell and sell-off unbanned; bearish and bullish stay. */
+  { id: "lexicon.sell-off", section: "summary", expect: "clean",
     body: "The sell-off in chip names has broadened to the index." },
-  { id: "lexicon.buyers", section: "summary", expect: "flag",
+  /* 0.46.13: buyers and sellers are allowed — the note makes no recommendation. */
+  { id: "lexicon.buyers", section: "summary", expect: "clean",
     body: "Foreign buyers have stepped back from the long end." },
   { id: "lexicon.sold-is-fact", section: "summary", expect: "clean",
     body: "Foreign holders sold Treasuries through the quarter, and the long end has cheapened." },
