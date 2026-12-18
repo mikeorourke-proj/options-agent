@@ -363,6 +363,8 @@ export function composeNote({ parsed, picks, menus, settings = {} }) {
   const meta = {
     /* 0.46.7: themes the gate dropped, so the summary leaves them out. */
     notCarried: dropped.map(t => t.subject),
+    /* 0.46.9: a news story used as the source is cited, with its link. */
+    newsSource: parsed?.newsSource || null,
     date: settings.date || new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
     ...analystMeta(settings, parsed),
     direction: dirs.length === 1 ? dirs[0] : "mixed",
@@ -418,6 +420,10 @@ export function draftContext(note) {
     contra: Boolean(note.contra),
     title: note.meta.title, subtitle: note.meta.subtitle, date: note.meta.date,
     themesNotInNote: note.meta.notCarried || [],
+    /* 0.46.9: cite a news story by name; say "closed" only after the close. */
+    ...(note.meta.newsSource ? { newsSource: { publication: note.meta.newsSource.publication, headline: note.meta.newsSource.headline, date: note.meta.newsSource.date } } : {}),
+    preparedDuringSession: (() => { const et = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" }));
+      const m = et.getHours() * 60 + et.getMinutes(), d = et.getDay(); return d >= 1 && d <= 5 && m >= 570 && m < 960; })(),
     /* No execute window and no hold window: the note names neither. */
     risks: note.risks,
     themes: note.themes.map(t => ({

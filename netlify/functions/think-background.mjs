@@ -212,7 +212,21 @@ export default async (request) => {
       const paras = { summary: parsed.summary, ...(parsed.themes || {}) };
       /* The drafter's title is checked like the prose (0.46.0). */
       if (parsed.title) { const h = checkVoice(parsed.title); if (h.length) voice.title = h; }
-      for (const [k, v] of Object.entries(paras)) { const h = checkVoice(v); if (h.length) voice[k] = h; }
+      /* 0.46.9: a cited news story is the one attribution allowed — the
+         sentence naming its publication is exempt from the attribution
+         check; anything else attributed still flags. And "closed" during
+         the session is a claim the market has not yet made. */
+      let dctx = {}; try { dctx = JSON.parse(text); } catch {}
+      const pub = dctx?.newsSource?.publication;
+      const pubRe = pub ? new RegExp(pub.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i") : null;
+      const CLOSED = /\b(?:closed (?:the (?:week|session|day)|at|on|out)|finished the (?:day|session|week)|settled the (?:day|session))\b/i;
+      for (const [k, v] of Object.entries(paras)) {
+        const body = pubRe ? String(v || "").split(/(?<=\.)\s+/).filter(x => !pubRe.test(x)).join(" ") : v;
+        const h = checkVoice(body);
+        if (dctx?.preparedDuringSession) { const m = String(v || "").match(CLOSED); if (m) h.push({ id: "session", msg: "the market is still open — nothing has closed yet today", phrase: m[0] }); }
+        if (pub && k === "summary" && !pubRe.test(String(v || ""))) h.push({ id: "citation", msg: `the source is a news story — cite ${pub} once in the summary`, phrase: "summary" });
+        if (h.length) voice[k] = h;
+      }
       /* Whether "scale" is a violation depends on the leg, so this check needs
          the model the draft was written from, not just the paragraph. */
       try {

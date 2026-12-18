@@ -247,6 +247,14 @@ export default function NoteView({ note, layout = "auto", onProse, accepted = {}
     <div className="prose2">
       <Para lead="Summary:" k="summary" text={prose.summary} onChange={onProse && (v => onProse("summary", v))}
             accepted={accepted.summary} onAccept={onAccept} />
+      {/* 0.46.9: the news story the note was written from, cited with its link. */}
+      {meta.newsSource && (meta.newsSource.publication || meta.newsSource.url) && (
+        <p className="srcline">Source: {meta.newsSource.publication && <i>{meta.newsSource.publication}</i>}
+          {meta.newsSource.headline && <>{meta.newsSource.publication ? ", " : ""}“{meta.newsSource.headline}”</>}
+          {meta.newsSource.date && <>, {meta.newsSource.date}</>}.
+          {meta.newsSource.url && <> <a href={meta.newsSource.url} target="_blank" rel="noopener noreferrer">{meta.newsSource.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 60)}{meta.newsSource.url.replace(/^https?:\/\/(www\.)?/, "").length > 60 ? "…" : ""}</a></>}
+        </p>
+      )}
       {themeRows.map(t => (
         <Para key={t.id} lead={`${t.subject}.`} k={t.id} text={prose.themes[t.id] || ""}
               onChange={onProse && (v => onProse(t.id, v))}

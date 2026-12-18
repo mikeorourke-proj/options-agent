@@ -40,6 +40,12 @@ export default function StepSource({ parsed, setParsed, onNext }) {
   const [transcribed, setTranscribed] = useState(null);
   const [stalled, setStalled] = useState(null);
   const [contra, setContra] = useState(false);
+  /* NEWS STORIES (0.46.9): "there will be times I may plug a news story in as
+     the text - when that happens - the write up should cite the story and
+     include the hyperlink if I provide it." */
+  const [kind, setKind] = useState("commentary");
+  const [news, setNews] = useState({ publication: "", headline: "", date: "", url: "" });
+  const setN = (k, v) => setNews(n => ({ ...n, [k]: v }));
 
   function loadSample(key) {
     setText(SAMPLES[key]); setFileName(null); setTranscribed(null); setErr(null);
@@ -136,7 +142,11 @@ export default function StepSource({ parsed, setParsed, onNext }) {
       if (res.attributionFlags?.length)
         RunLog.warn("ui", "possible attribution in output", res.attributionFlags);
 
-      setParsed({ ...res.parsed, sourceText: text, analystNote: note, model: res.model, contra,
+      const newsSource = kind === "news" && (news.publication.trim() || news.url.trim())
+        ? { publication: news.publication.trim(), headline: news.headline.trim(), date: news.date.trim(),
+            url: /^https?:\/\//i.test(news.url.trim()) ? news.url.trim() : "" } : null;
+      if (newsSource) RunLog.info("ui", "source.news", newsSource);
+      setParsed({ ...res.parsed, sourceText: text, analystNote: note, model: res.model, contra, newsSource,
                   attributionFlags: res.attributionFlags || [], quotedRejected: res.quotedEvidenceRejected || [] });
       t.end({ themes: res.parsed.themes.length, model: res.model, tokens: res.usage });
       onNext();
@@ -191,6 +201,20 @@ export default function StepSource({ parsed, setParsed, onNext }) {
 
         <textarea spellCheck="true" value={text} onChange={e => setText(e.target.value)} style={{ minHeight: 210 }}
           placeholder="Paste the note or story here…" />
+
+        <div className="row" style={{ marginTop: 8, gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <span className="legtoggle" title="A news story is cited in the note, with its link.">
+            <button className={kind === "commentary" ? "on" : ""} onClick={() => setKind("commentary")}>my commentary</button>
+            <button className={kind === "news" ? "on" : ""} onClick={() => setKind("news")}>news story</button>
+          </span>
+          {kind === "news" && <>
+            <input value={news.publication} onChange={e => setN("publication", e.target.value)} placeholder="Publication" style={{ width: 150 }} />
+            <input value={news.headline} onChange={e => setN("headline", e.target.value)} placeholder="Headline (optional)" style={{ flex: "1 1 220px" }} />
+            <input value={news.date} onChange={e => setN("date", e.target.value)} placeholder="Date (optional)" style={{ width: 120 }} />
+            <input value={news.url} onChange={e => setN("url", e.target.value)} placeholder="Link (optional)" style={{ flex: "1 1 260px" }} />
+          </>}
+        </div>
+        {kind === "news" && <p className="hint" style={{ marginTop: 4 }}>The note cites the story by publication and headline, and links it when a link is given.</p>}
 
         {transcribed && (
           <div className="note" style={{ marginTop: 10 }}>

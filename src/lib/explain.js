@@ -64,7 +64,8 @@ export function tldr(t, rank, total, leadScore = null) {
   const sh = t.etf?.share || {}, v = L.vol || {}, e = L.env || {};
   const grade = L.liq || "?";
   const dir = t.direction === "bullish" ? "Bullish" : t.direction === "bearish" ? "Bearish" : "Neutral";
-  const why = (t.rationale || t.evidence || "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+  const why0 = (t.rationale || t.evidence || "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+  const why = /^[A-Z][a-z]/.test(why0) ? why0[0].toLowerCase() + why0.slice(1) : why0;
   const idea = `<b>The idea.</b> ${dir} on ${esc(t.subject)} through ${esc(tk)}${why ? `: ${esc(why)}` : ""}.`;
   let opt = "";
   if (/^[AB]$/.test(grade)) {
@@ -264,6 +265,7 @@ td.bar span{display:block;height:7px;background:var(--b);border-radius:2px;min-w
 @media print{body{padding:0}h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
 <h1>Ranking explainer — ${esc(meta.title)}</h1>
+${meta.newsSource ? `<div class="sub">Source: ${esc(meta.newsSource.publication || "")}${meta.newsSource.headline ? `, “${esc(meta.newsSource.headline)}”` : ""}${meta.newsSource.date ? `, ${esc(meta.newsSource.date)}` : ""}${meta.newsSource.url ? ` · <a href="${esc(meta.newsSource.url)}">${esc(meta.newsSource.url)}</a>` : ""}</div>` : ""}
 <div class="sub">${esc(meta.date)} · internal, not for distribution · drafted by ${esc(meta.model || "—")} · generated ${new Date().toLocaleString()}</div>
 
 ${(() => { const ord = etfOrder.map(r => r.themeId); const ts = ord.map(id => themes.find(t => t.id === id)).filter(Boolean);

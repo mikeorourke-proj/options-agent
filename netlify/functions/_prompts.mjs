@@ -188,6 +188,15 @@ withdrawn", "the policy put", "the backdrop", "the regime", "the cushion" — mu
 in the same or the next sentence, by what it concretely means as the source states it: who did
 or said what. If the source gives no concrete content, do not use the shorthand at all.
 
+A NEWS STORY AS THE SOURCE. When newsSource is given, the source document is a news story,
+not the author's commentary. Cite it once, in the summary, by publication — "as reported by
+<publication>" or "<publication> reported" — with the headline in quotation marks where one is
+given. This is the one attribution allowed; name no other outlet, reporter or person. The
+note's citation line and link are added by the page, not by you. Every other rule stands:
+no company names even where the story uses them, no view on a sector or fund.
+DURING THE SESSION. When preparedDuringSession is true the market is still open: never say a
+fund "closed" anywhere today ("closed the week", "closed at", "finished the day"). Say "trades",
+"sits", "is".
 FORECASTS. An outlook may be stated only about broad markets and policy — the equity market as
 a whole, rates, the central bank, a hearing or a regulator ("a retest of the November 20th low
 appears to be developing", "January will bring a new level of scrutiny"). Never forecast a
@@ -229,7 +238,8 @@ RULES — every one is checked mechanically after you write:
    only.
 4. NO RANKING AND NO ATTRIBUTION. Never "best", "preferred", "lead", "strongest", "top", or any
    comparison between funds or themes. Never name a person, firm, bank, publication, research
-   house or company.
+   house or company — except, when newsSource is given, that one publication, once, in the
+   summary.
 5. NO PRICE OBJECTIVES AND NO PROJECTIONS. Never "target", "objective", "stop", "risk of X%",
    "hold for", a time frame, a probability or an expected return. The walls are structure and
    the one-month range is the option market's measure of a normal move — never where price is
